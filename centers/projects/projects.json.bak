@@ -1,0 +1,131 @@
+{
+  "central-ac": {
+    "id": "central-ac",
+    "name": "中央空调意向用户采集",
+    "description": "在小红书上搜索中央空调相关帖子，采集评论中的意向用户，按关键词评分分级",
+    "status": "paused",
+    "priority": "high",
+    "platforms": [
+      "xiaohongshu"
+    ],
+    "sub_tasks": [
+      {
+        "id": "acquisition",
+        "name": "意向用户采集",
+        "script": "platforms/xiaohongshu/tasks/acquisition.py",
+        "type": "auto",
+        "depends_on": [],
+        "enabled": false
+      },
+      {
+        "id": "fill_red_ids",
+        "name": "补小红书号(red_id)",
+        "script": "xhs_ops/fill_ac_red_ids.py",
+        "type": "sub",
+        "depends_on": [
+          "acquisition"
+        ],
+        "enabled": false
+      },
+      {
+        "id": "realtime_dashboard",
+        "name": "实时数据看板更新",
+        "script": "centers/server.py",
+        "type": "service",
+        "depends_on": [
+          "fill_red_ids"
+        ],
+        "enabled": true
+      }
+    ],
+    "metrics": {
+      "🔥高意向": 75,
+      "👀中意向": 10,
+      "💭可能": 317,
+      "🎯目标": 300
+    },
+    "blockers": "小红书账号风控中（当前账号存在异常）",
+    "notes": "red_id已全部补完（403/403），采集暂停等账号冷却",
+    "created_at": "2026-05-16T22:08:59.280755",
+    "updated_at": "2026-05-16T22:08:59.280755"
+  },
+  "content-creation": {
+    "id": "content-creation",
+    "name": "观徼科技推广内容创作",
+    "description": "每天生成次日推广内容（小红书/朋友圈/抖音/公众号），围绕社保托管和公积金话题",
+    "status": "paused",
+    "priority": "medium",
+    "platforms": [
+      "xiaohongshu",
+      "wechat-moment",
+      "douyin",
+      "wechat-official"
+    ],
+    "sub_tasks": [
+      {
+        "id": "copywriting",
+        "name": "文案自动编辑",
+        "script": "（OpenClaw Agent 自动执行）",
+        "type": "auto",
+        "depends_on": [],
+        "enabled": false
+      },
+      {
+        "id": "manual_review",
+        "name": "人工审核发布",
+        "script": "（手动操作）",
+        "type": "manual",
+        "depends_on": [
+          "copywriting"
+        ],
+        "enabled": false
+      }
+    ],
+    "metrics": {
+      "📐规则版本": "v2.3",
+      "📝最近生成": "—"
+    },
+    "notes": "定时任务已取消",
+    "created_at": "2026-05-16T22:08:59.280938",
+    "updated_at": "2026-05-16T22:08:59.280938",
+    "blockers": ""
+  },
+  "comment-ops": {
+    "id": "comment-ops",
+    "name": "小红书评论获客",
+    "description": "在西安社保相关帖子下评论引流，通过专业身份引导潜在客户联系",
+    "status": "paused",
+    "priority": "low",
+    "platforms": [
+      "xiaohongshu"
+    ],
+    "sub_tasks": [
+      {
+        "id": "comment_ops",
+        "name": "评论引流",
+        "script": "xhs_ops/xhs_operator.py",
+        "type": "auto",
+        "depends_on": [],
+        "enabled": false
+      },
+      {
+        "id": "fill_author_ids",
+        "name": "补作者信息(author_id)",
+        "script": "xhs_ops/fill_author_ids.py",
+        "type": "sub",
+        "depends_on": [
+          "comment_ops"
+        ],
+        "enabled": false
+      }
+    ],
+    "metrics": {
+      "💬模板数": 10,
+      "📋已评帖子": "—"
+    },
+    "blockers": "小红书账号风控中",
+    "notes": "已停跑，等账号恢复",
+    "created_at": "2026-05-16T22:08:59.281091",
+    "updated_at": "2026-05-16T22:08:59.281091"
+  }
+}

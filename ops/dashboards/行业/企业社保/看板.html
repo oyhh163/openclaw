@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业服务 · 意向用户实时看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1117;
+  color: #e1e4e8;
+  min-height: 100vh;
+  padding: 20px;
+}
+.dashboard { max-width: 1400px; margin: 0 auto; }
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; padding-bottom: 16px;
+  border-bottom: 1px solid #21262d;
+}
+.header h1 {
+  font-size: 22px; font-weight: 700;
+  background: linear-gradient(135deg, #79c0ff, #58a6ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header .meta { color: #8b949e; font-size: 13px; }
+.header .meta span { margin-left: 16px; }
+
+.controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 18px; border-radius: 8px; border: 1px solid #30363d;
+  background: #21262d; color: #e1e4e8; font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: #30363d; border-color: #484f58; }
+.btn.primary { background: #1f6feb; border-color: #388bfd; }
+.btn.primary:hover { background: #388bfd; }
+.btn.export { background: #8957e5; border-color: #a371f7; }
+.btn.export:hover { background: #a371f7; }
+
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px; text-align: center;
+}
+.stat-card .number { font-size: 32px; font-weight: 700; margin-bottom: 2px; }
+.stat-card .label { font-size: 12px; color: #8b949e; }
+.stat-card.high .number { color: #f97583; }
+.stat-card.medium .number { color: #ffa94d; }
+.stat-card.low .number { color: #6bcbff; }
+.stat-card.video .number { color: #7ee787; }
+.stat-card.target .number { color: #d2a8ff; }
+.stat-card.total .number { color: #79c0ff; }
+
+.progress-bar {
+  grid-column: 1 / -1;
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.progress-track { height: 24px; background: #21262d; border-radius: 12px; overflow: hidden; position: relative; }
+.progress-fill {
+  height: 100%; border-radius: 12px;
+  background: linear-gradient(90deg, #f97583, #ffa94d);
+  transition: width 0.5s ease;
+}
+.progress-label {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.panel {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.panel h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #e1e4e8; }
+.panel h2 .badge {
+  font-size: 11px; background: #21262d; padding: 2px 8px; border-radius: 10px;
+  color: #8b949e; margin-left: 8px;
+}
+.full-width { grid-column: 1 / -1; }
+
+.search-wrap { margin-bottom: 12px; }
+.search-wrap input {
+  width: 100%; max-width: 360px; padding: 8px 14px; border: 1px solid #30363d;
+  border-radius: 8px; background: #21262d; color: #e1e4e8; font-size: 13px; outline: none;
+  transition: border .15s;
+}
+.search-wrap input:focus { border-color: #58a6ff; }
+.search-wrap input::placeholder { color: #484f58; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  text-align: left; padding: 6px 10px; border-bottom: 1px solid #21262d;
+  color: #8b949e; font-weight: 500; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+td { padding: 8px 10px; border-bottom: 1px solid #1c2128; }
+tr:hover td { background: #1c2128; }
+.level-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600;
+}
+.level-tag.high { background: rgba(249,117,131,0.15); color: #f97583; }
+.level-tag.medium { background: rgba(255,169,77,0.15); color: #ffa94d; }
+.level-tag.low { background: rgba(107,203,255,0.15); color: #6bcbff; }
+.content-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nick { color: #e1e4e8; font-weight: 500; }
+.table-scroll { max-height: 420px; overflow-y: auto; }
+
+.chart-container { position: relative; height: 160px; margin-bottom: 12px; }
+
+.log-list {
+  max-height: 150px; overflow-y: auto; font-size: 11px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+.log-list .entry { padding: 3px 0; border-bottom: 1px solid #1c2128; color: #8b949e; }
+.log-list .entry .time { color: #484f58; margin-right: 8px; }
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-track { background: transparent; }
+.log-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 2px; }
+
+.log-row { max-height: 80px; overflow-y: auto; font-size: 11px; color: #484f58; font-family: monospace; }
+
+@media (max-width:768px) {
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <h1>🏢 企业服务 · 意向用户实时看板</h1>
+    <div class="meta">
+      <span id="updateInfo">--</span>
+      <span id="statusBadge">⏳ 等待数据</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card high"><div class="number" id="highCount">0</div><div class="label">🔥 高意向</div></div>
+    <div class="stat-card medium"><div class="number" id="mediumCount">0</div><div class="label">👀 中意向</div></div>
+    <div class="stat-card low"><div class="number" id="lowCount">0</div><div class="label">💬 低意向</div></div>
+    <div class="stat-card video"><div class="number" id="videoCount">0</div><div class="label">🎬 视频数</div></div>
+    <div class="stat-card total"><div class="number" id="totalCount">0</div><div class="label">📊 总意向</div></div>
+    <div class="stat-card target"><div class="number" id="totalComments">0</div><div class="label">💬 评论总数</div></div>
+    <div class="progress-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        <div class="progress-label" id="progressLabel">0 / 100 🔥 高意向</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" onclick="refreshData()">⟳ 刷新</button>
+    <button class="btn export" onclick="exportCSV()">📥 导出 CSV</button>
+    <button class="btn export" onclick="exportExcelJS()">📊 导出 Excel</button>
+    <button class="btn" onclick="window.open('/企业/实时数据.json')">📄 原始JSON</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <h2>📊 意向分布</h2>
+      <div class="chart-container"><canvas id="distChart"></canvas></div>
+      <div class="log-row" id="searchStats">--</div>
+    </div>
+    <div class="panel">
+      <h2>📈 搜索关键词分布</h2>
+      <div class="chart-container"><canvas id="keywordChart"></canvas></div>
+    </div>
+    <div class="panel full-width">
+      <h2>🔥 高意向 <span class="badge" id="highBadge">0</span></h2>
+      <div class="table-scroll" id="highContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>👀 中意向 <span class="badge" id="mediumBadge">0</span></h2>
+      <div class="table-scroll" id="mediumContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>💬 低意向/可能 <span class="badge" id="otherBadge">0</span></h2>
+      <div class="table-scroll" id="otherContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>📋 运行日志</h2>
+      <div class="log-list" id="logList"><div class="entry"><span class="time">--</span>等待数据...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let _data = null;
+let charts = {};
+
+function initCharts() {
+  charts.dist = new Chart(document.getElementById('distChart'), {
+    type: 'doughnut',
+    data: { labels: ['🔥 高意向','👀 中意向','💬 低意向'], datasets: [{ data:[0,0,0], backgroundColor:['#f97583','#ffa94d','#6bcbff'], borderWidth:0 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#8b949e', padding:12, font:{size:11} } } } }
+  });
+  charts.kw = new Chart(document.getElementById('keywordChart'), {
+    type: 'bar',
+    data: { labels:[], datasets:[{ label:'人数', data:[], backgroundColor:'#58a6ff', borderRadius:4 }] },
+    options: {
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{ color:'#21262d' }, ticks:{ color:'#484f58', font:{size:9} } },
+        y:{ grid:{ display:false }, ticks:{ color:'#8b949e', font:{size:9} } }
+      }
+    }
+  });
+}
+
+async function refreshData() {
+  try {
+    const resp = await fetch('/企业/实时数据.json?_=' + Date.now());
+    if (!resp.ok) { throw new Error('HTTP ' + resp.status); }
+    const data = await resp.json();
+    _data = data;
+    render(data);
+  } catch(e) {
+    document.getElementById('statusBadge').textContent = '❌ 连接失败';
+    document.getElementById('updateInfo').textContent = '错误: ' + e.message;
+    console.error(e);
+  }
+}
+
+function render(data) {
+  const high = data.high||[];
+  const medium = data.medium||[];
+  const low = data.low||[];
+  const possible = data.possible||[];
+  const all = [...high, ...medium, ...low, ...possible];
+  const p = data.progress||{};
+
+  const st = data.status || 'idle';
+  document.getElementById('statusBadge').textContent = st === 'running' ? '🟢 采集中' : st === 'completed' ? '✅ 已完成' : st === 'error' ? '❌ 异常' : st === 'empty' ? '📭 暂无数据' : '⏸ 空闲';
+  document.getElementById('updateInfo').textContent = '更新: ' + (data.updateTime || '--');
+
+  const vidSet = new Set();
+  all.forEach(u => { if (u.video_id) vidSet.add(u.video_id); });
+
+  document.getElementById('highCount').textContent = high.length;
+  document.getElementById('mediumCount').textContent = medium.length;
+  document.getElementById('lowCount').textContent = low.length;
+  document.getElementById('videoCount').textContent = vidSet.size;
+  document.getElementById('totalCount').textContent = all.length;
+  document.getElementById('totalComments').textContent = high.length + medium.length + low.length + possible.length;
+
+  const hTarget = p.highTarget || 100;
+  const hPct = Math.min(100, (high.length / hTarget) * 100);
+  document.getElementById('progressFill').style.width = hPct + '%';
+  document.getElementById('progressLabel').textContent = high.length + ' / ' + hTarget + ' 🔥 高意向';
+
+  charts.dist.data.datasets[0].data = [high.length, medium.length, low.length];
+  charts.dist.update();
+
+  const kwMap = {};
+  all.forEach(u => {
+    const kw = u.search_keyword || '其他';
+    kwMap[kw] = (kwMap[kw]||0) + 1;
+  });
+  const kwSorted = Object.entries(kwMap).sort((a,b) => b[1]-a[1]).slice(0, 12);
+  charts.kw.data.labels = kwSorted.map(([k]) => k.substring(0, 15));
+  charts.kw.data.datasets[0].data = kwSorted.map(([,v]) => v);
+  charts.kw.update();
+
+  document.getElementById('searchStats').textContent = (high.length + medium.length + low.length) + ' 条意向 · ' + vidSet.size + ' 个视频';
+  document.getElementById('highBadge').textContent = high.length;
+  document.getElementById('mediumBadge').textContent = medium.length;
+  document.getElementById('otherBadge').textContent = low.length + possible.length;
+
+  renderTable('highContainer', high);
+  renderTable('mediumContainer', medium);
+  renderTable('otherContainer', [...low, ...possible]);
+
+  const logs = data.logs || [];
+  const logEl = document.getElementById('logList');
+  if (!logs.length) {
+    logEl.innerHTML = '<div class="entry"><span class="time">--</span>无运行日志</div>';
+  } else {
+    logEl.innerHTML = logs.slice(-30).reverse().map(l => {
+      if (typeof l === 'string') {
+        const m = l.match(/^\[([^\]]+)\]\s*(.*)/);
+        return '<div class="entry"><span class="time">' + (m ? m[1] : '') + '</span>' + (m ? m[2] : esc(l)) + '</div>';
+      }
+      const t = l.time || '';
+      const msg = l.msg || l.message || JSON.stringify(l);
+      return '<div class="entry"><span class="time">' + t + '</span>' + esc(msg) + '</div>';
+    }).join('');
+  }
+}
+
+function renderTable(containerId, users) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!users || !users.length) {
+    el.innerHTML = '<div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div>';
+    return;
+  }
+  let html = '<table><thead><tr>' +
+    '<th style="width:30px">#</th>' +
+    '<th style="width:80px">昵称</th>' +
+    '<th style="width:80px">抖音号</th>' +
+    '<th>评论内容</th>' +
+    '<th style="width:70px">视频作者</th>' +
+    '<th style="width:130px">来源关键词</th>' +
+    '<th style="width:100px">时间</th>' +
+    '<th style="width:160px">视频标题</th>' +
+    '</tr></thead><tbody>';
+  users.forEach((u, i) => {
+    html += '<tr>' +
+      '<td style="color:#484f58">' + (i + 1) + '</td>' +
+      '<td><span class="nick">@' + esc(u.user_display||'?') + '</span></td>' +
+      '<td style="color:#d2a8ff;font-size:11px">' + esc(u.user_id||'-') + '</td>' +
+      '<td class="content-cell" title="' + escAttr(u.content||'') + '">' + esc(u.content||'').substring(0, 40) + '</td>' +
+      '<td>' + esc(u.video_author||'-') + '</td>' +
+      '<td style="color:#484f58;font-size:11px">' + esc(u.search_keyword||'-') + '</td>' +
+      '<td style="color:#484f58;font-size:11px">' + esc(u.time||'') + '</td>' +
+      '<td class="content-cell" title="' + escAttr(u.video_title||'') + '">' + esc(u.video_title||'').substring(0, 18) + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+
+// ══════════════════════════════════════════
+//  统一导出函数（与表格表头完全一致）
+// ══════════════════════════════════════════
+
+function _fmt(u) {
+  // 兼容 content/text 字段名
+  const c = u.content || u.text || '';
+  const display = u.user_display || '';
+  const uid = u.user_id || '';
+  const author = u.video_author || '';
+  const kw = u.search_keyword || '';
+  const t = u.time || '';
+  const title = u.video_title || '';
+  const score = u.score || 0;
+  return { display, uid, c, author, kw, t, title, score };
+}
+
+function _lvTag(lv) {
+  if (lv === 'high') return '🔥 高意向';
+  if (lv === 'medium') return '👀 中意向';
+  return '💬 低意向';
+}
+
+function _allData() {
+  const data = typeof _data === 'function' ? _data() : _data;
+  // single city
+  const src = data;
+  const high = (src.high||[]).map(u => ({...u, _lv:'high'}));
+  const medium = (src.medium||[]).map(u => ({...u, _lv:'medium'}));
+  const low = (src.low||[]).map(u => ({...u, _lv:'low'}));
+  const possible = (src.possible||[]).map(u => ({...u, _lv:'low'}));
+  return [...high, ...medium, ...low, ...possible];
+}
+
+function exportCSV() {
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return `"${f.display}","${f.uid}","${f.author}","${_lvTag(u._lv)}","${f.score}%","${c}","${f.t}","${f.kw}","${f.title}"`;
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = '企业服务意向用户_' + todayStr() + '.csv'; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ CSV 已下载');
+}
+
+
+function _exportName() { return '企业服务'; }
+function exportExcelJS() {
+  // 直接导出 CSV（Excel 打开 CSV 正常显示）
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return '"' + f.display + '","' + f.uid + '","' + f.author + '","' + _lvTag(u._lv) + '","' + f.score + '%","' + c + '","' + f.t + '","' + f.kw + '","' + f.title + '"';
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const fname = _exportName() + '意向用户_' + todayStr() + '.csv';
+  a.download = fname; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ Excel (CSV) 已下载');
+}
+function esc(s) { return s==null?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s) { return s==null?'':String(s).replace(/"/g,'&quot;').replace(/&/g,'&amp;'); }
+function todayStr() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function showToast(msg) {
+  const t=document.createElement('div');
+  t.textContent=msg;
+  Object.assign(t.style,{position:'fixed',bottom:'30px',left:'50%',transform:'translateX(-50%)',background:'#1f6feb',color:'#fff',padding:'10px 24px',borderRadius:'8px',fontSize:'14px',fontWeight:'600',zIndex:'9999',boxShadow:'0 4px 12px rgba(0,0,0,0.4)',transition:'opacity 0.3s'});
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),400);},2000);
+}
+
+initCharts();
+refreshData();
+setInterval(refreshData, 10000);
+</script>
+</body>
+</html>

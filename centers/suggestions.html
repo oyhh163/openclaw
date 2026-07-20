@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>意见收集中心</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f0f2f5; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  min-height: 100vh; padding: 16px 20px;
+}
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.top-bar h1 { font-size: 20px; font-weight: 700; }
+.top-bar h1 small { font-size: 12px; font-weight: 400; color: #888; margin-left: 8px; }
+.btn {
+  padding: 6px 14px; border-radius: 6px; border: 1px solid #d0d7de;
+  background: #fff; cursor: pointer; font-size: 12px;
+}
+.btn:hover { filter: brightness(0.97); }
+.btn-primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.btn-danger { color: #d32f2f; border-color: #f4c7c3; }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 3px 8px; font-size: 11px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 10px;
+  margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.panel-hd { padding: 12px 16px; border-bottom: 1px solid #e8eaef; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.panel-hd h2 { font-size: 14px; font-weight: 600; }
+.panel-bd { padding: 14px 16px; }
+
+/* ---------- 顶部统计条 ---------- */
+.stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat-card { background: #fff; border: 1px solid #e4e7ed; border-radius: 8px; padding: 10px 14px; min-width: 120px; }
+.stat-card .label { font-size: 11px; color: #888; }
+.stat-card .val { font-size: 22px; font-weight: 700; color: #1a73e8; margin-top: 2px; }
+.stat-card.warn .val { color: #e53935; }
+.stat-card.ok .val { color: #0b7a3e; }
+
+/* ---------- 工具栏 ---------- */
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar select, .toolbar input[type=text] {
+  padding: 6px 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12px; background: #fff;
+}
+.toolbar .filter-chip { display: flex; gap: 4px; align-items: center; font-size: 11px; color: #666; }
+.toolbar .filter-chip select { min-width: 100px; }
+
+/* ---------- 看板 ---------- */
+.kanban { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 12px; }
+@media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
+.kanban-col { background: #f7f8fa; border-radius: 8px; padding: 10px; min-height: 320px; border: 1px solid #ebedf0; }
+.kanban-col-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
+.kanban-col-hd .title { font-weight: 600; font-size: 12px; }
+.kanban-col-hd .count { font-size: 11px; color: #888; background: #e8eaef; padding: 1px 7px; border-radius: 8px; }
+
+.suggestion-card {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 6px;
+  padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+  transition: box-shadow .15s, transform .1s;
+}
+.suggestion-card:hover { box-shadow: 0 2px 6px rgba(0,0,0,.07); transform: translateY(-1px); }
+.suggestion-card .title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.suggestion-card .meta { font-size: 10px; color: #999; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.suggestion-card .meta .tag { background: #f0f2f5; padding: 1px 5px; border-radius: 4px; }
+.suggestion-card .desc { font-size: 11px; color: #666; max-height: 32px; overflow: hidden; }
+.suggestion-card.priority-urgent { border-left: 3px solid #d32f2f; }
+.suggestion-card.priority-high { border-left: 3px solid #f57c00; }
+.suggestion-card.priority-normal { border-left: 3px solid #1a73e8; }
+.suggestion-card.priority-low { border-left: 3px solid #bdbdbd; }
+
+.badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; }
+.badge-pending { background: #fff3e0; color: #e65100; }
+.badge-assigned { background: #e3f2fd; color: #1565c0; }
+.badge-in_progress { background: #ede7f6; color: #5e35b1; }
+.badge-done { background: #e6f7ed; color: #0b7a3e; }
+.badge-closed { background: #f0f2f5; color: #888; }
+.badge-prio-urgent { background: #ffebee; color: #c62828; }
+.badge-prio-high { background: #fff3e0; color: #e65100; }
+.badge-prio-normal { background: #e3f2fd; color: #1565c0; }
+.badge-prio-low { background: #f0f2f5; color: #888; }
+
+/* ---------- 模态框 ---------- */
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4);
+  z-index: 100; align-items: center; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  background: #fff; border-radius: 10px; width: min(640px, 94vw);
+  max-height: 90vh; overflow: auto; padding: 18px 20px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18);
+}
+.modal h3 { font-size: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.modal label { display: block; font-size: 11px; color: #666; margin: 10px 0 4px; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px;
+}
+.modal textarea { min-height: 90px; font-family: inherit; }
+.modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-actions { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; }
+.modal-close { background: none; border: 0; font-size: 18px; cursor: pointer; color: #888; }
+
+/* ---------- 详情视图 ---------- */
+.detail-hd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.detail-meta { font-size: 11px; color: #888; }
+.detail-body { padding: 10px 12px; background: #f8f9fa; border-radius: 6px; margin: 8px 0; white-space: pre-wrap; }
+.status-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.timeline { margin-top: 14px; }
+.timeline-item { padding: 8px 12px; border-left: 2px solid #e4e7ed; margin-bottom: 6px; background: #fafbfc; border-radius: 0 6px 6px 0; }
+.timeline-item .head { font-size: 11px; color: #888; display: flex; justify-content: space-between; }
+.timeline-item .body { font-size: 12px; margin-top: 2px; }
+.timeline-item.transition { border-left-color: #1a73e8; }
+.timeline-item.assignment { border-left-color: #5e35b1; }
+
+.detail-empty { text-align: center; color: #bbb; padding: 40px; }
+.kanban-col .detail-empty { padding: 20px; }
+
+a.link { color: #1a73e8; text-decoration: none; }
+a.link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>💬 意见收集中心 <small>收集 · 分配 · 排期 · 进度跟踪</small></h1>
+  <div>
+    <a class="btn" href="/intent-center.html" style="text-decoration:none;">🎯 返回意向中心</a>
+    <button class="btn" onclick="reloadAll()">🔄 刷新</button>
+    <button class="btn btn-primary" onclick="openCreateModal()">➕ 提交新意见</button>
+  </div>
+</div>
+
+<!-- 统计条 -->
+<div class="stat-row" id="statRow">
+  <div class="stat-card"><div class="label">总意见</div><div class="val" id="statTotal">-</div></div>
+  <div class="stat-card warn"><div class="label">待处理</div><div class="val" id="statPending">-</div></div>
+  <div class="stat-card"><div class="label">进行中</div><div class="val" id="statInProgress">-</div></div>
+  <div class="stat-card ok"><div class="label">已完成</div><div class="val" id="statDone">-</div></div>
+  <div class="stat-card warn"><div class="label">紧急</div><div class="val" id="statUrgent">-</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-hd">
+    <h2>📋 意见看板</h2>
+    <div class="toolbar">
+      <div class="filter-chip">
+        <span>状态</span>
+        <select id="filterStatus" onchange="reloadList()">
+          <option value="">全部</option>
+        </select>
+        <label id="hideClosedWrap" style="display:none;margin-left:6px;font-size:11px;color:#666;cursor:pointer;">
+          <input type="checkbox" id="hideClosedChk" onchange="reloadList()" checked> 隐藏已关闭
+        </label>
+      </div>
+      <div class="filter-chip">
+        <span>优先级</span>
+        <select id="filterPriority" onchange="reloadList()">
+          <option value="">全部</option>
+        </select>
+      </div>
+      <div class="filter-chip">
+        <span>分类</span>
+        <select id="filterCategory" onchange="reloadList()">
+          <option value="">全部</option>
+        </select>
+      </div>
+      <div class="filter-chip">
+        <span>分配给</span>
+        <input type="text" id="filterAssignee" placeholder="任何人" oninput="reloadList()" style="width:110px;">
+      </div>
+    </div>
+  </div>
+  <div class="panel-bd">
+    <div class="kanban" id="kanban"></div>
+  </div>
+</div>
+
+<!-- 创建意见 -->
+<div class="modal-bg" id="createModal">
+  <div class="modal">
+    <h3>➕ 提交新意见 <button class="modal-close" onclick="closeCreateModal()">×</button></h3>
+    <form onsubmit="submitCreate(event)">
+      <label>标题 *</label>
+      <input type="text" id="createTitle" maxlength="200" required placeholder="一句话说明意见或需求">
+
+      <label>详细描述</label>
+      <textarea id="createContent" placeholder="补充背景、复现步骤、期望结果…"></textarea>
+
+      <div class="row">
+        <div>
+          <label>分类</label>
+          <select id="createCategory"></select>
+        </div>
+        <div>
+          <label>优先级</label>
+          <select id="createPriority"></select>
+        </div>
+      </div>
+
+      <label>提交人</label>
+      <input type="text" id="createSubmitter" placeholder="默认使用当前登录账号">
+
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeCreateModal()">取消</button>
+        <button type="submit" class="btn btn-primary">提交</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 详情/编辑 -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <h3>
+      <span id="detailTitle">意见详情</span>
+      <button class="modal-close" onclick="closeDetailModal()">×</button>
+    </h3>
+
+    <div id="detailView">
+      <div class="detail-hd" id="detailBadges"></div>
+      <div class="detail-meta" id="detailMeta"></div>
+      <div class="detail-body" id="detailBody"></div>
+
+      <div class="status-actions" id="statusActions"></div>
+
+      <div id="adminActions" style="display:none;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="enterEditMode()">✏️ 编辑</button>
+        <button class="btn btn-sm" onclick="quickAssign()">👤 分配</button>
+        <button class="btn btn-sm" onclick="quickSchedule()">📅 排期</button>
+        <button class="btn btn-sm" onclick="quickRelease()">🚀 实际上线</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCurrent()">🗑 删除</button>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div style="font-size:12px;color:#888;margin-bottom:6px;">💬 评论与轨迹</div>
+      </div>
+
+      <form onsubmit="submitComment(event)" style="margin-top:8px;display:flex;gap:6px;">
+        <input type="text" id="commentAuthor" placeholder="评论人" style="width:120px;">
+        <input type="text" id="commentContent" placeholder="说点什么… 状态变更也会记录在这里" style="flex:1;">
+        <button type="submit" class="btn btn-sm btn-primary">发送</button>
+      </form>
+    </div>
+
+    <div id="editView" style="display:none;">
+      <label>标题</label>
+      <input type="text" id="editTitle">
+      <label>详细描述</label>
+      <textarea id="editContent"></textarea>
+      <div class="row">
+        <div>
+          <label>分类</label>
+          <select id="editCategory"></select>
+        </div>
+        <div>
+          <label>优先级</label>
+          <select id="editPriority"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>指派给</label>
+          <input type="text" id="editAssignee">
+        </div>
+        <div>
+          <label>排期</label>
+          <input type="date" id="editSchedule">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="exitEditMode()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitEdit()">保存</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let _allItems = [];
+let _constants = { statuses: [], priorities: [], categories: [] };
+let _currentDetail = null;
+let _currentUser = null;          // { username, role, ... }
+let _isAdmin = false;             // 仅管理员可分配 / 排期 / 改状态 / 删除
+
+const STATUS_ORDER = ["pending", "assigned", "in_progress", "done", "closed"];
+const STATUS_LABEL = { pending: "待处理", assigned: "已分配", in_progress: "进行中", done: "已完成", closed: "已关闭" };
+const PRIO_LABEL = { urgent: "紧急", high: "高", normal: "中", low: "低" };
+const CATEGORY_LABEL = { bug: "Bug", suggestion: "建议" };
+
+async function api(path, payload) {
+  const url = "/api/centers/intent/" + path;
+  const init = payload ? {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  } : { method: "GET" };
+  const r = await fetch(url, init);
+  if (!r.ok) {
+    const t = await r.text().catch(() => "");
+    throw new Error(`HTTP ${r.status}: ${t}`);
+  }
+  return r.json();
+}
+
+async function loadConstants() {
+  const r = await api("suggestion/constants");
+  if (r.success) _constants = r.constants;
+  // 填充筛选器
+  const fs = document.getElementById("filterStatus");
+  fs.innerHTML = '<option value="">全部</option>' + _constants.statuses.map(s => `<option value="${s.value}">${s.label}</option>`).join("");
+  const fp = document.getElementById("filterPriority");
+  fp.innerHTML = '<option value="">全部</option>' + _constants.priorities.map(p => `<option value="${p.value}">${p.label}</option>`).join("");
+  const fc = document.getElementById("filterCategory");
+  fc.innerHTML = '<option value="">全部</option>' + _constants.categories.map(c => `<option value="${c.value}">${c.label}</option>`).join("");
+  // 填充创建表单
+  const cc = document.getElementById("createCategory");
+  cc.innerHTML = _constants.categories.map(c => `<option value="${c.value}">${c.label}</option>`).join("");
+  const cp = document.getElementById("createPriority");
+  cp.innerHTML = _constants.priorities.map(p => `<option value="${p.value}" ${p.value === "normal" ? "selected" : ""}>${p.label}</option>`).join("");
+  // 填充编辑表单
+  const ec = document.getElementById("editCategory");
+  ec.innerHTML = _constants.categories.map(c => `<option value="${c.value}">${c.label}</option>`).join("");
+  const ep = document.getElementById("editPriority");
+  ep.innerHTML = _constants.priorities.map(p => `<option value="${p.value}">${p.label}</option>`).join("");
+}
+
+async function loadStats() {
+  const r = await api("suggestion/stats");
+  if (!r.success) return;
+  const s = r.stats;
+  document.getElementById("statTotal").textContent = s.total;
+  document.getElementById("statPending").textContent = (s.by_status.pending || 0) + (s.by_status.closed || 0);
+  document.getElementById("statInProgress").textContent = (s.by_status.assigned || 0) + (s.by_status.in_progress || 0);
+  document.getElementById("statDone").textContent = s.by_status.done || 0;
+  document.getElementById("statUrgent").textContent = s.by_priority.urgent || 0;
+}
+
+async function loadList() {
+  const status = document.getElementById("filterStatus").value;
+  const priority = document.getElementById("filterPriority").value;
+  const category = document.getElementById("filterCategory").value;
+  const assignee = document.getElementById("filterAssignee").value.trim();
+  const hideClosedEl = document.getElementById("hideClosedChk");
+  const hideClosed = hideClosedEl && hideClosedEl.checked;
+  const qs = new URLSearchParams();
+  if (status) qs.set("status", status);
+  if (priority) qs.set("priority", priority);
+  if (category) qs.set("category", category);
+  if (assignee) qs.set("assignee", assignee);
+  const path = "suggestion/list" + (qs.toString() ? "?" + qs.toString() : "");
+  const r = await api(path);
+  if (r.success) {
+    let items = r.items || [];
+    // 管理员默认隐藏 closed（看板上不显示、但统计/详情仍可见）
+    if (hideClosed) items = items.filter(it => (it.status || "pending") !== "closed");
+    _allItems = items;
+    renderKanban();
+  } else {
+    alert("加载失败: " + r.error);
+  }
+}
+
+function renderKanban() {
+  const kanban = document.getElementById("kanban");
+  const groups = {};
+  STATUS_ORDER.forEach(s => { groups[s] = []; });
+  for (const it of _allItems) {
+    const s = it.status || "pending";
+    if (!groups[s]) groups[s] = [];
+    groups[s].push(it);
+  }
+  kanban.innerHTML = STATUS_ORDER.map(s => {
+    const items = groups[s] || [];
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-hd">
+          <span class="title">${STATUS_LABEL[s] || s}</span>
+          <span class="count">${items.length}</span>
+        </div>
+        ${items.length === 0
+          ? '<div class="detail-empty">— 空 —</div>'
+          : items.map(renderCard).join("")}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderCard(it) {
+  const prio = it.priority || "normal";
+  const cat = it.category || "general";
+  const assignee = it.assignee || "未分配";
+  const sched = it.schedule_at || "";
+  const rel = it.release_at || "";
+  return `
+    <div class="suggestion-card priority-${prio}" onclick="openDetail('${it.id}')">
+      <div class="title">${escapeHtml(it.title || "(无标题)")}</div>
+      <div class="desc">${escapeHtml((it.content || "").slice(0, 80))}</div>
+      <div class="meta">
+        <span class="badge badge-prio-${prio}">${PRIO_LABEL[prio] || prio}</span>
+        <span class="tag">${CATEGORY_LABEL[cat] || cat}</span>
+        <span class="tag">👤 ${escapeHtml(assignee)}</span>
+        ${sched ? `<span class="tag">📅 计划 ${escapeHtml(sched)}</span>` : ""}
+        ${rel ? `<span class="tag" style="background:#e6f7ed;color:#0b7a3e;">🚀 上线 ${escapeHtml(rel.slice(0,16))}</span>` : ""}
+        <span class="tag">💬 ${(it.comments || []).length}</span>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function reloadList() { loadList(); }
+function reloadAll() { loadCurrentUser().then(loadConstants).then(loadStats).then(loadList); }
+
+async function loadCurrentUser() {
+  try {
+    const r = await fetch("/api/auth/check", { headers: { "Accept": "application/json" } });
+    const j = await r.json();
+    if (j && j.success && j.user) {
+      _currentUser = j.user;
+      _isAdmin = (j.user.role === "admin");
+    } else {
+      _currentUser = null;
+      _isAdmin = false;
+    }
+  } catch (e) {
+    _currentUser = null;
+    _isAdmin = false;
+  }
+  // 管理员专属：默认勾选「隐藏已关闭」
+  const wrap = document.getElementById("hideClosedWrap");
+  if (wrap) wrap.style.display = _isAdmin ? "inline-flex" : "none";
+}
+
+// ----- 创建 -----
+function openCreateModal() {
+  document.getElementById("createTitle").value = "";
+  document.getElementById("createContent").value = "";
+  document.getElementById("createSubmitter").value = (_currentUser && _currentUser.username) || "";
+  document.getElementById("createModal").classList.add("show");
+}
+function closeCreateModal() {
+  document.getElementById("createModal").classList.remove("show");
+}
+async function submitCreate(e) {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById("createTitle").value.trim(),
+    content: document.getElementById("createContent").value.trim(),
+    category: document.getElementById("createCategory").value,
+    priority: document.getElementById("createPriority").value,
+    submitter: document.getElementById("createSubmitter").value.trim(),
+  };
+  const r = await api("suggestion/create", payload);
+  if (r.success) {
+    closeCreateModal();
+    reloadAll();
+  } else {
+    alert("提交失败: " + r.error);
+  }
+}
+
+// ----- 详情 -----
+async function openDetail(id) {
+  const r = await api("suggestion/get?id=" + encodeURIComponent(id));
+  if (!r.success) { alert(r.error); return; }
+  _currentDetail = r.suggestion;
+  renderDetail();
+  document.getElementById("detailModal").classList.add("show");
+}
+function closeDetailModal() {
+  document.getElementById("detailModal").classList.remove("show");
+  _currentDetail = null;
+}
+function renderDetail() {
+  const it = _currentDetail;
+  if (!it) return;
+  exitEditMode();
+  document.getElementById("detailTitle").textContent = it.title || "(无标题)";
+  const prio = it.priority || "normal";
+  const st = it.status || "pending";
+  const cat = it.category || "general";
+  document.getElementById("detailBadges").innerHTML = `
+    <span class="badge badge-${st}">${STATUS_LABEL[st] || st}</span>
+    <span class="badge badge-prio-${prio}">${PRIO_LABEL[prio] || prio}</span>
+    <span class="badge" style="background:#f0f2f5;color:#555;">${CATEGORY_LABEL[cat] || cat}</span>
+  `;
+  const meta = [];
+  meta.push(`提交人: ${escapeHtml(it.submitter || "匿名")}`);
+  if (it.assignee) meta.push(`负责人: ${escapeHtml(it.assignee)}`);
+  if (it.schedule_at) meta.push(`计划: ${escapeHtml(it.schedule_at)}`);
+  if (it.release_at) meta.push(`🚀 已上线: ${escapeHtml(it.release_at)}`);
+  meta.push(`创建: ${escapeHtml(it.created_at || "")}`);
+  meta.push(`更新: ${escapeHtml(it.updated_at || "")}`);
+  document.getElementById("detailMeta").textContent = meta.join("  ·  ");
+  document.getElementById("detailBody").textContent = it.content || "(无内容)";
+  // 状态按钮（仅管理员可见；除自身外都可点）
+  const actions = document.getElementById("statusActions");
+  if (_isAdmin) {
+    actions.innerHTML = STATUS_ORDER
+      .filter(s => s !== st)
+      .map(s => `<button class="btn btn-sm" onclick="changeStatus('${s}')">→ ${STATUS_LABEL[s]}</button>`)
+      .join("") + `<button class="btn btn-sm" onclick="changeStatus('closed')" style="margin-left:8px;">关闭</button>`;
+  } else {
+    actions.innerHTML = '<span style="color:#999;font-size:11px;">状态由管理员维护</span>';
+  }
+  // 管理员操作按钮（分配/排期/编辑/删除）— 仅 admin 可见
+  const adminBtns = document.getElementById("adminActions");
+  adminBtns.style.display = _isAdmin ? "flex" : "none";
+  // 时间线
+  const tl = document.getElementById("timeline");
+  tl.innerHTML = '<div style="font-size:12px;color:#888;margin-bottom:6px;">💬 评论与轨迹</div>' +
+    (it.comments || []).map(c => {
+      const isTransition = c.status_from && c.status_to && c.status_from !== c.status_to;
+      const isAssignment = c.status_from && c.status_to && c.status_from === c.status_to && c.content && c.content.startsWith("分配:");
+      const cls = isTransition ? "transition" : (isAssignment ? "assignment" : "");
+      return `<div class="timeline-item ${cls}">
+        <div class="head"><span>👤 ${escapeHtml(c.author || "system")} ${isTransition ? `<span class="badge badge-${c.status_from}" style="margin-left:4px;">${STATUS_LABEL[c.status_from] || c.status_from}</span> → <span class="badge badge-${c.status_to}">${STATUS_LABEL[c.status_to] || c.status_to}</span>` : ""}</span><span>${escapeHtml(c.created_at || "")}</span></div>
+        <div class="body">${escapeHtml(c.content || "")}</div>
+      </div>`;
+    }).join("");
+}
+
+async function changeStatus(newStatus) {
+  if (!_currentDetail) return;
+  const note = prompt(STATUS_LABEL[newStatus] ? `切换到 [${STATUS_LABEL[newStatus]}]，备注（可选）：` : "备注：", "") || "";
+  const r = await api("suggestion/transition", { id: _currentDetail.id, status: newStatus, note });
+  if (r.success) {
+    _currentDetail = r.suggestion;
+    renderDetail();
+    reloadAll();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+async function quickAssign() {
+  if (!_currentDetail) return;
+  const v = prompt("分配给谁？", _currentDetail.assignee || "");
+  if (!v) return;
+  const r = await api("suggestion/assign", { id: _currentDetail.id, assignee: v });
+  if (r.success) {
+    _currentDetail = r.suggestion;
+    renderDetail();
+    reloadAll();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+async function quickSchedule() {
+  if (!_currentDetail) return;
+  const v = prompt("排期时间 (YYYY-MM-DD，可留空清除)：", _currentDetail.schedule_at || "");
+  if (v === null) return;
+  const r = await api("suggestion/update", { id: _currentDetail.id, schedule_at: v });
+  if (r.success) {
+    _currentDetail = r.suggestion;
+    renderDetail();
+    reloadAll();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+async function quickRelease() {
+  if (!_currentDetail) return;
+  const v = prompt("实际上线时间 (YYYY-MM-DD HH:MM 留空=现在，留空再按取消=清除)：", _currentDetail.release_at || "");
+  if (v === null) return;
+  // 空字符串 ⇒ 默认填现在
+  const release_at = v.trim() || new Date().toISOString().slice(0, 16).replace("T", " ");
+  const r = await api("suggestion/update", { id: _currentDetail.id, release_at });
+  if (r.success) {
+    _currentDetail = r.suggestion;
+    renderDetail();
+    reloadAll();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+async function deleteCurrent() {
+  if (!_currentDetail) return;
+  if (!confirm(`确认删除「${_currentDetail.title}」？此操作不可撤销。`)) return;
+  const r = await api("suggestion/delete", { id: _currentDetail.id });
+  if (r.success) {
+    closeDetailModal();
+    reloadAll();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+async function submitComment(e) {
+  e.preventDefault();
+  if (!_currentDetail) return;
+  const author = document.getElementById("commentAuthor").value.trim();
+  const content = document.getElementById("commentContent").value.trim();
+  if (!content) return;
+  const r = await api("suggestion/comment", { id: _currentDetail.id, author, content });
+  if (r.success) {
+    _currentDetail = r.suggestion || _currentDetail;
+    if (r.comments) _currentDetail.comments = r.comments;
+    document.getElementById("commentContent").value = "";
+    renderDetail();
+    reloadList();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+// ----- 编辑 -----
+function enterEditMode() {
+  if (!_currentDetail) return;
+  document.getElementById("detailView").style.display = "none";
+  document.getElementById("editView").style.display = "block";
+  document.getElementById("editTitle").value = _currentDetail.title || "";
+  document.getElementById("editContent").value = _currentDetail.content || "";
+  document.getElementById("editCategory").value = _currentDetail.category || "general";
+  document.getElementById("editPriority").value = _currentDetail.priority || "normal";
+  document.getElementById("editAssignee").value = _currentDetail.assignee || "";
+  document.getElementById("editSchedule").value = _currentDetail.schedule_at || "";
+}
+function exitEditMode() {
+  document.getElementById("detailView").style.display = "block";
+  document.getElementById("editView").style.display = "none";
+}
+async function submitEdit() {
+  if (!_currentDetail) return;
+  const r = await api("suggestion/update", {
+    id: _currentDetail.id,
+    title: document.getElementById("editTitle").value.trim(),
+    content: document.getElementById("editContent").value.trim(),
+    category: document.getElementById("editCategory").value,
+    priority: document.getElementById("editPriority").value,
+    assignee: document.getElementById("editAssignee").value.trim(),
+    schedule_at: document.getElementById("editSchedule").value,
+  });
+  if (r.success) {
+    _currentDetail = r.suggestion;
+    exitEditMode();
+    renderDetail();
+    reloadList();
+  } else {
+    alert("失败: " + r.error);
+  }
+}
+
+// 启动
+reloadAll();
+</script>
+</body>
+</html>

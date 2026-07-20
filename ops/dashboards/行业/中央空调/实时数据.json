@@ -1,0 +1,18 @@
+{
+  "logs": [
+    "[23:50:52] ⚠️ Chrome 不可用，尝试自动重启…",
+    "[23:51:07] ❌ Chrome 自动重启失败，端口 9999"
+  ],
+  "progress": {
+    "highCount": 0,
+    "mediumCount": 0,
+    "possibleCount": 0,
+    "lowCount": 0
+  },
+  "high": [],
+  "medium": [],
+  "low": [],
+  "possible": [],
+  "updateTime": "2026-06-08 23:51:07",
+  "_seen_uids": []
+}

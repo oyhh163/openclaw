@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>龙虾看板</title>
+<style>
+  /* ── 基础 ── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    padding: 24px;
+  }
+  h1 { font-size: 22px; font-weight: 600; color: #1a1a2e; display: flex; align-items: center; gap: 8px; }
+  h1 small { font-size: 13px; color: #666; font-weight: 400; margin-left: 8px; }
+  .last-update { font-size: 12px; color: #999; margin-top: 4px; }
+
+  /* ── 布局 grid ── */
+  .dashboard-grid {
+    display: flex;
+    gap: 0;
+    margin-top: 20px;
+    align-items: stretch;
+    min-height: 400px;
+  }
+  .dashboard-grid .card-panel {
+    overflow: auto;
+    min-width: 200px;
+  }
+  .dashboard-grid .drag-handle {
+    width: 8px;
+    cursor: col-resize;
+    background: #e0e0e0;
+    flex-shrink: 0;
+    transition: background .15s;
+    position: relative;
+  }
+  .dashboard-grid .drag-handle:hover,
+  .dashboard-grid .drag-handle.dragging {
+    background: #1a73e8;
+  }
+  .dashboard-grid .drag-handle::after {
+    content: '⋮';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    color: #999;
+    line-height: 1;
+  }
+  .dashboard-grid .drag-handle:hover::after {
+    color: #fff;
+  }
+
+  /* ── 卡片 ── */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-refresh {
+    background: none; border: 1px solid #ddd; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; color: #666;
+    transition: .2s;
+  }
+  .card-refresh:hover { background: #f5f5f5; color: #333; }
+
+  /* ── 平台块 ── */
+  .platform-block {
+    margin-bottom: 16px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .platform-block:last-child { margin-bottom: 0; }
+  .platform-name {
+    font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── 指标标签 ── */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .badge-green  { background: #e6f7e6; color: #2e7d32; }
+  .badge-yellow { background: #fff8e1; color: #f57f17; }
+  .badge-red    { background: #fce4ec; color: #c62828; }
+  .badge-gray   { background: #f5f5f5; color: #666; }
+  .realtime-link { color: #1a73e8; text-decoration: none; }
+  .realtime-link:hover { text-decoration: underline !important; }
+  .badge-blue   { background: #e3f2fd; color: #1565c0; }
+
+  /* ── 键值对 ── */
+  .kv { display: flex; justify-content: space-between; padding: 3px 0; font-size: 12px; overflow: hidden; }
+  .kv-label { color: #666; white-space: nowrap; flex-shrink: 0; }
+  .kv-value { font-weight: 500; color: #1a1a2e; text-align: right; flex-shrink: 1; min-width: 0; word-break: break-all; }
+
+  /* ── 冷却倒计时 ── */
+  .cooldown-bar {
+    background: #fce4ec; border-radius: 6px; padding: 6px 10px;
+    font-size: 12px; color: #c62828; margin-top: 8px;
+  }
+
+  /* ── 今日配额 ── */
+  .quota-list { margin-top: 8px; }
+  .quota-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 0; font-size: 12px;
+  }
+  .quota-bar {
+    height: 6px; border-radius: 3px; background: #eee; flex: 1; margin: 0 8px;
+  }
+  .quota-fill {
+    height: 100%; border-radius: 3px; transition: width .5s;
+  }
+  .quota-fill.green  { background: #4caf50; }
+  .quota-fill.yellow { background: #ffc107; }
+  .quota-fill.red    { background: #f44336; }
+  .quota-fill.gray   { background: #bbb; }
+
+  /* ── 风控条 ── */
+  .cooldown-bar.banned { border-left: 4px solid #d32f2f; background: #ffebee; }
+  .cooldown-bar.blocked { border-left: 4px solid #f44336; background: #fff3f0; }
+
+  /* ── Cron 状态 ── */
+  .cron-item { font-size: 12px; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+
+  /* ── 错误态 ── */
+  .error-msg { color: #c62828; font-size: 12px; padding: 8px; background: #fce4ec; border-radius: 6px; }
+  .loading { color: #999; font-size: 13px; text-align: center; padding: 20px; }
+  .empty { color: #999; font-size: 13px; text-align: center; padding: 12px; }
+</style>
+</head>
+<body>
+
+<h1>🦞 龙虾看板 <small>项目中心 · 内容产生中心 · 任务中心 · 配置中心 · 账号中心</small></h1>
+<div class="last-update" id="updateTime">加载中...</div>
+
+<!-- 实时数据模块（独立于三栏之外，置顶） -->
+<div id="realtimeSection" style="margin-bottom:12px;">
+  <div style="padding:10px 14px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;">
+    <div id="realtimeHeader" onclick="_toggleRealtime()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="realtimeArrow" style="transition:transform .2s;color:#999;font-size:11px;" transform="rotate(90deg)">▼</span>
+        <span style="font-size:13px;font-weight:600;">📊 采集实时数据</span>
+      </div>
+      <span id="realtimeStatus" style="font-size:11px;color:#999;">加载中...</span>
+    </div>
+    <div id="realtimeBody" style="margin-top:8px;display:block;">
+      <!-- 二级模块：空调意向用户数据调研 -->
+      <div id="moduleAcWrapper" style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;">
+        <div id="moduleAcHeader" onclick="_toggleModule('moduleAc')" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f8f9fa;border-bottom:1px solid #e0e0e0;user-select:none;">
+          <span id="moduleAcArrow" style="transition:transform .2s;color:#999;font-size:10px;">▶</span>
+          <span style="font-size:12px;font-weight:500;">❄️ 空调意向用户数据调研</span>
+          <span id="moduleAcBadge" style="margin-left:auto;font-size:10px;color:#999;">展开查看</span>
+        </div>
+        <div id="moduleAcBody" style="display:none;padding:10px 12px;">
+          <div id="acRealtimeSub"><div class="loading" style="font-size:12px;padding:4px 0;">加载中...</div></div>
+        </div>
+      </div>
+      <!-- 二级模块：社保意向用户获取 -->
+      <div id="moduleSbWrapper" style="border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;margin-top:8px;">
+        <div id="moduleSbHeader" onclick="_toggleModule('moduleSb')" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f8f9fa;border-bottom:1px solid #e0e0e0;user-select:none;">
+          <span id="moduleSbArrow" style="transition:transform .2s;color:#999;font-size:10px;">▶</span>
+          <span style="font-size:12px;font-weight:500;">🏛️ 社保意向用户获取</span>
+          <span id="moduleSbBadge" style="margin-left:auto;font-size:10px;color:#999;">展开查看</span>
+        </div>
+        <div id="moduleSbBody" style="display:none;padding:10px 12px;">
+          <div id="sbRealtimeSub"><div class="loading" style="font-size:12px;padding:4px 0;">加载中...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid" id="app">
+  <!-- 项目中心（左） -->
+  <div class="card card-panel" id="panelLeft" style="flex:none;width:25%;min-width:200px;">
+    <div class="card-header">
+      <span class="card-title">📋 项目中心</span>
+      <span id="projectStatus" class="badge badge-gray">-</span>
+    </div>
+    <div id="projectContent"><div class="loading">加载中...</div></div>
+  </div>
+
+  <div class="drag-handle" id="drag1" data-target="panelLeft"></div>
+
+  <!-- 内容产生中心（左二） -->
+  <div class="card card-panel" id="panelContent" style="flex:none;width:25%;min-width:200px;">
+    <div class="card-header">
+      <span class="card-title">📝 内容产生中心</span>
+      <span id="contentStatus" class="badge badge-gray">-</span>
+    </div>
+    <div id="contentContent"><div class="loading">加载中...</div></div>
+  </div>
+
+  <div class="drag-handle" id="drag3" data-target="panelContent"></div>
+
+  <!-- 任务中心（中） -->
+  <div class="card card-panel" id="panelTask" style="flex:none;width:25%;min-width:300px;">
+    <div class="card-header">
+      <span class="card-title">⚡ 任务中心</span>
+      <span id="taskStatus" class="badge badge-gray">-</span>
+    </div>
+    <div id="taskContent"><div class="loading">加载中...</div></div>
+  </div>
+
+  <div class="drag-handle" id="drag2" data-target="panelTask"></div>
+
+  <!-- 配置+账号（右） -->
+  <div class="card-panel" id="panelRight" style="width:25%;flex:none;display:flex;flex-direction:column;gap:16px;">
+    <div class="card" style="margin:0;">
+      <div class="card-header">
+        <span class="card-title">📦 配置中心</span>
+        <span id="configStatus" class="badge badge-gray">-</span>
+      </div>
+      <div id="configContent"><div class="loading">加载中...</div></div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div class="card-header">
+        <span class="card-title">👤 账号中心</span>
+        <span id="accountStatus" class="badge badge-gray">-</span>
+      </div>
+      <div id="accountContent"><div class="loading">加载中...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 工具 ──
+function $(id) { return document.getElementById(id); }
+
+// 中文映射
+function cnStatus(s) {
+  return ({ planning: '规划中', running: '进行中', paused: '已暂停', completed: '已完成', archived: '已归档' })[s] || s;
+}
+function cnType(t) {
+  return ({ auto: '自动执行', sub: '子任务', manual: '手动操作', service: '后台服务' })[t] || t;
+}
+function cnWeight(w) {
+  return ({ heavy: '重量级', medium: '常规级', mild: '轻量级' })[w] || w;
+}
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+  return r.json();
+}
+
+function badgeClass(health) {
+  if (!health) return 'badge-gray';
+  const h = health.toLowerCase();
+  if (h.includes('healthy') || h.includes('健康')) return 'badge-green';
+  if (h.includes('cooling') || h.includes('冷却') || h.includes('mild') || h.includes('轻度')) return 'badge-yellow';
+  if (h.includes('blocked') || h.includes('block') || h.includes('异常')) return 'badge-red';
+  if (h.includes('banned') || h.includes('永久') || h.includes('封禁')) return 'badge-red';
+  return 'badge-gray';
+}
+
+function healthText(health) {
+  if (health.includes('🟢')) return '健康';
+  if (health.includes('🟡')) return '冷却中';
+  if (health.includes('🔴')) return '异常';
+  if (health.includes('⛔')) return '永久封禁';
+  return health.split(':').pop().trim();
+}
+
+// ── 配置中心渲染 ──
+function renderConfig(data) {
+  const el = $('configContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无平台</div>'; return; }
+
+  let html = '';
+  for (let pi = 0; pi < names.length; pi++) {
+    const name = names[pi];
+    const cfg = platforms[name];
+    if (cfg.error) {
+      html += `<div class="platform-block"><div class="platform-name">📱 ${name}</div><div class="error-msg">${cfg.error}</div></div>`;
+      continue;
+    }
+    const puid = 'cfg_' + pi;
+    html += `<div class="platform-block">`;
+    html += `<div id="${puid}_hdr" onclick="_toggleCollapse('${puid}_body','${puid}_arr')" style="cursor:pointer;display:flex;align-items:center;gap:4px;margin-bottom:4px;">`;
+    html += `<span id="${puid}_arr" style="transition:transform .2s;color:#999;font-size:11px;">▶</span>`;
+    html += `<span class="platform-name" style="margin:0;">📱 ${name}</span>`;
+    html += `</div>`;
+    html += `<div id="${puid}_body" style="display:none;">`;
+    html += `<div class="kv"><span class="kv-label">Chrome 端口</span><span class="kv-value">${(cfg.chrome_ports||[]).join(', ')}</span></div>`;
+    html += `<div class="kv"><span class="kv-label">输出目录</span><span class="kv-value">${cfg.export_base || '-'}</span></div>`;
+    html += `<div class="kv"><span class="kv-label">数据文件</span><span class="kv-value">${(cfg.data_files||'').split('/').slice(-3).join('/')}</span></div>`;
+
+    const acq = cfg.acquisition || {};
+    html += `<div class="kv"><span class="kv-label">🎯 采集目标</span><span class="kv-value">≥${acq.target_high || '-'} 条</span></div>`;
+    html += `<div class="kv"><span class="kv-label">⏱️ 时间限制</span><span class="kv-value">${acq.time_limit_days || '-'} 天</span></div>`;
+
+    const kw = cfg.keywords_count || {};
+    html += `<div class="kv"><span class="kv-label">🔑 关键词库</span><span class="kv-value">高${kw.high||0} / 中${kw.medium||0} / 低${kw.low||0}</span></div>`;
+    html += `<div class="kv"><span class="kv-label">🔍 搜索词</span><span class="kv-value">${cfg.search_keywords_count || 0} 个</span></div>`;
+
+    const delays = acq.delay || {};
+    html += `<div class="kv"><span class="kv-label">⏸️ 风控延迟</span><span class="kv-value">加载 ${(delays.page_load||[]).join('~')}s / 轮询 ${(delays.after_round||[]).join('~')}s</span></div>`;
+    html += `</div></div>`;
+    }
+    el.innerHTML = html;
+}
+
+// ── 账号中心渲染 ──
+function renderAccount(data) {
+  const el = $('accountContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无平台</div>'; return; }
+
+  let html = '';
+  let ai = 0;
+  for (const [name, acct] of Object.entries(platforms)) {
+    const auid = 'acct_' + (ai++);
+
+    // 头部（可点击展开）
+    html += `<div class="platform-block">`;
+    html += `<div id="${auid}_hdr" onclick="_toggleCollapse('${auid}_body','${auid}_arr')" style="cursor:pointer;display:flex;align-items:center;gap:4px;margin-bottom:4px;">`;
+    html += `<span id="${auid}_arr" style="transition:transform .2s;color:#999;font-size:11px;">▶</span>`;
+
+    // 复用原来的 badge 和 riskType 逻辑
+    const acctHealth = acct.health || '';
+    const acctBc = badgeClass(acctHealth);
+    const acctHt = healthText(acctHealth);
+    const acctRiskType = (acct.risk || {}).type || '';
+    html += `<span class="platform-name" style="margin:0;">📱 ${name} <span class="badge ${acctBc}">${acctHt}</span>`;
+    if (acct.is_cooldown && acctRiskType) {
+      html += ` <span style="font-size:11px;color:#c62828;margin-left:4px;">(${acctRiskType})</span>`;
+    }
+    html += `</span></div>`;
+
+    // 详情体（默认收起）
+    html += `<div id="${auid}_body" style="display:none;">`;
+    if (acct.error) {
+      html += `<div class="error-msg">${acct.error}</div>`;
+      html += `</div></div>`;
+      continue;
+    }
+
+    // ── 风控详情卡片 ──
+    if (acct.is_cooldown || acct.cooldown?.reason) {
+      const cd = acct.cooldown || {};
+      const risk = acct.risk || {};
+      const detail = cd.detail || {};
+      const remain = detail.display || '';
+      const reason = cd.reason || '';
+
+      const parts = reason.split('|').map(s => s.trim());
+      const desc = parts[0] || reason;
+
+      let severityClass = 'cooldown-bar';
+      let severityIcon = '⏰';
+      const healthRaw = acct.health_raw || '';
+      if (healthRaw === 'banned') { severityClass = 'cooldown-bar banned'; severityIcon = '⛔'; }
+      else if (healthRaw === 'blocked') { severityClass = 'cooldown-bar blocked'; severityIcon = '🔴'; }
+      else if (remain && parseInt(remain) >= 12) { severityClass = 'cooldown-bar blocked'; severityIcon = '🔴'; }
+
+      html += `<div class="${severityClass}">`;
+      html += `<div style="font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">${severityIcon} 风控限制中</div>`;
+
+      // 命中规则 —— 最显眼
+      html += `<div style="background:#fff;border-radius:6px;padding:8px 10px;margin-bottom:8px;border:1px solid #ffcdd2;">`;
+      html += `<div class="kv"><span class="kv-label" style="font-weight:600;">🎯 命中风控规则</span><span class="kv-value" style="color:#c62828;font-weight:600;">${risk.type || desc}</span></div>`;
+      if (risk.code) html += `<div class="kv"><span class="kv-label">🔢 异常代码</span><span class="kv-value" style="font-family:monospace;background:#f5f5f5;padding:1px 6px;border-radius:3px;">${risk.code}</span></div>`;
+      html += `<div class="kv"><span class="kv-label">📂 严重程度</span><span class="kv-value">${risk.severity === 'block' ? '🔴 限制操作' : risk.severity === 'ban' ? '⛔ 永久封禁' : risk.severity === 'warn' ? '🟡 警告' : risk.severity || desc}</span></div>`;
+      html += `<div class="kv"><span class="kv-label">⚠️ 触发原因</span><span class="kv-value">${desc}</span></div>`;
+      if (remain) html += `<div class="kv"><span class="kv-label">⏱️ 剩余冷却</span><span class="kv-value" style="font-weight:700;color:#c62828;">${remain}</span></div>`;
+      html += `</div>`;
+
+      // 建议
+      const tips = {
+        '请求频率过快': '建议降低操作频率，延长间隔时间',
+        '当前账号存在异常': '建议暂停操作24小时以上，不要反复刷新页面',
+        '安全限制页面': '建议暂停操作48小时以上，不要在页面做任何操作',
+        '永久封禁': '该账号已永久封禁，需要换号',
+        'API频率超限': '降低请求QPS，增加请求间隔',
+        'API日配额超限': '今日额度已用完，明天再继续',
+      };
+      for (const [key, tip] of Object.entries(tips)) {
+        if (desc.includes(key) || reason.includes(key) || (risk.type||'').includes(key)) {
+          html += `<div class="kv"><span class="kv-label">💡 建议</span><span class="kv-value" style="color:#1565c0;font-size:11px;">${tip}</span></div>`;
+          break;
+        }
+      }
+
+      html += `</div>`;
+    }
+
+    // 上次操作时间
+    if (acct.last_operation) {
+      html += `<div class="kv" style="margin-top:6px;"><span class="kv-label">🕐 上次操作</span><span class="kv-value">${acct.last_operation.slice(0,19)}</span></div>`;
+    }
+
+    // ── 今日配额 ──
+    const stats = acct.daily_stats || {};
+    const today = new Date().toISOString().slice(0,10);
+    const todayStats = stats[today] || {};
+
+    const quotas = [
+      { key: 'comments', label: '💬 评论', max: 30 },
+      { key: 'searches', label: '🔍 搜索', max: 5000 },
+      { key: 'likes', label: '👍 点赞', max: 50 },
+      { key: 'collects', label: '⭐ 收藏', max: 50 },
+      { key: 'page_views', label: '📄 浏览页', max: 60 },
+    ];
+
+    html += `<div class="quota-list" style="margin-top:6px;">`;
+    for (const q of quotas) {
+      const used = todayStats[q.key] || 0;
+      const max = q.max;
+      const pct = Math.min(100, Math.round(used / max * 100));
+      const barClass = acct.is_cooldown ? 'gray' : (pct < 60 ? 'green' : (pct < 85 ? 'yellow' : 'red'));
+      html += `<div class="quota-item">
+        <span>${q.label}</span>
+        <div class="quota-bar"><div class="quota-fill ${barClass}" style="width:${pct}%"></div></div>
+        <span>${used}/${max}</span>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ── 内容产生中心渲染（按平台）──
+function renderContent(data) {
+  const el = $('contentContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无平台数据</div>'; return; }
+
+  let html = '';
+  for (let pi = 0; pi < names.length; pi++) {
+    const name = names[pi];
+    const p = platforms[name];
+    const label = { xiaohongshu: '小红书', douyin: '抖音', 'wechat-official': '公众号', 'wechat-moment': '朋友圈' }[name] || name;
+    const emoji = { xiaohongshu: '\u{1f4f1}', douyin: '\u{1f3ac}', 'wechat-official': '\u{1f4e2}', 'wechat-moment': '\u{1f4f8}' }[name] || '\u{1f30d}';
+    const enabledCount = (p.enabled_tasks || []).length;
+    const totalCount = (p.total_tasks || 0);
+
+    html += '<div class="platform-block">';
+    html += '<div class="platform-name">' + emoji + ' ' + label + '</div>';
+    html += '<div style="font-size:11px;color:#666;margin:2px 0 4px;">';
+    if (p.last_content) {
+      html += '\u{1f4dd} ' + p.last_content + '<br>';
+    }
+    html += '\u{1f4ca} 内容 <strong>' + (p.content_count || 0) + '</strong> 条';
+    if (enabledCount > 0) {
+      html += ' | \u{1f916} 任务 <strong>' + enabledCount + '/' + totalCount + '</strong>';
+    }
+    html += '</div>';
+    if (p.planned) {
+      html += '<div style="font-size:10px;color:#999;">\u{1f4c5} ' + p.planned + '</div>';
+    }
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+function renderProject(data) {
+  const el = $('projectContent');
+  const projects = data.projects || [];
+  if (!projects.length) { el.innerHTML = '<div class="empty">暂无项目</div>'; return; }
+
+  const statusEmoji = { planning: '📋', running: '▶️', paused: '⏸️', completed: '✅', archived: '📦' };
+  let html = '';
+  for (let pi = 0; pi < projects.length; pi++) {
+    const p = projects[pi];
+    const s = p.status || 'planning';
+    const emoji = statusEmoji[s] || '❓';
+    const bc = s === 'running' ? 'badge-green' : s === 'paused' ? 'badge-yellow' : 'badge-gray';
+    const puid = 'proj_' + pi;
+
+    html += `<div class="platform-block" style="${s === 'paused' ? 'opacity:0.8;' : ''}">`;
+
+    // ── 折叠头 ──
+    html += `<div id="${puid}_header" onclick="_toggleProject('${puid}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onmouseenter="this.style.opacity='0.8'" onmouseleave="this.style.opacity='1'">`;
+    html += `<div class="platform-name" style="margin:0;">`;
+    html += `<span id="${puid}_arrow" style="transition:transform .2s;color:#999;font-size:11px;margin-right:4px;">▶</span>`;
+    html += `${emoji} ${p.name} <span class="badge ${bc}">${cnStatus(s)}</span>`;
+    html += `</div>`;
+    // 右侧显示简略信息
+    const mKeys = Object.keys(p.metrics || {});
+    const metricHint = mKeys.length ? mKeys.slice(0, 2).map(k => `${k}: ${p.metrics[k]}`).join(' | ') : '';
+    html += `<span style="font-size:10px;color:#999;text-align:right;flex-shrink:0;">${metricHint}</span>`;
+    html += `</div>`;
+
+    // ── 详情体（默认折叠）──
+    html += `<div id="${puid}_body" style="display:none;margin-top:8px;">`;
+
+    if (p.description) {
+      html += `<div style="font-size:12px;color:#666;margin:0 0 6px 0;">${p.description}</div>`;
+    }
+
+    html += `<div class="kv"><span class="kv-label">📱 平台</span><span class="kv-value">${(p.platforms||[]).join(', ') || '-'}</span></div>`;
+
+    // ── 子任务链 ──
+    const subTasks = p.sub_tasks || [];
+    if (subTasks.length) {
+      html += `<div class="kv-label" style="margin:4px 0 2px;">🔗 子任务流程</div>`;
+      html += `<div style="display:flex;flex-direction:column;gap:2px;">`;
+      for (let i = 0; i < subTasks.length; i++) {
+        const st = subTasks[i];
+        const enabledIcon = st.enabled ? '<span style="color:#4caf50;">●</span>' : '<span style="color:#bbb;">○</span>';
+        const typeLabel = cnType(st.type);
+        html += `<div style="display:flex;align-items:center;gap:4px;font-size:11px;padding:2px 6px;background:#f9f9f9;border-radius:4px;">`;
+        html += `${enabledIcon} ${typeLabel} <span style="font-weight:500;">${st.name}</span>`;
+        if (st.script) html += `<span style="color:#999;font-size:9px;overflow:hidden;text-overflow:ellipsis;max-width:70px;white-space:nowrap;">${st.script}</span>`;
+        if (i < subTasks.length - 1) {
+          html += `<span style="color:#bbb;margin-left:auto;">↓</span>`;
+        }
+        html += `</div>`;
+      }
+      html += `</div>`;
+    }
+
+    // 指标
+    const metrics = p.metrics || {};
+    if (Object.keys(metrics).length) {
+      html += `<div style="margin:6px 0;">`;
+      for (const [k, v] of Object.entries(metrics)) {
+        html += `<span style="display:inline-block;background:#f0f2f5;border-radius:4px;padding:1px 6px;font-size:10px;margin:1px;">${k}: ${v}</span> `;
+      }
+      html += `</div>`;
+    }
+
+    // 阻塞项
+    if (p.blockers) {
+      html += `<div class="cooldown-bar" style="margin-top:6px;padding:4px 8px;font-size:11px;">🚧 阻塞: ${p.blockers}</div>`;
+    }
+
+    if (p.notes) {
+      html += `<div style="font-size:11px;color:#999;margin-top:4px;">📝 ${p.notes}</div>`;
+    }
+
+    html += `</div>`;  // body end
+    html += `</div>`;  // card end
+  }
+  el.innerHTML = html;
+}
+
+// ── 切换实时数据模块展开/收起 ──
+function _toggleRealtime() {
+  const body = $('realtimeBody');
+  const arrow = $('realtimeArrow');
+  if (!body || !arrow) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  arrow.textContent = isOpen ? '▶' : '▼';
+}
+
+// ── 切换二级模块展开/收起 ──
+function _toggleModule(id) {
+  const body = $(id + 'Body');
+  const arrow = $(id + 'Arrow');
+  if (!body || !arrow) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+  const badge = $(id + 'Badge');
+  if (badge) badge.textContent = isOpen ? '展开查看' : '收起';
+}
+
+// ── 切换配置/账号折叠 ──
+function _toggleCollapse(bodyId, arrowId) {
+  const body = document.getElementById(bodyId);
+  const arrow = document.getElementById(arrowId);
+  if (!body || !arrow) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(0deg)';
+  arrow.textContent = isOpen ? '▶' : '▼';
+}
+
+// ── 切换项目展开/收起 ──
+function _toggleProject(puid) {
+  const body = document.getElementById(puid + '_body');
+  const arrow = document.getElementById(puid + '_arrow');
+  if (!body || !arrow) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+// ── 任务中心渲染（Tab 切换）──
+let _taskData = null;
+let _activePlatformTab = 'xiaohongshu';
+
+function renderTask(data) {
+  _taskData = data;
+  const el = $('taskContent');
+  const tasks = data.tasks || [];
+  if (!tasks.length) { el.innerHTML = '<div class="empty">暂无任务数据</div>'; return; }
+
+  // 按平台分组
+  const byPlatform = {};
+  const platformLabels = {};  // 平台中文名映射
+  for (const t of tasks) {
+    const pl = t.platform || 'unknown';
+    if (!byPlatform[pl]) byPlatform[pl] = [];
+    byPlatform[pl].push(t);
+    // 简单中文名映射
+    const pn = { xiaohongshu: '小红书', douyin: '抖音', 'wechat-official': '公众号', 'wechat-moment': '朋友圈' };
+    platformLabels[pl] = pn[pl] || pl;
+  }
+
+  const platformNames = Object.keys(byPlatform);
+  // 如果当前 tab 不在平台列表里，默认第一个
+  if (!platformNames.includes(_activePlatformTab)) {
+    _activePlatformTab = platformNames[0];
+  }
+
+  // ── Tab 导航 ──
+  let html = `<div style="margin-bottom: 8px;">`;
+  html += `<div style="display:flex;gap:4px;border-bottom:2px solid #e0e0e0;padding-bottom:2px;">`;
+  for (const pl of platformNames) {
+    const count = byPlatform[pl].length;
+    const active = pl === _activePlatformTab ? ' style="border-bottom:2px solid #1a73e8;font-weight:600;color:#1a73e8;"' : '';
+    html += `<div class="tab-btn" data-tab="${pl}"${active} style="cursor:pointer;padding:6px 14px;font-size:13px;border-radius:4px 4px 0 0;transition:all .2s;">${platformLabels[pl] || pl} <span style="font-size:11px;color:#999;">${count}</span></div>`;
+  }
+  html += `</div></div>`;
+
+  // ── 当前 Tab 内容 ──
+  const currentTasks = byPlatform[_activePlatformTab] || [];
+  html += `<div id="taskTabContent">`;
+  html += _buildTaskCards(currentTasks);
+  html += `</div>`;
+
+  el.innerHTML = html;
+
+  // 绑定 Tab 点击
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = function(e) {
+      const tab = this.getAttribute('data-tab');
+      if (tab && tab !== _activePlatformTab) {
+        _activePlatformTab = tab;
+        renderTask(_taskData);  // 重新渲染
+        _loadRealtime();  // 切换 tab 刷新实时数据（独立模块）
+      }
+    };
+  });
+
+}
+
+// ── 主加载函数 ──
+async function loadAll() {
+  try {
+    const [project, config, account, task, content] = await Promise.all([
+      fetchJSON('/api/centers/project'),
+      fetchJSON('/api/centers/config'),
+      fetchJSON('/api/centers/account'),
+      fetchJSON('/api/centers/task'),
+      fetchJSON('/api/centers/content'),
+    ]);
+
+    renderProject(project);
+    renderConfig(config);
+    renderAccount(account);
+    renderTask(task);
+    renderContent(content);
+
+    // 更新时间
+    const ts = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    $('updateTime').textContent = '🕐 更新于 ' + ts;
+
+    // 状态汇总
+    const pStatus = project.count || 0;
+    $('projectStatus').textContent = pStatus + ' 个';
+
+    const tTasks = task.tasks || [];
+    const tActive = tTasks.filter(t => t.enabled).length;
+    $('taskStatus').textContent = tActive + '/' + tTasks.length;
+
+    const cCount = Object.keys(config.platforms || {}).length;
+    $('configStatus').textContent = cCount + ' 个';
+
+    const aCount = Object.keys(account.platforms || {}).length;
+    $('accountStatus').textContent = aCount + ' 个';
+
+    // 加载实时数据（独立模块）
+    _loadRealtime();
+  } catch(e) {
+    console.error('加载失败:', e);
+  }
+}
+
+// ── 构建可展开的任务卡片 ──
+function _buildTaskCards(taskList) {
+  let html = '';
+  for (let ti = 0; ti < taskList.length; ti++) {
+    const t = taskList[ti];
+    const typeTag = '🤖 ' + cnType(t.type);
+    const enabledBadge = t.enabled ? '<span class="badge badge-green">启用</span>' : '<span class="badge badge-gray">停用</span>';
+    const borderColor = t.weight === 'heavy' ? '#f44336' : (t.weight === 'medium' ? '#ff9800' : '#4caf50');
+    const weightLabel = cnWeight(t.weight);
+    const uid = 'task_' + _activePlatformTab + '_' + ti;
+
+    // ── 外框：始终可见的任务名称行 ──
+    html += `<div style="margin:6px 0;border-radius:6px;overflow:hidden;border:1px solid #e0e0e0;">`;
+    html += `<div id="${uid}_header" onclick="_toggleTask('${uid}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f8f9fa;border-left:3px solid ${borderColor};transition:background .15s;" onmouseenter="this.style.background='#eef0f3'" onmouseleave="this.style.background='#f8f9fa'">`;
+    html += `<div style="display:flex;align-items:center;gap:8px;">`;
+    html += `<span id="${uid}_arrow" style="transition:transform .2s;color:#999;font-size:12px;">▶</span>`;
+    html += `<span style="font-weight:600;font-size:13px;">${typeTag} ${t.name}</span>`;
+      html += `<span style="font-size:10px;color:#888;margin-left:4px;">${weightLabel}</span>`;
+    // 简略状态
+    const projects = t.in_projects || [];
+    if (projects.length) {
+      html += `<span style="font-size:11px;color:#888;">— ${projects[0]}</span>`;
+    }
+    html += `</div>`;
+    html += `<span>${enabledBadge}</span>`;
+    html += `</div>`;
+
+    // ── 详情区域（默认折叠）──
+    html += `<div id="${uid}_body" style="display:none;padding:10px 12px;border-top:1px solid #e0e0e0;">`;
+
+    // 脚本 + 入口
+    html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">📜 脚本</span><span class="kv-value" style="font-family:monospace;font-size:10px;">${t.script || '-'}</span></div>`;
+    html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">🎯 入口</span><span class="kv-value" style="font-family:monospace;font-size:10px;">${t.entry || '-'}</span></div>`;
+
+    // 项目
+    if (projects.length) {
+      html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">📋 所属项目</span><span class="kv-value">${projects.join(', ')}</span></div>`;
+    }
+
+    // 上次执行
+    html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">🕐 上次运行</span><span class="kv-value">${t.last_run || '—'}</span></div>`;
+    html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">📊 上次结果</span><span class="kv-value">${t.last_result || '—'}</span></div>`;
+
+    // 配置
+    const config = t.config || {};
+    if (Object.keys(config).length) {
+      html += `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #ddd;">`;
+      html += `<span style="font-size:11px;color:#999;">⚙️ 配置:</span>`;
+      for (const [k, v] of Object.entries(config)) {
+        html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">${k}</span><span class="kv-value">${v}</span></div>`;
+      }
+      html += `</div>`;
+    }
+
+    // 风控限制
+    const limits = t.limits || {};
+    if (Object.keys(limits).length) {
+      html += `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #ddd;">`;
+      html += `<span style="font-size:11px;color:#999;">⚠️ 风控限制:</span>`;
+      for (const [k, v] of Object.entries(limits)) {
+        html += `<div class="kv" style="font-size:11px;padding:1px 0;"><span class="kv-label">${k}</span><span class="kv-value">${v}</span></div>`;
+      }
+      html += `</div>`;
+    }
+
+    // 依赖 / 触发
+    const deps = t.dependencies || [];
+    const triggers = t.triggers || [];
+    if (deps.length || triggers.length) {
+      html += `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #ddd;display:flex;gap:8px;font-size:10px;">`;
+      if (deps.length) html += `<span>🔗 依赖: ${deps.join(', ')}</span>`;
+      if (triggers.length) html += `<span>📎 触发: ${triggers.join(', ')}</span>`;
+      html += `</div>`;
+    }
+
+    html += `</div>`;  // body end
+    html += `</div>`;  // card end
+  }
+
+  return html;
+}
+
+// ── 切换任务展开/收起 ──
+function _toggleTask(uid) {
+  const body = document.getElementById(uid + '_body');
+  const arrow = document.getElementById(uid + '_arrow');
+  if (!body || !arrow) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+async function _loadRealtime() {
+  const sub = $('moduleAcBody');
+  const statusEl = $('moduleAcBadge');
+  if (!sub) return;
+  if (statusEl) statusEl.textContent = 'Loading...';
+
+  // 根据当前 tab 选择数据路径
+  let dataUrl = '/实时数据.json';
+  if (_activePlatformTab === 'douyin') {
+    dataUrl = '/douyin/实时数据.json';
+  }
+
+  try {
+    const r = await fetch(dataUrl);
+    if (!r.ok) throw new Error('Not found');
+    const d = await r.json();
+    const p = d.progress || {};
+    const high = (d.high || []).length;
+    const medium = (d.medium || []).length;
+    const low = (d.low || []).length;
+    const h_target = p.highTarget || 100;
+    const h_pct = Math.min(100, Math.round(high / h_target * 100));
+    if (statusEl) {
+      var st = d.status || '?';
+      var cls = 'badge-gray';
+      if (d.status === 'completed') cls = 'badge-green';
+      else if (d.status === 'running') cls = 'badge-blue';
+      statusEl.innerHTML = '<span class="badge ' + cls + '">' + st + '</span>';
+    }
+    sub.innerHTML =
+      '<div style="display:flex;gap:24px;font-size:12px;">' +
+        '<div>🔥 高意向 <strong>' + high + '</strong>/' + h_target + '</div>' +
+        '<div>📈 中意向 <strong>' + medium + '</strong></div>' +
+        '<div>📉 低意向 <strong>' + low + '</strong></div>' +
+        '<div>📄 帖子 <strong>' + (p.feedsScanned || 0) + '</strong> 篇</div>' +
+        '<div>💬 评论 <strong>' + (p.totalComments || 0) + '</strong> 条</div>' +
+      '</div>' +
+      '<div style="margin-top:6px;height:6px;background:#eee;border-radius:3px;overflow:hidden;">' +
+        '<div style="height:100%;width:' + h_pct + '%;background:linear-gradient(90deg,#f44336,#ff9800);border-radius:3px;transition:width .5s;"></div>' +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:11px;"><a href="/中央空调/看板.html#ac-dashboard" target="_blank" class="realtime-link" style="color:#1a73e8;text-decoration:none;">🔗 查看空调明细 →</a></div>';
+    // 数据就位后自动展开该二级模块
+    const modBody = $('moduleAcBody');
+    const modArrow = $('moduleAcArrow');
+    if (modBody && modArrow && modBody.style.display === 'none') {
+      modBody.style.display = 'block';
+      modArrow.style.transform = 'rotate(90deg)';
+      const badge = $('moduleAcBadge');
+      if (badge) badge.textContent = '收起';
+    }
+  } catch(e) {
+    if (statusEl) statusEl.textContent = '暂无数据';
+    sub.innerHTML = '<div style="font-size:11px;color:#999;">暂无采集数据 (' + _activePlatformTab + ')</div>';
+  }
+}
+
+
+// ── 自动刷新 ──
+loadAll();
+setInterval(loadAll, 30000);
+
+// 实时数据独立刷新（比主循环更频繁）
+setInterval(_loadRealtime, 15000);
+
+// ── 面板拖拽 ──
+(function() {
+  let dragTarget = null;
+  let startX = 0;
+  let startW = 0;
+  const handles = document.querySelectorAll('.drag-handle');
+  handles.forEach(h => {
+    h.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragTarget = document.getElementById(this.getAttribute('data-target'));
+      if (!dragTarget) return;
+      startX = e.clientX;
+      startW = dragTarget.offsetWidth;
+      this.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    });
+  });
+  document.addEventListener('mousemove', function(e) {
+    if (!dragTarget) return;
+    const dx = e.clientX - startX;
+    const newW = Math.max(200, startW + dx);
+    dragTarget.style.width = newW + 'px';
+    dragTarget.style.flex = 'none';
+    const allPanels = ['panelLeft', 'panelContent', 'panelTask', 'panelRight'];
+    for (const pid of allPanels) {
+      const p = document.getElementById(pid);
+      if (p && p !== dragTarget) p.style.flex = '1';
+    }
+  });
+  document.addEventListener('mouseup', function() {
+    if (!dragTarget) return;
+    document.querySelectorAll('.drag-handle').forEach(h => h.classList.remove('dragging'));
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    dragTarget = null;
+  });
+})();
+</script>
+
+</body>
+</html>

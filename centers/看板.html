@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采集实时数据 · 综合看板</title>
+<style>
+/* ===== 基础 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f0f2f5; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  min-height: 100vh; padding: 16px 20px;
+}
+
+/* ===== 顶部 ===== */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; padding: 0 2px;
+}
+.top-bar h1 {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+}
+.top-bar h1 small {
+  font-size: 12px; font-weight: 400; color: #888; margin-left: 8px; letter-spacing: 0;
+}
+.top-bar .update-info {
+  font-size: 11px; color: #999;
+}
+
+/* ===== 实时数据模块（置顶） ===== */
+.realtime-module {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 10px;
+  margin-bottom: 14px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.realtime-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; cursor: pointer; user-select: none;
+  transition: background .15s;
+}
+.realtime-header:hover { background: #f8f9fb; }
+.realtime-header-left {
+  display: flex; align-items: center; gap: 8px;
+}
+.realtime-header-left .arrow {
+  font-size: 10px; color: #999; transition: transform .2s;
+}
+.realtime-header-left .title {
+  font-size: 14px; font-weight: 600;
+}
+.realtime-status {
+  font-size: 11px; color: #999;
+}
+.realtime-body {
+  padding: 0 16px 14px;
+}
+
+/* ── 二级模块卡片 ── */
+.sub-module {
+  border: 1px solid #e8eaef; border-radius: 8px; overflow: hidden;
+  background: #fafbfc;
+}
+.sub-module + .sub-module { margin-top: 8px; }
+.sub-module-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px; cursor: pointer; user-select: none;
+  background: #f5f6f8; transition: background .15s;
+}
+.sub-module-header:hover { background: #eef0f4; }
+.sub-module-header .arrow {
+  font-size: 10px; color: #aaa; transition: transform .2s;
+}
+.sub-module-header .name {
+  font-size: 13px; font-weight: 500;
+}
+.sub-module-header .badge {
+  margin-left: auto; font-size: 10px;
+}
+.sub-module-body {
+  display: none; padding: 12px 14px;
+}
+
+/* ── 实时数据指标条 ── */
+.realtime-metrics {
+  display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 12px;
+}
+.realtime-metrics .metric {
+  display: flex; align-items: baseline; gap: 4px;
+}
+.realtime-metrics .metric .label { color: #666; }
+.realtime-metrics .metric .value { font-weight: 600; color: #1a1a2e; }
+.realtime-metrics .metric .value.high { color: #e53935; }
+.realtime-progress {
+
+/* 空调平台 Tab */
+.ac-plat-tabs .plat-tab {
+  display:inline-block; padding:3px 12px; border-radius:10px;
+  cursor:pointer; font-size:11px; color:#8b949e;
+  border:1px solid #ddd; transition:all .12s;
+  user-select:none;
+}
+.ac-plat-tabs .plat-tab:hover { border-color:#bbb; color:#555; background:#f5f5f5; }
+.ac-plat-tabs .plat-tab.active { background:#e8f0fe; border-color:#1a73e8; color:#1a73e8; font-weight:500; }
+.ac-plat-tabs .plat-tab .count {
+  display:inline-block; min-width:16px; padding:0 4px;
+  background:rgba(0,0,0,.06); border-radius:8px; margin-left:3px;
+  font-size:10px; text-align:center;
+}
+.ac-plat-tabs .plat-tab.active .count { background:rgba(26,115,232,.1); }
+  margin-top: 8px; height: 6px; background: #edf0f5; border-radius: 3px; overflow: hidden;
+}
+.realtime-progress .fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #e53935, #ff9800);
+  transition: width .5s;
+}
+.realtime-link {
+  margin-top: 8px; font-size: 11px;
+}
+.realtime-link a {
+  color: #1a73e8; text-decoration: none;
+}
+.realtime-link a:hover { text-decoration: underline; }
+
+/* ===== 卡片网格 ===== */
+.card-grid {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.card-row {
+  display: flex; gap: 12px; align-items: stretch;
+}
+.card {
+  flex: 1; min-width: 0;
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 10px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 14px; background: #fafbfc; border-bottom: 1px solid #e8eaef;
+  flex-shrink: 0;
+}
+.card-header .title { font-size: 13px; font-weight: 600; }
+.card-body {
+  flex: 1; overflow-y: auto; padding: 10px 12px;
+}
+.card-body .loading {
+  text-align: center; padding: 20px 0; color: #bbb; font-size: 12px;
+}
+.card-body .empty {
+  text-align: center; padding: 20px 0; color: #bbb; font-size: 12px;
+}
+.card-sep {
+  border-bottom: 1px solid #e8eaef; margin: 0 14px;
+}
+
+/* ===== 徽标 ===== */
+.badge {
+  display: inline-block; padding: 1px 7px; border-radius: 10px;
+  font-size: 10px; font-weight: 500; line-height: 1.6;
+  white-space: nowrap;
+}
+.badge-green { background: #e6f7ed; color: #0b7a3e; }
+.badge-blue  { background: #e3f2fd; color: #1565c0; }
+.badge-yellow { background: #fff7e0; color: #b8860b; }
+.badge-red   { background: #fde8e8; color: #c62828; }
+.badge-gray  { background: #f0f2f5; color: #888; }
+
+/* ===== 项目中心 ===== */
+.project-item { margin-bottom: 6px; }
+.project-header {
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 6px 8px; border-radius: 6px; transition: background .15s;
+}
+.project-header:hover { background: #f5f6f8; }
+.project-header .arrow { font-size: 9px; color: #bbb; transition: transform .2s; }
+.project-header .name { font-size: 12px; font-weight: 500; flex: 1; }
+.project-header .hint { font-size: 9px; color: #bbb; text-align: right; }
+.project-body { display: none; padding: 4px 8px 8px 18px; font-size: 11px; color: #555; }
+.project-body .kv { display: flex; justify-content: space-between; padding: 2px 0; }
+.project-body .kv .lbl { color: #999; }
+.project-body .kv .val { font-weight: 500; text-align: right; }
+
+/* ── 子任务链 ── */
+.subtask-row {
+  display: flex; align-items: center; gap: 4px; padding: 3px 6px;
+  background: #f9fafb; border-radius: 4px; font-size: 10px; margin-bottom: 2px;
+}
+.subtask-row .dot { font-size: 8px; }
+.subtask-row .tail { color: #bbb; margin-left: auto; }
+.blocker-bar { padding: 4px 8px; font-size: 10px; background: #fff3e0; border-radius: 4px; margin-top: 4px; }
+
+/* ===== 内容产生中心 ===== */
+.content-platform {
+  padding: 8px 10px; border-radius: 6px; transition: background .15s;
+}
+.content-platform + .content-platform { border-top: 1px solid #f0f2f5; }
+.content-platform .pl-name { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.content-platform .pl-stats { font-size: 10px; color: #888; }
+.content-platform .pl-stats strong { color: #555; }
+
+/* ===== 任务中心 ===== */
+.tab-bar {
+  display: flex; gap: 2px; border-bottom: 2px solid #e8eaef; padding: 0 2px; margin-bottom: 8px;
+}
+.tab-btn {
+  padding: 6px 12px; font-size: 12px; cursor: pointer; border-radius: 6px 6px 0 0;
+  color: #888; transition: all .15s;
+}
+.tab-btn:hover { background: #f5f6f8; color: #555; }
+.tab-btn.active {
+  color: #1a73e8; font-weight: 600; border-bottom: 2px solid #1a73e8; margin-bottom: -2px;
+}
+.tab-btn .count { font-size: 10px; color: #bbb; }
+
+.task-card {
+  border: 1px solid #e8eaef; border-radius: 8px; overflow: hidden; margin-bottom: 6px;
+}
+.task-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 12px; cursor: pointer; user-select: none;
+  border-left: 3px solid #4caf50; background: #fafbfc;
+  transition: background .15s;
+}
+.task-header:hover { background: #f0f2f5; }
+.task-header .arrow { font-size: 9px; color: #bbb; transition: transform .2s; }
+.task-header .task-name { font-size: 12px; font-weight: 500; flex: 1; }
+.task-body { display: none; padding: 10px 12px; border-top: 1px solid #e8eaef; font-size: 11px; }
+.task-body .kv { display: flex; justify-content: space-between; padding: 2px 0; }
+.task-body .kv .lbl { color: #999; }
+.task-body .kv .val { text-align: right; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== 配置/账号 ===== */
+.platform-block {
+  padding: 8px 10px; border-radius: 6px; margin-bottom: 4px;
+}
+.platform-block + .platform-block { border-top: 1px solid #f0f2f5; }
+.platform-name { font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.platform-name:hover { opacity: .7; }
+.platform-collapse { display: none; margin-top: 6px; font-size: 10px; color: #666; }
+.platform-collapse .kv { display: flex; justify-content: space-between; padding: 1px 0; }
+.platform-collapse .kv .lbl { color: #999; }
+.platform-collapse .kv .val { text-align: right; }
+
+/* ===== 冷却条 ===== */
+.cooldown-bar {
+  padding: 3px 8px; font-size: 10px; background: #fff3e0; border-radius: 4px; margin: 2px 0;
+}
+.error-msg { font-size: 11px; color: #c62828; padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div class="top-bar">
+  <h1>📡 采集实时数据 <small>项目中心 · 内容产生中心 · 任务中心 · 配置 · 账号</small></h1>
+  <span class="update-info" id="updateTime">加载中…</span>
+  <span class="update-info" id="opsStatus" style="margin-left:12px;font-size:12px;color:#8b949e;"></span>
+</div>
+
+<!-- 实时数据模块 -->
+<div class="realtime-module" id="realtimeSection">
+  <div class="realtime-header" id="realtimeHeader" onclick="_toggleRealtime()">
+    <div class="realtime-header-left">
+      <span class="arrow" id="realtimeArrow">▶</span>
+      <span class="title">📊 采集实时数据</span>
+    </div>
+    <span class="realtime-status" id="realtimeStatus">加载中…</span>
+  </div>
+  <div class="realtime-body" id="realtimeBody" style="display:block;">
+    <!-- 空调 -->
+    <div class="sub-module" id="moduleAc">
+      <div class="sub-module-header" onclick="_toggleSubModule('Ac')">
+        <span class="arrow" id="moduleAcArrow">▶</span>
+        <span class="name">❄️ 空调意向用户数据调研</span>
+        <span class="badge badge-gray" id="moduleAcBadge">展开查看</span>
+      </div>
+      <div class="sub-module-body" id="moduleAcBody"><div class="loading">加载中…</div></div>
+    </div>
+    <!-- 社保 -->
+    <div class="sub-module" id="moduleSb" style="margin-top:8px;">
+      <div class="sub-module-header" onclick="_toggleSubModule('Sb')">
+        <span class="arrow" id="moduleSbArrow">▶</span>
+        <span class="name">🏛️ 社保意向用户获取</span>
+        <span class="badge badge-gray" id="moduleSbBadge">展开查看</span>
+      </div>
+      <div class="sub-module-body" id="moduleSbBody"><div class="loading">加载中…</div></div></div>
+    
+    <!-- 企业服务 -->
+    <div class="sub-module" id="moduleQy" style="margin-top:8px;">
+      <div class="sub-module-header" onclick="_toggleSubModule('Qy')">
+        <span class="arrow" id="moduleQyArrow">▶</span>
+        <span class="name">🏢 企业服务意向用户获取</span>
+        <span class="badge badge-gray" id="moduleQyBadge">展开查看</span>
+      </div>
+      <div class="sub-module-body" id="moduleQyBody"><div class="loading">加载中…</div></div>
+    </div>
+  </div>
+
+    </div>
+    
+
+<!-- 卡片网格：每个模块独立区域 -->
+<div class="card-grid" id="app">
+  <!-- 第一行：项目中心 | 内容中心 | 词库中心 -->
+  <div class="card-row">
+    <div class="card" id="cardProject">
+      <div class="card-header"><span class="title">📋 项目中心</span><span class="badge badge-gray" id="projectStatus">-</span></div>
+      <div class="card-body" id="projectContent"><div class="loading">加载中…</div></div>
+    </div>
+    <div class="card" id="cardContent">
+      <div class="card-header">
+        <span class="title">📝 内容产生中心</span>
+        <span class="badge badge-gray" id="contentStatus">-</span>
+        <a href="/%E5%86%85%E5%AE%B9%E7%94%9F%E4%BA%A7.html" target="_blank" style="font-size:11px;color:#1a73e8;text-decoration:none;margin-left:auto;" onmouseenter="this.style.textDecoration='underline'" onmouseleave="this.style.textDecoration='none'">📖 内容生成工厂 ›</a>
+      </div>
+      <div class="card-body" id="contentContent"><div class="loading">加载中…</div></div>
+    </div>
+    <div class="card" id="cardVocab">
+      <div class="card-header"><span class="title">📖 词库中心</span><span class="badge badge-gray" id="vocabStatus">-</span></div>
+      <div class="card-body" id="vocabContent"><div class="loading">加载中…</div></div>
+    </div>
+  </div>
+
+  <!-- 第二行：任务中心 | 配置+账号 -->
+  <div class="card-row">
+    <div class="card" id="cardTask" style="flex:2;">
+      <div class="card-header"><span class="title">⚡ 任务中心</span><span class="badge badge-gray" id="taskStatus">-</span></div>
+      <div class="card-body" id="taskContent"><div class="loading">加载中…</div></div>
+    </div>
+    <div class="card" id="cardRight" style="flex:1;">
+      <div class="card-header"><span class="title">📦 配置中心</span><span class="badge badge-gray" id="configStatus">-</span></div>
+      <div class="card-body" style="padding-bottom:4px;" id="configContent"><div class="loading">加载中…</div></div>
+      <div class="card-sep"></div>
+      <div class="card-header" style="border:none;padding-top:4px;"><span class="title">👤 账号中心</span><span class="badge badge-gray" id="accountStatus">-</span><a href="/%E9%A3%8E%E6%8E%A7%E4%B8%AD%E5%BF%83.html" target="_blank" style="font-size:11px;color:#e53935;text-decoration:none;margin-left:auto;" onmouseenter="this.style.textDecoration='underline'" onmouseleave="this.style.textDecoration='none'">🛡️ 风控中心 ›</a></div>
+      <div class="card-body" id="accountContent"><div class="loading">加载中…</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 工具 =====
+function $(id) { return document.getElementById(id); }
+
+function cnStatus(s) { return ({planning:'规划中',running:'进行中',paused:'已暂停',completed:'已完成',archived:'已归档'})[s]||s; }
+function cnType(t)   { return ({auto:'自动执行',sub:'子任务',manual:'手动操作',service:'后台服务','自动执行':'自动执行','子任务':'子任务'})[t]||t; }
+function cnWeight(w) { return ({heavy:'重量级',medium:'常规级',mild:'轻量级','重量级':'重量级','常规级':'常规级','轻量级':'轻量级'})[w]||w; }
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status+' '+r.statusText);
+  return r.json();
+}
+
+function badgeClass(health) {
+  if (!health) return 'badge-gray';
+  const h = health.toLowerCase();
+  if (h.includes('healthy')||h.includes('健康')) return 'badge-green';
+  if (h.includes('cooling')||h.includes('冷却')) return 'badge-yellow';
+  if (h.includes('blocked')||h.includes('异常')) return 'badge-red';
+  if (h.includes('banned')||h.includes('封禁')) return 'badge-red';
+  return 'badge-gray';
+}
+function healthText(health) {
+  if (health.includes('🟢')) return '健康';
+  if (health.includes('🟡')) return '冷却中';
+  if (health.includes('🔴')) return '异常';
+  if (health.includes('⛔')) return '永久封禁';
+  return health.split(':').pop().trim();
+}
+
+// ===== 展开/收起 =====
+function _toggleRealtime() {
+  const body = $('realtimeBody'), arrow = $('realtimeArrow');
+  if (!body||!arrow) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▶' : '▼';
+}
+
+function _toggleSubModule(s) {
+  const body = $('module'+s+'Body'), arrow = $('module'+s+'Arrow'), badge = $('module'+s+'Badge');
+  if (!body||!arrow) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
+  if (badge) badge.textContent = open ? '展开查看' : '收起';
+}
+
+function _toggleProject(puid) {
+  const body = $(puid+'_body'), arrow = $(puid+'_arrow');
+  if (!body||!arrow) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+function _toggleTask(uid) {
+  const body = $(uid+'_body'), arrow = $(uid+'_arrow');
+  if (!body||!arrow) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+function _toggleCollapse(bodyId, arrowId) {
+  const body = $(bodyId), arrow = $(arrowId);
+  if (!body||!arrow) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  arrow.textContent = open ? '▶' : '▼';
+}
+
+// ===== 渲染 =====
+let _taskData = null;
+let _activePlatformTab = 'xiaohongshu';
+let _acPlatFilter = '全部';  // 空调实时数据平台筛选
+let _sbPlatFilter = '全部';  // 社保实时数据平台筛选
+
+function _setAcPlat(plat) {
+  _acPlatFilter = plat;
+  _loadModuleAc();
+}
+function _setSbPlat(plat) {
+  _sbPlatFilter = plat;
+  _loadModuleSb();
+}
+
+
+function renderProject(data) {
+  const el = $('projectContent');
+  const projects = data.projects || [];
+  if (!projects.length) { el.innerHTML = '<div class="empty">暂无项目</div>'; return; }
+  const emojiMap = {planning:'📋',running:'▶️',paused:'⏸️',completed:'✅',archived:'📦'};
+  let html = '';
+  for (let pi=0; pi<projects.length; pi++) {
+    const p = projects[pi], s = p.status||'planning';
+    const puid = 'proj_'+pi;
+    html += `<div class="project-item">
+      <div class="project-header" onclick="_toggleProject('${puid}')">
+        <span class="arrow" id="${puid}_arrow">▶</span>
+        <span>${emojiMap[s]||'❓'}</span>
+        <span class="name">${p.name}</span>
+        <span class="badge ${s==='running'?'badge-green':s==='paused'?'badge-yellow':'badge-gray'}">${cnStatus(s)}</span>
+        <span class="hint">${Object.keys(p.metrics||{}).slice(0,2).map(k=>k+':'+p.metrics[k]).join(' | ')}</span>
+      </div>
+      <div class="project-body" id="${puid}_body">`;
+    if (p.description) html += `<div style="margin-bottom:4px;">${p.description}</div>`;
+    html += `<div class="kv"><span class="lbl">📱 平台</span><span class="val">${(p.platforms||[]).join(', ')||'-'}</span></div>`;
+    const subs = p.sub_tasks||[];
+    if (subs.length) {
+      html += `<div style="margin:4px 0 2px;color:#999;font-size:10px;">🔗 子任务流程</div>`;
+      subs.forEach((st,i)=>{
+        html += `<div class="subtask-row">
+          <span class="dot" style="color:${st.enabled?'#4caf50':'#bbb'}">●</span>
+          <span>${cnType(st.type)} <strong>${st.name}</strong></span>
+          ${st.script?`<span style="color:#bbb;font-size:9px;overflow:hidden;text-overflow:ellipsis;max-width:60px;white-space:nowrap;">${st.script}</span>`:''}
+          ${i<subs.length-1?'<span class="tail">↓</span>':''}
+        </div>`;
+      });
+    }
+    const m = p.metrics||{};
+    if (Object.keys(m).length) html += `<div style="margin:4px 0;">${Object.entries(m).map(([k,v])=>`<span style="display:inline-block;background:#f0f2f5;border-radius:4px;padding:1px 5px;font-size:9px;margin:1px;">${k}: ${v}</span>`).join(' ')}</div>`;
+    if (p.blockers) html += `<div class="blocker-bar">🚧 ${p.blockers}</div>`;
+    if (p.notes) html += `<div style="font-size:10px;color:#999;margin-top:3px;">📝 ${p.notes}</div>`;
+    html += `</div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderContent(data) {
+  const el = $('contentContent');
+  const platforms = data.platforms || {};
+  // 补上缺失的平台
+  const allPlats = ['xiaohongshu','douyin','pengyouquan','gongzhonghao'];
+  for (const pl of allPlats) {
+    if (!platforms[pl]) platforms[pl] = {content_count:0,total_tasks:0,enabled_tasks:[],last_content:'',planned:''};
+  }
+  const names = Object.keys(platforms).filter(n=>n!=='unknown');
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无平台数据</div>'; return; }
+  const labels = {xiaohongshu:'📱 小红书',douyin:'🎬 抖音','pengyouquan':'📸 朋友圈','gongzhonghao':'📢 公众号'};
+  let html = '';
+  // 按预设顺序排列
+  const order = ['xiaohongshu','douyin','pengyouquan','gongzhonghao'];
+  const sorted = order.filter(n=>names.includes(n)).concat(names.filter(n=>!order.includes(n)));
+  for (const name of sorted) {
+    const p = platforms[name];
+    html += `<div class="content-platform" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="flex:1;min-width:0;">
+        <div class="pl-name">${labels[name]||'🌐 '+name}</div>
+        <div class="pl-stats">📄 内容 <strong>${p.content_count||0}</strong> 条${p.enabled_tasks?.length?` | 🤖 任务 <strong>${(p.enabled_tasks||[]).length}/${p.total_tasks||0}</strong>`:''}</div>
+        ${p.last_content?`<div class="pl-stats" style="margin-top:1px;">📝 最近: ${p.last_content}</div>`:''}
+      </div>
+      <button onclick="_runSingleContent('${name}')" style="flex-shrink:0;padding:3px 8px;font-size:10px;background:#eaf3ff;color:#1a73e8;border:1px solid #d2e3fc;border-radius:4px;cursor:pointer;white-space:nowrap;">🚀 生成</button>
+    </div>`;
+  }
+  el.innerHTML = html || '<div class="empty">暂无数据</div>';
+}
+
+function renderConfig(data) {
+  const el = $('configContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无配置</div>'; return; }
+  const labels = {xiaohongshu:'小红书',douyin:'抖音','pengyouquan':'朋友圈','gongzhonghao':'公众号'};
+  let html = '';
+  names.forEach((name,pi)=>{
+    const cfg = platforms[name];
+    const puid = 'cfg_'+pi;
+    html += `<div class="platform-block">
+      <div class="platform-name" onclick="_toggleCollapse('${puid}_body','${puid}_arr')">
+        <span id="${puid}_arr">▶</span> 📦 ${labels[name]||name}
+      </div>
+      <div class="platform-collapse" id="${puid}_body">
+        <div class="kv"><span class="lbl">Chrome 端口</span><span class="val">${((cfg?.chrome?.ports)||['?'])[0]}</span></div>
+        <div class="kv"><span class="lbl">采集启用</span><span class="val">${cfg?.acquisition?.enabled?'✅':'❌'}</span></div>
+        <div class="kv"><span class="lbl">搜索词</span><span class="val">${(cfg?.search_keywords||[]).length}</span></div>
+        <div class="kv"><span class="lbl">关键词</span><span class="val">${(cfg?.keywords||[]).length}</span></div>
+        ${cfg?.cooldown_map?`<div class="kv"><span class="lbl">冷却规则</span><span class="val">${Object.keys(cfg.cooldown_map).length}</span></div>`:''}
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function renderAccount(data) {
+  const el = $('accountContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无账号</div>'; return; }
+  const labels = {xiaohongshu:'小红书',douyin:'抖音','pengyouquan':'朋友圈','gongzhonghao':'公众号'};
+  let html = '';
+  names.forEach((name,pi)=>{
+    const acct = platforms[name];
+    const puid = 'acct_'+pi;
+    const health = acct?.health||'unknown';
+    const bc = badgeClass(health);
+    html += `<div class="platform-block">
+      <div class="platform-name" onclick="_toggleCollapse('${puid}_body','${puid}_arr')">
+        <span id="${puid}_arr">▶</span> 👤 ${labels[name]||name}
+        <span class="badge ${bc}" style="margin-left:auto;">${healthText(health)}</span>
+      </div>
+      <div class="platform-collapse" id="${puid}_body">
+        <div class="kv"><span class="lbl">冷却中</span><span class="val">${acct?.cooldown_count||0}</span></div>
+        <div class="kv"><span class="lbl">API 今日</span><span class="val">${acct?.api_today||0}</span></div>
+        <div class="kv"><span class="lbl">最后操作</span><span class="val">${acct?.last_op||'-'}</span></div>
+        ${acct?.cooldowns?.length?`<div style="margin-top:4px;">${acct.cooldowns.map((c,i)=>`<div class="cooldown-bar">⏳ ${c.code||'?'} (${c.remaining||'?'})</div>`).join('')}</div>`:''}
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function renderOps(data) {
+  const el = $('opsContent');
+  const platforms = data.platforms || {};
+  const names = Object.keys(platforms);
+  if (!names.length) { el.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  const labels = {xiaohongshu:'📱 小红书',douyin:'🎬 抖音','pengyouquan':'📸 朋友圈','gongzhonghao':'📢 公众号'};
+  const total = data.total || {};
+  let html = '<div style="font-size:10px;color:#999;margin-bottom:6px;display:flex;gap:12px;flex-wrap:wrap;">';
+  html += '<span>🔍 搜索 <strong style="color:#333;">'+ (total.search_times||0) +'</strong></span>';
+  html += '<span>👁️ 浏览 <strong style="color:#333;">'+ (total.page_views||0) +'</strong></span>';
+  html += '<span>💬 评论 <strong style="color:#333;">'+ (total.comments_posted||0) +'</strong></span>';
+  html += '<span>📝 生成 <strong style="color:#333;">'+ (total.content_generations||0) +'</strong></span>';
+  html += '<span>🚨 风控 <strong style="color:#e53935;">'+ (total.risk_triggers||0) +'</strong></span>';
+  html += '</div>';
+  
+  names.forEach((name)=>{
+    const p = platforms[name] || {};
+    const pl = labels[name] || name;
+    // 计算当天操作数
+    const opsCount = (p.search_times||0) + (p.page_views||0) + (p.comments_posted||0) + (p.content_generations||0);
+    const riskCount = p.risk_triggers||0;
+    const riskBadge = riskCount > 0 ? '<span style="color:#e53935;font-size:9px;margin-left:4px;">🚨'+riskCount+'</span>' : '';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;padding:3px 0;border-bottom:1px solid #f5f5f5;">';
+    html += '<span>' + pl + riskBadge + '</span>';
+    html += '<span style="color:#888;">' + opsCount + ' 次</span>';
+    html += '</div>';
+    
+    // 如果有最后的异常码，显示
+    if (p.last_risk_code) {
+      html += '<div style="font-size:9px;color:#e53935;padding:1px 0 3px 12px;">最后风控: '+p.last_risk_code+' ('+(p.last_risk_time||'')+')</div>';
+    }
+  });
+  
+  el.innerHTML = html;
+}
+
+// ===== 词库中心 =====
+function renderVocab(data) {
+  const el = $('vocabContent');
+  if (!el) return;
+  const summary = data.summary || {};
+  const names = Object.keys(summary);
+  if (!names.length) {
+    el.innerHTML = '<div class="empty">暂无词库</div>';
+    return;
+  }
+  let html = '<div style="font-size:11px;">';
+  // 保存原始摘要数据给点击时弹窗用
+  window._vocabData = data;
+  names.forEach(name => {
+    const v = summary[name];
+    const kw = v.keywords_count || {};
+    html += '<div style="padding:6px 0;border-bottom:1px solid #f0f2f5;cursor:pointer;" onclick="showVocabDetail(\'' + name + '\')" title="点击查看搜索关键词">' +
+      '<div style="font-weight:500;font-size:12px;">📖 ' + (v.name||name) + '</div>' +
+      '<div style="color:#888;font-size:10px;margin:2px 0;">' + (v.description||'') + '</div>' +
+      '<div style="display:flex;gap:10px;margin-top:4px;font-size:10px;color:#666;">' +
+        '<span>🔑 搜索词 <strong>' + (v.search_keywords_count||0) + '</strong></span>' +
+        '<span style="color:#e53935;">🔥 高 <strong>' + (kw.high||0) + '</strong></span>' +
+        '<span style="color:#ff9800;">👀 中 <strong>' + (kw.medium||0) + '</strong></span>' +
+        '<span style="color:#2196f3;">💬 低 <strong>' + (kw.low||0) + '</strong></span>' +
+        '<span style="color:#9e9e9e;">🚫 排除 <strong>' + (kw.ban||0) + '</strong></span>' +
+      '</div>' +
+    '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ===== 词库详情弹窗 =====
+function showVocabDetail(name) {
+  const data = window._vocabData;
+  if (!data || !data.summary || !data.summary[name]) return;
+  const v = data.summary[name];
+  // 点击获取完整词库
+  fetch('/api/centers/vocab?name=' + name + '&stats=1')
+    .then(r => r.json())
+    .then(full => {
+      const keywords = full.search_keywords || [];
+      const overlay = document.createElement('div');
+      overlay.id = '_vocabOverlay';
+      overlay.style.cssText = 'position:fixed;z-index:9999;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;';
+      overlay.onclick = function(e) { if (e.target===this) closeVocabDetail(); };
+      
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#fff;border-radius:10px;padding:20px 24px;max-width:520px;width:90%;max-height:70vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18);font-size:13px;';
+      box.onclick = function(e) { e.stopPropagation(); };
+      
+      let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+        '<div style="font-weight:600;font-size:15px;">📖 ' + (v.name||name) + '</div>' +
+        '<span onclick="closeVocabDetail()" style="cursor:pointer;color:#999;font-size:18px;">✕</span>' +
+      '</div>';
+      
+      if (v.description) {
+        html += '<div style="color:#666;font-size:12px;margin-bottom:10px;">' + v.description + '</div>';
+      }
+      
+      html += '<div style="margin-bottom:10px;font-weight:500;color:#333;">🔑 搜索关键词（共' + keywords.length + '个）</div>';
+      
+      if (keywords.length) {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:4px;">';
+        keywords.forEach(kw => {
+          html += '<span style="background:#e8f0fe;color:#1a73e8;padding:4px 10px;border-radius:12px;font-size:11px;">' + kw + '</span>';
+        });
+        html += '</div>';
+      } else {
+        html += '<div style="color:#999;font-size:11px;">暂无搜索关键词</div>';
+      }
+      
+      // 意向关键词概览
+      const kw = v.keywords_count || {};
+      html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;display:flex;gap:16px;font-size:11px;color:#666;">' +
+        '<span>🔥 高意向 <strong style="color:#e53935;">' + (kw.high||0) + '</strong> 个</strong></span>' +
+        '<span>👀 中意向 <strong style="color:#ff9800;">' + (kw.medium||0) + '</strong> 个</span>' +
+        '<span>💬 低意向 <strong style="color:#2196f3;">' + (kw.low||0) + '</strong> 个</span>' +
+        '<span>🚫 排除词 <strong style="color:#9e9e9e;">' + (kw.ban||0) + '</strong> 个</span>' +
+      '</div>';
+      
+      // 关键词效果统计
+      var kwStats = full.keyword_stats || {};
+      var kwNames = Object.keys(kwStats).filter(function(k){ return k && kwStats[k].total > 0; });
+      if (kwNames.length > 0) {
+        kwNames.sort(function(a, b) { return (kwStats[b].high||0) - (kwStats[a].high||0); });
+        var bestHigh = 0;
+        kwNames.forEach(function(k){ if ((kwStats[k].high||0) > bestHigh) bestHigh = kwStats[k].high; });
+        html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;">';
+        html += '<div style="font-weight:500;font-size:12px;color:#333;margin-bottom:6px;">📊 搜索词效果排名</div>';
+        html += '<table style="width:100%;border-collapse:collapse;font-size:11px;">';
+        html += '<thead><tr style="background:#f5f6f8;">' +
+          '<th style="padding:4px 6px;text-align:left;color:#666;">搜索词</th>' +
+          '<th style="padding:4px 6px;text-align:center;color:#e53935;">🔥高</th>' +
+          '<th style="padding:4px 6px;text-align:center;color:#ff9800;">👀中</th>' +
+          '<th style="padding:4px 6px;text-align:center;color:#888;">合计</th>' +
+          '<th style="padding:4px 6px;text-align:center;color:#888;">质量</th>' +
+        '</tr></thead><tbody>';
+        kwNames.forEach(function(k, i) {
+          var s = kwStats[k];
+          var barW = bestHigh > 0 ? Math.round((s.high||0) / bestHigh * 100) : 0;
+          var pct = s.total > 0 ? Math.round((s.high||0) / s.total * 100) : 0;
+          html += '<tr style="border-bottom:1px solid #f0f2f5;">' +
+            '<td style="padding:5px 6px;">' + k + '</td>' +
+            '<td style="padding:5px 6px;text-align:center;font-weight:600;color:#e53935;">' + (s.high||0) + '</td>' +
+            '<td style="padding:5px 6px;text-align:center;color:#ff9800;">' + (s.medium||0) + '</td>' +
+            '<td style="padding:5px 6px;text-align:center;color:#888;">' + (s.total||0) + '</td>' +
+            '<td style="padding:5px 6px;text-align:center;">' +
+              '<div style="background:#edf0f5;border-radius:3px;height:12px;overflow:hidden;width:50px;display:inline-block;vertical-align:middle;">' +
+                '<div style="height:100%;width:' + barW + '%;background:linear-gradient(90deg,#e53935,#ff9800);border-radius:3px;"></div>' +
+              '</div>' +
+              '<span style="font-size:9px;color:#999;margin-left:3px;">' + pct + '%</span>' +
+            '</td>' +
+          '</tr>';
+        });
+        html += '</tbody></table>';
+        html += '<div style="font-size:9px;color:#bbb;margin-top:4px;">质量 = 高意向占比 · 进度条对比最佳词</div>';
+        html += '</div>';
+      }
+      
+      box.innerHTML = html;
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+    })
+    .catch(e => { console.error('词库加载失败', e); });
+}
+
+function closeVocabDetail() {
+  const o = document.getElementById('_vocabOverlay');
+  if (o) o.remove();
+}
+
+function renderTask(data) {
+  _taskData = data;
+  const el = $('taskContent');
+  const tasks = data.tasks || [];
+  if (!tasks.length) { el.innerHTML = '<div class="empty">暂无任务</div>'; return; }
+  const byPlatform = {}, labels = {xiaohongshu:'小红书',douyin:'抖音',pengyouquan:'朋友圈',gongzhonghao:'公众号'};
+  for (const t of tasks) {
+    const pl = t.platform||'unknown';
+    if (!byPlatform[pl]) byPlatform[pl] = [];
+    byPlatform[pl].push(t);
+  }
+  const names = Object.keys(byPlatform);
+  if (!names.includes(_activePlatformTab)) _activePlatformTab = names[0];
+
+  // Tab
+  let html = '<div class="tab-bar">';
+  for (const pl of names) {
+    const active = pl===_activePlatformTab ? ' active' : '';
+    html += `<div class="tab-btn${active}" data-tab="${pl}">${labels[pl]||pl} <span class="count">${byPlatform[pl].length}</span></div>`;
+  }
+  html += '</div>';
+
+  // 任务卡片
+  const current = byPlatform[_activePlatformTab]||[];
+  current.forEach((t,i)=>{
+    const uid = 'tsk_'+_activePlatformTab+'_'+i;
+    const borderColor = t.weight==='heavy'?'#e53935':t.weight==='medium'?'#ff9800':'#4caf50';
+    const enabledTag = t.enabled?'<span class="badge badge-green">启用</span>':'<span class="badge badge-gray">停用</span>';
+    html += `<div class="task-card">
+      <div class="task-header" style="border-left-color:${borderColor};" onclick="_toggleTask('${uid}')">
+        <span class="arrow" id="${uid}_arrow">▶</span>
+        <span class="task-name">${t.name||t.script||'任务'}</span>
+        ${enabledTag}
+        ${t.weight?`<span class="badge badge-gray">${cnWeight(t.weight)}</span>`:''}
+      </div>
+      <div class="task-body" id="${uid}_body">
+        <div class="kv"><span class="lbl">🤖 类型</span><span class="val">${cnType(t.type)}</span></div>
+        <div class="kv"><span class="lbl">📜 脚本</span><span class="val" style="font-family:monospace;">${t.script||'-'}</span></div>
+        <div class="kv"><span class="lbl">🎯 入口</span><span class="val" style="font-family:monospace;">${t.entry||'-'}</span></div>
+        ${t.last_run?`<div class="kv"><span class="lbl">🕐 上次</span><span class="val">${t.last_run}</span></div>`:''}
+        ${t.last_result?`<div class="kv"><span class="lbl">📊 结果</span><span class="val">${t.last_result}</span></div>`:''}
+        ${Object.keys(t.config||{}).length?`<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #e0e0e0;">${Object.entries(t.config||{}).map(([k,v])=>`<div class="kv"><span class="lbl">⚙️ ${k}</span><span class="val">${v}</span></div>`).join('')}</div>`:''}
+        ${Object.keys(t.limits||{}).length?`<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #e0e0e0;">${Object.entries(t.limits||{}).map(([k,v])=>`<div class="kv"><span class="lbl">⚠️ ${k}</span><span class="val">${v}</span></div>`).join('')}</div>`:''}
+        ${(t.dependencies||[]).length?`<div style="margin-top:4px;"><span style="color:#999;">🔗 依赖: </span>${t.dependencies.map(d=>'<span class="badge badge-gray" style="font-size:9px;">'+d+'</span>').join(' ')}</div>`:''}
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+
+  // 绑定 tab
+  el.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.onclick = function(){
+      const tab = this.getAttribute('data-tab');
+      if (tab && tab !== _activePlatformTab) {
+        _activePlatformTab = tab;
+        renderTask(_taskData);
+        _loadRealtime();
+      }
+    };
+  });
+}
+
+
+// ===== 启动单个平台内容生成 =====
+async function _runSingleContent(platform) {
+  const btn = event.target;
+  btn.textContent = '⏳…'; btn.disabled = true;
+  try {
+    const resp = await fetch('/api/centers/content/run?platform='+platform);
+    await resp.json();
+    btn.textContent = '✅已启动';
+    setTimeout(() => { btn.textContent = '🚀 生成'; btn.disabled = false; }, 2000);
+  } catch(e) {
+    btn.textContent = '❌失败';
+    setTimeout(() => { btn.textContent = '🚀 生成'; btn.disabled = false; }, 2000);
+  }
+}
+
+// ===== 一键启动所有内容生成 =====
+async function _runAllContent() {
+  const platforms = ['xiaohongshu', 'douyin', 'pengyouquan', 'gongzhonghao'];
+  for (const pl of platforms) {
+    try {
+      const resp = await fetch('/api/centers/content/run?platform='+pl);
+      await resp.json();
+    } catch(e) {
+      console.error('启动 '+pl+' 失败:', e);
+    }
+  }
+  _toast('✅ 所有平台已启动');
+  // 刷新
+  setTimeout(() => loadAll(), 1000);
+}
+
+// ===== 实时数据 =====
+async function _loadRealtime() {
+  await _loadModuleAc();
+  await _loadModuleSb();
+  await _loadModuleQy();
+}
+
+async function _loadModuleAc() {
+  const sub = $('moduleAcBody'), badge = $('moduleAcBadge');
+  if (!sub) return;
+  try {
+    const resp = await fetch('/实时数据.json');
+    if (!resp.ok) throw new Error(String(resp.status));
+    const p = await resp.json();
+    if (!p) throw new Error('no data');
+    // 兼容两种数据结构：progress.*Count 或 intents.*
+    const prog = p.progress || {};
+    const high = p.high ? p.high.length : (prog.highCount||0);
+    const medium = p.medium ? p.medium.length : (prog.mediumCount||0);
+    const low = p.low ? p.low.length : (prog.lowCount||0);
+    // ═══════ 平台 Tab 筛选 ═══════
+    // 平台来源统计（原始数据）
+    const allUsersRaw = [...(p.high||[]), ...(p.medium||[]), ...(p.low||[]), ...(p.possible||[])];
+    const platCount = {};
+    allUsersRaw.forEach(u => {
+      const sp = u.source_platform || 'unknown';
+      platCount[sp] = (platCount[sp]||0) + 1;
+    });
+    const platLabelsA = {xiaohongshu:'📕小红书',douyin:'🎬抖音',unknown:'❓未知'};
+    const platKeys = Object.keys(platCount);
+    if (!platKeys.includes('全部')) platKeys.unshift('全部');
+    if (!_acPlatFilter || !platKeys.includes(_acPlatFilter)) _acPlatFilter = '全部';
+
+    // 按当前平台筛选
+    function _acFilter(arr) {
+      if (_acPlatFilter === '全部' || !arr) return arr;
+      return arr.filter(u => (u.source_platform||'') === _acPlatFilter);
+    }
+    const highArr = _acFilter(p.high||[]);
+    const midArr = _acFilter(p.medium||[]);
+    const lowArr = _acFilter(p.low||[]);
+    const possibleArr = _acFilter(p.possible||[]);
+    const highF = highArr.length;
+    const mediumF = midArr.length;
+    const lowF = lowArr.length;
+    const h_target = prog.highTarget||100, h_pct = Math.min(100,(highF/h_target)*100);
+
+    // Tab 栏
+    const tabHtml = '<div class="ac-plat-tabs" style="margin-bottom:8px;display:flex;gap:6px;">' +
+      platKeys.map(k => {
+        const cnt = k==='全部' ? allUsersRaw.length : (platCount[k]||0);
+        const active = k===_acPlatFilter ? ' active' : '';
+        return `<span class="plat-tab${active}" data-plat="${k}" onclick="_setAcPlat('${k}')">${platLabelsA[k]||k} <span class="count">${cnt}</span></span>`;
+      }).join('') +
+    '</div>';
+
+    if (badge) {
+      const st = (p.status||'idle').toLowerCase();
+      let cls = 'badge-gray';
+      if (st==='running') cls = 'badge-blue';
+      else if (st==='completed') cls = 'badge-green';
+      else if (st==='error') cls = 'badge-red';
+      badge.innerHTML = '<span class="badge '+cls+'">'+st+'</span>';
+    }
+    sub.innerHTML =
+      tabHtml +
+      '<div class="realtime-metrics">' +
+        '<div class="metric"><span class="label">🔥 高意向</span><span class="value high">'+highF+'</span><span class="label">/'+h_target+'</span></div>' +
+        '<div class="metric"><span class="label">📈 中意向</span><span class="value">'+mediumF+'</span></div>' +
+        '<div class="metric"><span class="label">📉 低意向</span><span class="value">'+lowF+'</span></div>' +
+        '<div class="metric"><span class="label">📄 帖子</span><span class="value">'+(prog.feedsScanned||0)+'</span><span class="label">篇</span></div>' +
+        '<div class="metric"><span class="label">💬 评论</span><span class="value">'+(prog.totalComments||0)+'</span><span class="label">条</span></div>' +
+      '</div>' +
+      '<div class="realtime-progress"><div class="fill" style="width:'+h_pct+'%"></div></div>' +
+      '<div class="realtime-link"><a href="/中央空调/看板.html#ac-dashboard" target="_blank">🔗 查看空调明细 →</a></div>';
+    // 自动展开
+    const modBody = $('moduleAcBody'), modArrow = $('moduleAcArrow');
+    if (modBody && modArrow && modBody.style.display==='none') {
+      modBody.style.display = 'block';
+      modArrow.style.transform = 'rotate(90deg)';
+      if (badge) badge.textContent = '收起';
+    }
+  } catch(e) {
+    if (badge) badge.textContent = '暂无数据';
+    sub.innerHTML = '<div style="font-size:11px;color:#999;">暂无采集数据</div>';
+  }
+}
+
+async function _loadModuleSb() {
+  const sub = $('moduleSbBody'), badge = $('moduleSbBadge');
+  if (!sub) return;
+  // 同时拉取两个城市的社保数据
+  const cities = [
+    { key:'xa', url:'/社保/实时数据.json', name:'🏛️ 西安', link:'/社保/看板.html' },
+    { key:'bj', url:'/社保/实时数据_北京.json', name:'🇨🇳 北京', link:'/社保/看板.html' }
+  ];
+  const results = await Promise.allSettled(cities.map(c =>
+    fetch(c.url + '?_=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject(r.status))
+  ));
+  let allHtml = '<div style="display:flex;gap:16px;">';
+  let hasData = false;
+  for (let i = 0; i < cities.length; i++) {
+    const c = cities[i];
+    const r = results[i];
+    let high = 0, medium = 0, low = 0, total = 0, hTarget = 50, pct = 0, stText = '暂无数据', stCls = 'badge-gray';
+    if (r.status === 'fulfilled' && r.value) {
+      const p = r.value;
+      high = p.high ? p.high.length : 0;
+      medium = p.medium ? p.medium.length : 0;
+      low = p.low ? p.low.length : 0;
+      total = high + medium + low + (p.possible||[]).length;
+      const prog = p.progress || {};
+      hTarget = prog.highTarget || 50;
+      pct = Math.min(100, (high / hTarget) * 100);
+      const st = (p.status||'idle').toLowerCase();
+      if (st === 'running') { stText = '🟢 采集中'; stCls = 'badge-blue'; }
+      else if (st === 'completed') { stText = '✅ 已完成'; stCls = 'badge-green'; }
+      else if (st === 'error') { stText = '❌ 异常'; stCls = 'badge-red'; }
+      else { stText = st === 'empty' ? '📭 暂无数据' : '⏸ 空闲'; }
+      hasData = true;
+    }
+    const borderRight = i === 0 ? 'border-right:1px solid #30363d;padding-right:16px;' : 'padding-left:4px;';
+    allHtml += '<div style="flex:1;min-width:0;' + borderRight + '">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<span style="font-size:14px;font-weight:600;">' + c.name + '</span>' +
+        '<span style="font-size:10px;padding:2px 8px;border-radius:8px;background:#21262d;color:#8b949e;">' + stText + '</span>' +
+      '</div>' +
+      '<div class="realtime-metrics" style="gap:12px 16px;">' +
+        '<div class="metric"><span class="label">🔥 高意向</span><span class="value high">' + high + '</span><span class="label">/' + hTarget + '</span></div>' +
+        '<div class="metric"><span class="label">👀 中意向</span><span class="value">' + medium + '</span></div>' +
+        '<div class="metric"><span class="label">💬 低意向</span><span class="value">' + low + '</span></div>' +
+        '<div class="metric"><span class="label">📊 总意向</span><span class="value">' + total + '</span></div>' +
+      '</div>' +
+      '<div class="realtime-progress" style="margin-top:6px;"><div class="fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="realtime-link" style="margin-top:4px;"><a href="' + c.link + '" target="_blank">🔗 查看明细 →</a></div>' +
+    '</div>';
+  }
+  allHtml += '</div>';
+  
+  if (badge) badge.innerHTML = '<span class="badge ' + (hasData ? 'badge-green' : 'badge-gray') + '">' + (hasData ? '📊 双城市' : '暂无') + '</span>';
+  sub.innerHTML = allHtml;
+  const modBody = $('moduleSbBody'), modArrow = $('moduleSbArrow');
+  if (modBody && modArrow && modBody.style.display === 'none') {
+    modBody.style.display = 'block';
+    modArrow.style.transform = 'rotate(90deg)';
+    if (badge) badge.textContent = '收起';
+  }
+}
+
+async function _loadModuleQy() {
+  const sub = $('moduleQyBody'), badge = $('moduleQyBadge');
+  if (!sub) return;
+  try {
+    const resp = await fetch('/企业/实时数据.json');
+    if (!resp.ok) { sub.innerHTML = '<div style="font-size:11px;color:#999;">暂无企业服务数据，等待首次采集完成</div>'; if (badge) badge.textContent = '等待数据'; return; }
+    const p = await resp.json();
+    if (!p) { sub.innerHTML = '<div style="font-size:11px;color:#999;">暂无企业意向数据</div>'; return; }
+    const high = p.high ? p.high.length : 0;
+    const medium = p.medium ? p.medium.length : 0;
+    const low = p.low ? p.low.length : 0;
+    const prog = p.progress || {};
+    const h_target = prog.highTarget || 100;
+    const h_pct = Math.min(100, (high/h_target)*100);
+    if (badge) {
+      const st = (p.status||'idle').toLowerCase();
+      let cls = 'badge-gray';
+      if (st==='running') cls = 'badge-blue';
+      else if (st==='completed') cls = 'badge-green';
+      else if (st==='error') cls = 'badge-red';
+      badge.innerHTML = '<span class="badge '+cls+'">'+st+'</span>';
+    }
+    sub.innerHTML =
+      '<div class="realtime-metrics">' +
+        '<div class="metric"><span class="label">🔥 高意向</span><span class="value high">'+high+'</span><span class="label">/'+h_target+'</span></div>' +
+        '<div class="metric"><span class="label">👀 中意向</span><span class="value">'+medium+'</span></div>' +
+        '<div class="metric"><span class="label">💬 低意向</span><span class="value">'+low+'</span></div>' +
+        '<div class="metric"><span class="label">📊 总意向</span><span class="value">'+(high+medium+low)+'</span></div>' +
+      '</div>' +
+      '<div class="realtime-progress"><div class="fill" style="width:'+h_pct+'%"></div></div>' +
+      '<div class="realtime-link"><a href="/企业/看板.html" target="_blank">🔗 查看企业服务明细 →</a></div>';
+    const modBody = $('moduleQyBody'), modArrow = $('moduleQyArrow');
+    if (modBody && modArrow && modBody.style.display==='none') {
+      modBody.style.display = 'block';
+      modArrow.style.transform = 'rotate(90deg)';
+      if (badge) badge.textContent = '收起';
+    }
+  } catch(e) {
+    if (badge) badge.textContent = '暂无数据';
+    sub.innerHTML = '<div style="font-size:11px;color:#999;">暂无企业服务采集数据</div>';
+  }
+}
+
+
+
+// ===== 主加载 =====
+async function loadAll() {
+  try {
+    const [project, config, account, task, content, ops, vocab] = await Promise.all([
+      fetchJSON('/api/centers/project'),
+      fetchJSON('/api/centers/config'),
+      fetchJSON('/api/centers/account'),
+      fetchJSON('/api/centers/task'),
+      fetchJSON('/api/centers/content'),
+      fetchJSON('/api/centers/operation/stats'),
+      fetchJSON('/api/centers/vocab'),
+    ]);
+    renderProject(project);
+    renderConfig(config);
+    renderAccount(account);
+    renderTask(task);
+    renderContent(content);
+    renderVocab(vocab);
+    const ts = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+    $('updateTime').textContent = '🕐 更新于 '+ts;
+    const pCount = project.count||0;
+    $('projectStatus').textContent = pCount+' 个';
+    const tTasks = task.tasks||[];
+    $('taskStatus').textContent = tTasks.filter(t=>t.enabled).length+'/'+tTasks.length;
+    $('configStatus').textContent = Object.keys(config.platforms||{}).length+' 个';
+    const totalOps = ops.total||{};
+    $('opsStatus').textContent = (totalOps.content_generations||0)+' 次生成 · 共'+( (totalOps.search_times||0)+(totalOps.page_views||0)+(totalOps.comments_posted||0)+(totalOps.content_generations||0)+(totalOps.risk_triggers||0) )+' 次操作';
+    $('accountStatus').textContent = Object.keys(account.platforms||{}).length+' 个';
+    const vList = vocab.list||[];
+    $('vocabStatus').textContent = vList.length+' 个词库';
+    const cCount = Object.keys(content.platforms||{}).length;
+    $('contentStatus').textContent = cCount+' 个';
+    _loadRealtime();
+  } catch(e) { console.error('加载失败:', e); }
+}
+
+// ===== 启动 =====
+loadAll();
+setInterval(loadAll, 30000);
+setInterval(_loadRealtime, 15000);
+</script>
+</body>
+</html>

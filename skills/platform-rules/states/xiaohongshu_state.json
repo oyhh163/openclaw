@@ -1,0 +1,31 @@
+{
+  "daily_counts": {
+    "comment": {
+      "2026-05-13": 1
+    }
+  },
+  "hourly_counts": {
+    "comment": {
+      "2026-05-13-16": 1
+    }
+  },
+  "last_operations": [
+    {
+      "time": 1778662279.008611,
+      "section": "comment",
+      "type": "post_comment",
+      "details": {
+        "feed_id": "test123",
+        "content": "\u8fd9\u4e2a\u65b9\u6848\u4e0d\u9519"
+      }
+    }
+  ],
+  "cooldown_until": 0,
+  "consecutive_failures": 0,
+  "commented_ids": {
+    "test123": {
+      "date": "2026-05-13",
+      "operation": "post_comment"
+    }
+  }
+}

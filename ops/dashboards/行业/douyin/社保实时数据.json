@@ -1,0 +1,648 @@
+{
+  "status": "stopped",
+  "platform": "douyin",
+  "updateTime": "2026-05-17T12:13:08.285441",
+  "progress": {
+    "round": 1,
+    "highTarget": 100,
+    "highCount": 0,
+    "mediumCount": 0,
+    "lowCount": 0,
+    "totalComments": 0,
+    "feedsScanned": 0,
+    "currentPost": "西安 无工作 社保"
+  },
+  "high": [],
+  "medium": [],
+  "low": [],
+  "risk": {
+    "total": 49,
+    "by_type": {
+      "HTTP 请求异常": 1,
+      "滑块验证码拦截": 24,
+      "页面加载为空": 24
+    },
+    "recent": [
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 无工作 社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 自己交社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保怎么交",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保缴费基数",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 创业 注册公司",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 小微企业 社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 企业服务",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 公积金代缴",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保开户",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 劳务派遣",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "http_error",
+        "label": "HTTP 请求异常",
+        "level": "mild",
+        "detail": "CDP Runtime.evaluate HTTP 404",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保代缴",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保托管",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 代缴社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 个人交社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 公司社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 企业社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 离职社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保断缴",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 代记账",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 代理记账",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 公司注册",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 注册公司 多少钱",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 营业执照 代办",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 人力资源外包",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 劳务派遣",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保开户",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 公积金代缴",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 企业服务",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 小微企业 社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 创业 注册公司",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保缴费基数",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 社保怎么交",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 自己交社保",
+        "url": ""
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "captcha",
+        "label": "滑块验证码拦截",
+        "level": "mid",
+        "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+        "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+      },
+      {
+        "time": "2026-05-17 12:13:02",
+        "type": "page_empty",
+        "label": "页面加载为空",
+        "level": "mild",
+        "detail": "搜索导航失败: 西安 无工作 社保",
+        "url": ""
+      }
+    ]
+  },
+  "account": {
+    "username": "",
+    "nickname": "",
+    "login_time": "",
+    "last_check": ""
+  },
+  "vocab": {
+    "name": "central_ac",
+    "platform": "douyin",
+    "keyword_count_high": 38,
+    "keyword_count_medium": 30,
+    "keyword_count_low": 9,
+    "search_keyword_count": 19
+  },
+  "logs": [
+    "[12:13:02] 🟢 风控 [HTTP 请求异常]: CDP Runtime.evaluate HTTP 404",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保代缴",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保托管",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 代缴社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 个人交社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 公司社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 企业社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 离职社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保断缴",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 代记账",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 代理记账",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 公司注册",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 注册公司 多少钱",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 营业执照 代办",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 人力资源外包",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 劳务派遣",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保开户",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 公积金代缴",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 企业服务",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 小微企业 社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 创业 注册公司",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保缴费基数",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 社保怎么交",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 自己交社保",
+    "[12:13:02] 🟡 风控 [滑块验证码拦截]: 检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+    "[12:13:02] 🟢 风控 [页面加载为空]: 搜索导航失败: 西安 无工作 社保"
+  ],
+  "outputFile": "/Users/gouxiaobao/Desktop/销售话术/douyin/社保实时数据.json"
+}

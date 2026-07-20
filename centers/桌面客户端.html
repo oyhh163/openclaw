@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw 桌面客户端</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8f9fa;color:#202124;min-height:100vh}
+.hero{background:linear-gradient(135deg,#1b5e20 0%,#2e7d32 50%,#388e3c 100%);color:#fff;padding:60px 20px;text-align:center}
+.hero h1{font-size:32px;margin-bottom:12px}
+.hero p{font-size:16px;opacity:.85;max-width:600px;margin:0 auto}
+.container{max-width:800px;margin:-40px auto 40px;padding:0 20px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:32px;margin-bottom:20px}
+.card h2{font-size:20px;margin-bottom:16px;color:#1b5e20}
+.card p{color:#5f6368;line-height:1.7;margin-bottom:12px}
+.step{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+.step-num{width:36px;height:36px;border-radius:50%;background:#e8f5e9;color:#2e7d32;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.step-text{flex:1}
+.step-text h3{font-size:15px;margin-bottom:4px}
+.step-text p{font-size:13px;color:#666}
+.download-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:#2e7d32;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+.download-btn:hover{background:#1b5e20}
+.dl-btn.is-disabled{opacity:.55;cursor:not-allowed;pointer-events:auto}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.feature{padding:16px;background:#f1f8f4;border-radius:8px}
+.feature h4{font-size:14px;color:#2e7d32;margin-bottom:6px}
+.feature p{font-size:12px;color:#666}
+.note{background:#fff3e0;border-left:4px solid #ff9800;padding:12px 16px;border-radius:0 8px 8px 0;margin-top:16px}
+.note p{color:#e65100;font-size:13px}
+
+/* 任务信息卡片样式 */
+.task-banner{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:24px;margin-bottom:20px;border-left:4px solid #2e7d32}
+.task-banner-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.task-banner-icon{width:40px;height:40px;background:linear-gradient(135deg,#2e7d32,#388e3c);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.task-banner-title{font-size:18px;font-weight:600;color:#1b5e20;margin:0}
+.task-banner-subtitle{font-size:13px;color:#666;margin-top:2px}
+.task-info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;padding:16px;background:#f8f9fa;border-radius:8px}
+.task-info-item{display:flex;flex-direction:column}
+.task-info-label{font-size:11px;color:#888;text-transform:uppercase;margin-bottom:4px}
+.task-info-value{font-size:13px;color:#333;font-weight:500;word-break:break-all}
+
+/* 词库选择器样式 */
+.vocab-section{background:#f0faf2;border-radius:8px;padding:16px;margin-top:16px}
+.vocab-section-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.vocab-section-icon{font-size:16px}
+.vocab-section-title{font-size:14px;font-weight:600;color:#1b5e20}
+.vocab-selector-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vocab-select-wrapper{position:relative;flex:1;min-width:200px}
+.vocab-select{width:100%;padding:10px 14px;border:2px solid #a5d6a7;border-radius:8px;font-size:14px;background:#fff;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.vocab-select:focus{outline:none;border-color:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,.1)}
+.bind-btn{padding:10px 20px;background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.bind-btn:hover{background:linear-gradient(135deg,#1b5e20,#2e7d32);transform:translateY(-1px);box-shadow:0 4px 12px rgba(46,125,50,.3)}
+.bind-btn:active{transform:translateY(0)}
+.vocab-status{margin-top:10px;font-size:12px;color:#666;display:flex;align-items:center;gap:6px}
+.vocab-status.success{color:#2e7d32}
+.vocab-status.error{color:#d32f2f}
+
+/* 打开控制面板区域 */
+.panel-section{text-align:center;padding:20px 0}
+.panel-main-btn{display:inline-flex;align-items:center;gap:12px;padding:16px 40px;background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s;margin-bottom:16px}
+.panel-main-btn:hover{background:linear-gradient(135deg,#1b5e20,#2e7d32);transform:translateY(-2px);box-shadow:0 6px 20px rgba(46,125,50,.3)}
+.panel-main-btn svg{width:24px;height:24px}
+.panel-alert{display:flex;align-items:flex-start;gap:10px;max-width:520px;margin:0 auto 16px;padding:12px 14px;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;text-align:left}
+.panel-alert-icon{font-size:18px;line-height:1}
+.panel-alert-text{font-size:12px;color:#6d4c00;line-height:1.6}
+.panel-url-box{text-align:left;max-width:100%;margin:0 auto;background:#fff;border:1px solid #e8eaed;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.panel-url-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(135deg,#f1f8f4,#e8f5e9);border-bottom:1px solid #e0e0e0}
+.panel-url-title{font-size:13px;font-weight:600;color:#1b5e20}
+.panel-url-addr{font-size:11px;color:#666;background:#fff;padding:4px 10px;border-radius:20px;border:1px solid #c8e6c9;font-family:monospace}
+.panel-url-body{padding:14px 16px}
+.panel-url-group{margin-bottom:14px}
+.panel-url-group:last-child{margin-bottom:0}
+.panel-url-group-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px dashed #eee}
+.panel-url-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}
+.panel-url-item{display:flex;flex-direction:column;gap:3px;min-width:0}
+.panel-url-item.full{grid-column:1/-1}
+.panel-url-key{font-size:11px;color:#888}
+.panel-url-val{font-size:13px;color:#202124;font-weight:500;word-break:break-all}
+.panel-url-val.mono{font-family:monospace;font-size:11px;color:#5f6368;font-weight:400;background:#f8f9fa;padding:4px 8px;border-radius:4px}
+.panel-url-val.highlight{color:#1b5e20;font-size:14px}
+.panel-kw-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.panel-kw-tag{display:inline-block;padding:4px 10px;background:#e8f5e9;color:#2e7d32;border-radius:16px;font-size:11px;line-height:1.4}
+.panel-kw-more{font-size:11px;color:#1a73e8;cursor:pointer;padding:4px 0}
+.panel-kw-more:hover{text-decoration:underline}
+.panel-tech-toggle{font-size:11px;color:#888;cursor:pointer;user-select:none;margin-top:4px}
+.panel-tech-toggle:hover{color:#1b5e20}
+.panel-tech-body{display:none;margin-top:8px}
+.panel-tech-body.open{display:block}
+
+code{background:#f1f3f4;padding:2px 6px;border-radius:4px;font-size:12px}
+
+/* =============================================================
+   打开本地控制器 - 版本检查状态条 + 弹窗 (2026-06-11)
+   ============================================================= */
+.panel-status{display:flex;align-items:center;gap:8px;margin:0 auto 14px;padding:8px 14px;max-width:520px;border-radius:20px;font-size:12px;font-weight:500;line-height:1.4}
+.panel-status .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.panel-status.checking{background:#f5f5f5;color:#666}
+.panel-status.checking .dot{background:#9e9e9e}
+.panel-status.ok{background:#e8f5e9;color:#1b5e20}
+.panel-status.ok .dot{background:#2e7d32;animation:none}
+.panel-status.mismatch{background:#fff3e0;color:#e65100}
+.panel-status.mismatch .dot{background:#ff9800;animation:none}
+.panel-status.missing{background:#ffebee;color:#c62828}
+.panel-status.missing .dot{background:#d32f2f;animation:none}
+
+.panel-main-btn{position:relative}
+.panel-main-btn.disabled{background:linear-gradient(135deg,#9e9e9e,#bdbdbd)!important;cursor:not-allowed;pointer-events:none;box-shadow:none;transform:none!important}
+.panel-main-btn.disabled:hover{background:linear-gradient(135deg,#9e9e9e,#bdbdbd)!important;transform:none!important;box-shadow:none}
+
+/* 强制更新遮罩 + 弹窗 */
+.version-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px);animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.version-modal{background:#fff;border-radius:16px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideUp .25s}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.version-modal-header{padding:24px 24px 12px;text-align:center}
+.version-modal-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px}
+.version-modal-icon.missing{background:#ffebee;color:#c62828}
+.version-modal-icon.mismatch{background:#fff3e0;color:#e65100}
+.version-modal-title{font-size:18px;font-weight:700;margin:0 0 4px}
+.version-modal.missing .version-modal-title{color:#c62828}
+.version-modal.mismatch .version-modal-title{color:#e65100}
+.version-modal-sub{font-size:13px;color:#666;margin:0}
+.version-modal-body{padding:8px 24px 20px}
+.version-versions{display:flex;justify-content:center;align-items:center;gap:20px;margin:14px 0;padding:14px;background:#f8f9fa;border-radius:10px;font-size:12px}
+.version-versions .vv-item{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.version-versions .vv-label{color:#888;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+.version-versions .vv-val{font-size:15px;font-weight:700;font-family:monospace}
+.version-versions .vv-val.local{color:#999}
+.version-versions .vv-val.server{color:#1b5e20}
+.version-versions .vv-arrow{color:#999;font-size:18px}
+.version-modal-tip{font-size:12px;color:#666;line-height:1.6;text-align:center;margin:12px 0 0}
+.version-modal-actions{padding:0 24px 24px;display:flex;flex-direction:column;gap:12px}
+.version-modal-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s}
+.version-modal-btn.primary{background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;box-shadow:0 4px 12px rgba(46,125,50,.3);font-size:16px;padding:15px 20px;animation:primaryPulse 2s infinite}
+.version-modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,125,50,.4)}
+@keyframes primaryPulse{0%,100%{box-shadow:0 4px 12px rgba(46,125,50,.3)}50%{box-shadow:0 4px 20px rgba(46,125,50,.55)}}
+.version-modal-btn svg{width:18px;height:18px}
+.version-modal-secondary{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px;border-top:1px dashed #eee}
+.version-modal-link{display:inline-flex;align-items:center;gap:6px;color:#888;font-size:12px;text-decoration:none;padding:6px 10px;border-radius:6px;transition:all .15s}
+.version-modal-link:hover{color:#2e7d32;background:#f1f8f4}
+.version-modal-link svg{width:14px;height:14px}
+.version-modal-hint{font-size:11px;color:#c62828;font-weight:500;letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+
+/* =============================================================
+   下载区样式 (2026-06-11 重构)
+   ============================================================= */
+.dl-hint{background:linear-gradient(90deg,#e8f5e9,#f1f8e9);border:1px solid #c8e6c9;border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;font-size:13px;color:#2e7d32}
+.dl-hint .dl-hint-icon{font-size:18px;line-height:1;flex-shrink:0}
+.dl-hint .dl-hint-text{flex:1;line-height:1.5}
+.dl-hint .dl-hint-text b{color:#1b5e20}
+
+.dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:12px}
+.dl-card{position:relative;background:linear-gradient(180deg,#fff 0%,#fafbfc 100%);border:2px solid #e8eaed;border-radius:14px;padding:22px 20px;transition:all .2s;display:flex;flex-direction:column;align-items:center;text-align:center}
+.dl-card:hover{border-color:#a5d6a7;box-shadow:0 6px 20px rgba(46,125,50,.12);transform:translateY(-2px)}
+.dl-card.is-primary{background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%);border-color:#a5d6a7}
+.dl-card.is-secondary{opacity:.6}
+.dl-card.is-secondary:hover{opacity:.9}
+
+.dl-os-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:#fff;border:1px solid #e0e0e0;border-radius:20px;font-size:11px;font-weight:600;color:#5f6368;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+.dl-os-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;border-radius:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(46,125,50,.25)}
+.dl-os-icon.win{background:linear-gradient(135deg,#1565c0,#1976d2);box-shadow:0 4px 12px rgba(21,101,192,.25)}
+.dl-os-icon svg{width:28px;height:28px}
+
+.dl-title{font-size:18px;font-weight:600;color:#1b5e20;margin-bottom:4px}
+.dl-subtitle{font-size:12px;color:#666;margin-bottom:14px}
+
+.dl-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s;color:#fff;width:100%;justify-content:center;max-width:240px}
+.dl-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.dl-btn:active{transform:translateY(0)}
+.dl-btn.mac{background:linear-gradient(135deg,#2e7d32,#388e3c)}
+.dl-btn.mac:hover{background:linear-gradient(135deg,#1b5e20,#2e7d32)}
+.dl-btn.win{background:linear-gradient(135deg,#1565c0,#1976d2)}
+.dl-btn.win:hover{background:linear-gradient(135deg,#0d47a1,#1565c0)}
+.dl-btn svg{width:18px;height:18px;flex-shrink:0}
+
+.dl-meta{display:flex;justify-content:center;gap:12px;margin-top:10px;font-size:11px;color:#888;flex-wrap:wrap}
+.dl-meta span{display:inline-flex;align-items:center;gap:3px}
+.dl-meta .dot{width:3px;height:3px;background:#c8e6c9;border-radius:50%}
+
+.dl-collapse{margin-top:14px;border-top:1px dashed #e0e0e0;padding-top:12px}
+.dl-collapse summary{cursor:pointer;font-size:12px;color:#666;list-style:none;user-select:none;text-align:center;padding:4px 0;font-weight:500;transition:color .2s}
+.dl-collapse summary::-webkit-details-marker{display:none}
+.dl-collapse summary::before{content:"▸ ";font-size:10px;display:inline-block;margin-right:2px;transition:transform .2s}
+.dl-collapse[open] summary::before{content:"▾ "}
+.dl-collapse summary:hover{color:#1b5e20}
+.dl-collapse .dl-collapse-body{padding:10px 8px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dl-collapse .dl-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:14px;font-size:11px;color:#555;text-decoration:none;transition:all .15s}
+.dl-collapse .dl-link:hover{background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20}
+.dl-collapse .dl-link .ext{font-size:9px;opacity:.6}
+
+.dl-tip{background:#f8f9fa;border-radius:10px;padding:12px 14px;margin-top:8px;font-size:12px;color:#5f6368;line-height:1.7;display:flex;gap:10px;align-items:flex-start}
+.dl-tip .dl-tip-icon{font-size:16px;line-height:1.2;flex-shrink:0}
+.dl-tip .dl-tip-text{flex:1}
+.dl-tip code{background:#e8eaed;padding:1px 5px;border-radius:3px;font-size:11px}
+
+@media(max-width:600px){
+  .dl-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .features{grid-template-columns:1fr}
+  .task-info-grid{grid-template-columns:1fr}
+  .vocab-selector-row{flex-direction:column;align-items:stretch}
+  .vocab-select-wrapper{min-width:100%}
+  .panel-url-grid{grid-template-columns:1fr}
+  .panel-url-header{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🦞 OpenClaw 桌面客户端</h1>
+  <p>双击启动，自动连接服务器，操控本地 Chrome 采集数据</p>
+</div>
+<div class="container" id="mainContainer">
+  <!-- 任务信息卡片 -->
+  <div class="task-banner" id="taskBanner" style="display:none">
+    <div class="task-banner-header">
+      <div class="task-banner-icon">📋</div>
+      <div>
+        <h3 class="task-banner-title" id="taskBannerTitle">已关联采集任务</h3>
+        <p class="task-banner-subtitle">任务信息已准备就绪</p>
+      </div>
+    </div>
+    <div class="task-info-grid">
+      <div class="task-info-item">
+        <span class="task-info-label">活动 ID</span>
+        <span class="task-info-value" id="infoCampaignId">-</span>
+      </div>
+      <div class="task-info-item">
+        <span class="task-info-label">平台</span>
+        <span class="task-info-value" id="infoPlatform">-</span>
+      </div>
+      <div class="task-info-item">
+        <span class="task-info-label">服务器</span>
+        <span class="task-info-value" id="infoServer">-</span>
+      </div>
+      <div class="task-info-item">
+        <span class="task-info-label">当前词库</span>
+        <span class="task-info-value" id="infoVocab">-</span>
+      </div>
+    </div>
+    
+    <!-- 词库选择区域 -->
+    <div class="vocab-section" id="vocabSelector" style="display:none;">
+      <div class="vocab-section-header">
+        <span class="vocab-section-icon">📚</span>
+        <span class="vocab-section-title">词库绑定</span>
+      </div>
+      <div class="vocab-selector-row">
+        <div class="vocab-select-wrapper">
+          <select id="vocabSelect" class="vocab-select">
+            <option value="">-- 请选择词库 --</option>
+          </select>
+        </div>
+        <button id="updateVocabBtn" onclick="updateVocab()" class="bind-btn">绑定词库</button>
+      </div>
+      <p id="vocabStatus" class="vocab-status"></p>
+    </div>
+  </div>
+
+  <!-- 打开本地控制器 -->
+  <div class="card">
+    <h2>打开本地控制器</h2>
+    <div class="panel-section">
+      <!-- 版本检查状态条 (实时) -->
+      <div class="panel-status checking" id="panelStatus">
+        <span class="dot"></span>
+        <span id="panelStatusText">正在检测本地 OpenClaw 版本...</span>
+      </div>
+      <a class="panel-main-btn panel-link disabled" id="panelMainBtn" href="http://127.0.0.1:8765" target="_blank" rel="noopener" onclick="return onPanelBtnClick(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span id="panelMainBtnText">打开本地控制面板</span>
+      </a>
+      <div class="panel-alert" id="panelAlert">
+        <span class="panel-alert-icon">⚠️</span>
+        <span class="panel-alert-text">需先在本机启动 <strong>OpenClaw</strong>（Mac 为 OpenClaw.app，Windows 为 OpenClaw.exe），再点击上方按钮打开控制面板，否则会提示「连接被拒绝」。</span>
+      </div>
+      <div class="panel-url-box" id="panelUrlBox" style="display:none">
+        <div class="panel-url-header">
+          <span class="panel-url-title">📡 任务参数（将带入本地控制面板）</span>
+          <span class="panel-url-addr">127.0.0.1:8765</span>
+        </div>
+        <div class="panel-url-body" id="panelUrlParams"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下载安装 -->
+  <div class="card">
+    <h2>下载安装</h2>
+
+    <!-- 顶部系统提示条 (UA 决定文案) -->
+    <div class="dl-hint" id="dlHint">
+      <span class="dl-hint-icon" id="dlHintIcon">💻</span>
+      <span class="dl-hint-text" id="dlHintText">请根据你的操作系统选择对应的安装包</span>
+    </div>
+
+    <div class="dl-grid">
+      <!-- macOS 主下载 -->
+      <div class="dl-card" id="downloadMac" data-os="mac">
+        <span class="dl-os-badge">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          macOS
+        </span>
+        <div class="dl-os-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        </div>
+        <div class="dl-title">Mac 版</div>
+        <div class="dl-subtitle">.dmg 安装包</div>
+        <a class="dl-btn mac" href="/download/OpenClaw.dmg?v=158" download="OpenClaw.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载 DMG
+        </a>
+        <div class="dl-meta">
+          <span>v158</span><span class="dot"></span>
+          <span>macOS 12+</span><span class="dot"></span>
+          <span id="macChipMeta">自动识别芯片</span>
+        </div>
+        <details class="dl-collapse">
+          <summary>其他选项</summary>
+          <div class="dl-collapse-body">
+            <a class="dl-link" href="/installer/mac/OpenClaw.dmg" download="OpenClaw.dmg">备用 DMG <span class="ext">.dmg</span></a>
+            <a class="dl-link" href="/installer/mac/launcher.py" download>Mac 脚本 <span class="ext">.py</span></a>
+          </div>
+        </details>
+      </div>
+
+      <!-- Windows 主下载 -->
+      <div class="dl-card" id="downloadWin" data-os="win">
+        <span class="dl-os-badge">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M3 5.5L10.5 4.4v7.2H3V5.5zM3 12.5h7.5v7.2L3 18.6v-6.1zm8.4-8.2L21 3v8.6h-9.6V4.3zm0 8.2H21V21l-9.6-1.4v-7.1z"/></svg>
+          Windows
+        </span>
+        <div class="dl-os-icon win">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10.5 4.4v7.2H3V5.5zM3 12.5h7.5v7.2L3 18.6v-6.1zm8.4-8.2L21 3v8.6h-9.6V4.3zm0 8.2H21V21l-9.6-1.4v-7.1z"/></svg>
+        </div>
+        <div class="dl-title">Windows 版</div>
+        <div class="dl-subtitle">ZIP 压缩包 · 解压后运行 OpenClaw.exe</div>
+        <a class="dl-btn win" href="/download/OpenClaw-win-x64.zip?v=159" download="OpenClaw-win-x64.zip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载 ZIP
+        </a>
+        <div class="dl-meta">
+          <span>v158</span><span class="dot"></span>
+          <span>Win 10/11</span><span class="dot"></span>
+          <span>需 Chrome</span>
+        </div>
+        <details class="dl-collapse">
+          <summary>其他选项</summary>
+          <div class="dl-collapse-body">
+            <a class="dl-link" href="/installer/windows/launcher.py" download>Python 脚本 <span class="ext">.py</span> (需 3.9+)</a>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="dl-tip">
+      <span class="dl-tip-icon">💡</span>
+      <span class="dl-tip-text">
+        <b>不知道选哪个？</b> 直接根据你电脑系统选对应卡片里的下载按钮即可。
+        DMG / EXE 是一键安装包，<b>无需 Python / Node 环境</b>。如果是开发者或 DMG 安装异常，展开「其他选项」可下载 Python 脚本版。
+      </span>
+    </div>
+  </div>
+
+  <!-- 使用步骤 -->
+  <div class="card">
+    <h2>使用步骤</h2>
+    <div id="stepsMac">
+    <div class="step"><div class="step-num">1</div><div class="step-text"><h3>下载并安装 (Mac)</h3><p>双击 DMG，将 OpenClaw 拖到「应用程序」文件夹</p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><h3>首次启动 (Mac)</h3><p>双击 OpenClaw.app；若提示无法验证开发者，请右键 →「打开」</p></div></div>
+    </div>
+    <div id="stepsWin" style="display:none">
+    <div class="step"><div class="step-num">1</div><div class="step-text"><h3>下载并安装 (Windows)</h3><p>下载 ZIP 压缩包，解压到任意文件夹，进入 <code>OpenClaw</code> 目录双击 <code>OpenClaw.exe</code></p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><h3>首次启动 (Windows)</h3><p>双击 OpenClaw.exe；若 SmartScreen 拦截，请点击「更多信息」→「仍要运行」</p></div></div>
+    </div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><h3>打开控制面板</h3><p>启动后会自动打开 <code>http://127.0.0.1:8765</code>；若未打开，可点击上方「打开本地控制面板」</p></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><h3>连接服务器</h3><p>输入看板服务器地址与账号，点击「连接」</p></div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text"><h3>开始采集</h3><p id="step5Text">点击「启动 Chrome 并打开平台」登录后，本地控制器会自动拾取关联的采集任务</p></div></div>
+  </div>
+
+  <!-- 功能特性 -->
+  <div class="card">
+    <h2>功能特性</h2>
+    <div class="features">
+      <div class="feature"><h4>零配置启动</h4><p>无需安装 Python、Node.js 等运行环境，双击即用</p></div>
+      <div class="feature"><h4>自动连接服务器</h4><p>输入服务器地址后自动连接，支持断线重连</p></div>
+      <div class="feature"><h4>本地 Chrome 操控</h4><p>复用本地 Chrome 登录态，平台检测不到服务器 IP</p></div>
+      <div class="feature"><h4>数据实时同步</h4><p>采集数据自动同步到服务器，本地不存储数据</p></div>
+    </div>
+  </div>
+
+  <!-- 手动安装 -->
+  <div class="card">
+    <h2>手动安装（高级）</h2>
+    <p>若无法下载安装包，可在克隆仓库后运行 Python 脚本（Mac / Windows 逻辑相同）：</p>
+    <div class="step"><div class="step-num">1</div><div class="step-text"><h3>确保已安装 Python 3.9+ 与 Google Chrome</h3><p><code>python3 --version</code> 或 <code>python --version</code></p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><h3>运行启动器</h3><p>Mac: <code>python3 installer/mac/launcher.py</code><br>Windows: <code>python installer/windows/launcher.py</code></p></div></div>
+  </div>
+
+  <div class="note"><p>💡 桌面客户端会在本地启动 Chrome 浏览器（端口 9222），请勿同时手动关闭该 Chrome 实例。</p></div>
+</div>
+
+<script>
+
+async function detectMacArch() {
+  var ua = navigator.userAgent || '';
+  if (!/Mac/i.test(ua)) return 'non-mac';
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try {
+      var hints = await navigator.userAgentData.getHighEntropyValues(['architecture', 'platform']);
+      if (hints.architecture === 'arm') return 'arm64';
+      if (hints.architecture === 'x86') return 'x86_64';
+    } catch (e) {}
+  }
+  try {
+    var canvas = document.createElement('canvas');
+    var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (gl) {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) {
+        var renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '';
+        if (/Apple M\d|Apple GPU/i.test(renderer)) return 'arm64';
+        if (/Intel|AMD Radeon/i.test(renderer)) return 'x86_64';
+      }
+    }
+  } catch (e) {}
+  if (/Intel Mac OS X/i.test(ua)) return 'x86_64';
+  return 'unknown';
+}
+
+function macArchLabel(arch) {
+  if (arch === 'arm64') return 'Apple Silicon (M 系列)';
+  if (arch === 'x86_64') return 'Intel 芯片';
+  return 'macOS';
+}
+
+function withBuildQuery(url, build) {
+  if (!url) return url;
+  var sep = url.indexOf('?') >= 0 ? '&' : '?';
+  return url + sep + 'v=' + (build || 158);
+}
+
+function applyMacDownloadUI(srv, macArch) {
+  var build = (srv && srv.build) || 158;
+  var pick = (srv && srv.mac_download) || {};
+  var av = (srv && srv.mac_available) || {};
+  var url = pick.url || (srv && srv.download_url) || '/download/OpenClaw.dmg';
+  var filename = pick.filename || 'OpenClaw.dmg';
+  var ready = true;
+  if (macArch === 'x86_64' && !av.x86_64 && !av.universal) {
+    ready = false;
+  }
+  if (macArch === 'arm64' && !av.arm64 && !av.universal && !av.default) {
+    ready = false;
+  }
+  MAC_DOWNLOAD.arch = macArch;
+  MAC_DOWNLOAD.label = macArchLabel(macArch);
+  MAC_DOWNLOAD.url = withBuildQuery(url, build);
+  MAC_DOWNLOAD.filename = filename;
+  MAC_DOWNLOAD.ready = ready;
+
+  var macBtn = document.querySelector('#downloadMac .dl-btn.mac');
+  var subtitle = document.querySelector('#downloadMac .dl-subtitle');
+  var metaChip = document.getElementById('macChipMeta');
+  var hintText = document.getElementById('dlHintText');
+  var hintIcon = document.getElementById('dlHintIcon');
+
+  if (subtitle) {
+    subtitle.textContent = MAC_DOWNLOAD.label + ' · .dmg 安装包';
+  }
+  if (metaChip) {
+    metaChip.textContent = MAC_DOWNLOAD.label;
+  }
+  if (macBtn) {
+    if (ready) {
+      macBtn.href = MAC_DOWNLOAD.url;
+      macBtn.download = filename;
+      macBtn.classList.remove('is-disabled');
+      macBtn.onclick = null;
+      macBtn.querySelector('.dl-text') && (macBtn.lastChild.textContent = ' 下载 DMG');
+    } else {
+      macBtn.href = '#';
+      macBtn.classList.add('is-disabled');
+      macBtn.onclick = function(e) {
+        e.preventDefault();
+        alert('当前服务器尚未提供 Intel 版安装包。\n请联系管理员上传 OpenClaw-x86_64.dmg 或 OpenClaw-universal.dmg 到服务器。');
+        return false;
+      };
+    }
+  }
+  var backup = document.querySelector('#downloadMac .dl-link[href*="OpenClaw"]');
+  if (backup && ready) {
+    backup.href = MAC_DOWNLOAD.url;
+    backup.download = filename;
+  }
+  if (/Mac/i.test(navigator.userAgent || '') && hintText) {
+    if (hintIcon) hintIcon.textContent = macArch === 'x86_64' ? '💻' : '🍎';
+    if (ready) {
+      hintText.innerHTML = '检测到 <b>macOS · ' + escHtml(MAC_DOWNLOAD.label) + '</b>，已为你匹配对应安装包';
+    } else {
+      hintText.innerHTML = '检测到 <b>macOS · Intel 芯片</b>，但服务器暂未提供 Intel 安装包，请联系管理员';
+    }
+  }
+}
+
+async function initMacDownloadLinks() {
+  var macArch = await detectMacArch();
+  if (macArch === 'non-mac') return null;
+  var qs = macArch && macArch !== 'unknown' ? ('?mac_arch=' + encodeURIComponent(macArch)) : '';
+  try {
+    var srv = await fetch('/api/version' + qs, { method: 'GET' }).then(function(r) { return r.json(); });
+    applyMacDownloadUI(srv, macArch);
+    return srv;
+  } catch (e) {
+    return null;
+  }
+}
+var currentVocabId = '';
+
+function applyWindowsDownloadUI(srv) {
+  var build = (srv && srv.build) || 158;
+  var win = (srv && srv.windows_download) || {};
+  var url = win.url || ((srv && srv.downloads && srv.downloads.windows) || '/download/OpenClaw-win-x64.zip');
+  var filename = win.filename || 'OpenClaw-win-x64.zip';
+  var ready = !!win.available && !win.missing;
+  WIN_DOWNLOAD.url = withBuildQuery(url, build);
+  WIN_DOWNLOAD.filename = filename;
+  WIN_DOWNLOAD.ready = ready;
+
+  var winBtn = document.querySelector('#downloadWin .dl-btn.win');
+  var subtitle = document.querySelector('#downloadWin .dl-subtitle');
+  if (subtitle) subtitle.textContent = 'ZIP 压缩包 · 解压后运行 OpenClaw.exe';
+  if (winBtn) {
+    if (ready) {
+      winBtn.href = WIN_DOWNLOAD.url;
+      winBtn.download = filename;
+      winBtn.classList.remove('is-disabled');
+      winBtn.onclick = null;
+    } else {
+      winBtn.href = '#';
+      winBtn.classList.add('is-disabled');
+      winBtn.onclick = function(e) {
+        e.preventDefault();
+        alert('Windows 安装包尚未上传。\n请管理员将 OpenClaw-win-x64.zip 放到服务器 installer/windows/dist/ 目录。');
+        return false;
+      };
+    }
+  }
+}
+
+async function initWindowsDownloadLinks(srv) {
+  if (!srv) {
+    try {
+      srv = await fetch('/api/version', { method: 'GET' }).then(function(r) { return r.json(); });
+    } catch (e) {
+      srv = {};
+    }
+  }
+  if (/Windows/i.test(navigator.userAgent || '')) {
+    applyWindowsDownloadUI(srv || {});
+  }
+  return srv;
+}
+
+var WIN_DOWNLOAD = {
+  url: '/download/OpenClaw-win-x64.zip',
+  filename: 'OpenClaw-win-x64.zip',
+  ready: false
+};
+
+var MAC_DOWNLOAD = {
+  arch: 'unknown',
+  label: 'macOS',
+  url: '/download/OpenClaw.dmg',
+  filename: 'OpenClaw.dmg',
+  ready: true
+};
+
+(function applyOsDownloadHints() {
+  var ua = navigator.userAgent || '';
+  var isWin = /Windows/i.test(ua);
+  var isMac = /Mac/i.test(ua);
+  var macBlock = document.getElementById('downloadMac');
+  var winBlock = document.getElementById('downloadWin');
+  var stepsMac = document.getElementById('stepsMac');
+  var stepsWin = document.getElementById('stepsWin');
+  var hintIcon = document.getElementById('dlHintIcon');
+  var hintText = document.getElementById('dlHintText');
+
+  if (isWin) {
+    // Windows 用户: 高亮 Windows 卡片, 弱化 Mac 卡片, 提示换文字
+    if (winBlock) winBlock.classList.add('is-primary');
+    if (macBlock) macBlock.classList.add('is-secondary');
+    if (stepsWin) stepsWin.style.display = 'block';
+    if (stepsMac) stepsMac.style.display = 'none';
+    if (hintIcon) hintIcon.textContent = '🪟';
+    if (hintText) hintText.innerHTML = '检测到你是 <b>Windows</b> 用户，已为你高亮 Windows 下载';
+  } else if (isMac) {
+    // Mac 用户: 高亮 Mac 卡片, 弱化 Windows 卡片
+    if (macBlock) macBlock.classList.add('is-primary');
+    if (winBlock) winBlock.classList.add('is-secondary');
+    if (hintIcon) hintIcon.textContent = '🍎';
+    if (hintText) hintText.innerHTML = '检测到你是 <b>macOS</b> 用户，已为你高亮 Mac 下载';
+  } else {
+    if (hintIcon) hintIcon.textContent = '💻';
+    if (hintText) hintText.textContent = '请根据你的操作系统选择对应的安装包';
+  }
+})();
+
+/* =====================================================================
+   打开本地控制面板 - 前置版本检查
+   流程:
+     1. fetch('/api/version')          → 服务器最新版本
+     2. fetch('http://127.0.0.1:8765/...')  → 本地 launcher 健康检查 (2s timeout)
+        - 失败/拒绝        → 状态 missing (本地无 app, 弹窗强制下载)
+        - 成功 + version 字段 → 与服务器比对
+          - 一致        → ok
+          - 不一致       → mismatch (本地版本过低, 弹窗强制更新)
+   ===================================================================== */
+var PANEL_CHECK = {
+  state: 'checking',   // checking | ok | mismatch | missing
+  server: { version: '', build: 0, download_url: '' },
+  local:  { version: '' }
+};
+
+function setPanelState(state, text) {
+  var statusEl = document.getElementById('panelStatus');
+  var statusTextEl = document.getElementById('panelStatusText');
+  var btn = document.getElementById('panelMainBtn');
+  if (statusEl) {
+    statusEl.className = 'panel-status ' + state;
+  }
+  if (statusTextEl) statusTextEl.textContent = text;
+  if (btn) {
+    if (state === 'ok') {
+      btn.classList.remove('disabled');
+    } else {
+      btn.classList.add('disabled');
+    }
+  }
+  PANEL_CHECK.state = state;
+}
+
+function checkPanelBeforeOpen(e) {
+  // 拦截点击: 若状态非 ok, 弹模态
+  if (PANEL_CHECK.state !== 'ok') {
+    if (e) e.preventDefault();
+    showVersionModal(PANEL_CHECK.state);
+    return false;
+  }
+  return true;
+}
+
+// 点击"打开本地控制面板" - 新流程:
+//   1. 先用 200ms 探一下 127.0.0.1:8765, 通就直接跳转
+//   2. 不通: 浏览器用 openclaw:// URL scheme 唤起本机 app (macOS 注册后, 系统会拉起 app)
+//   3. 同时: 写一个 launch-request 到 server, app 端轮询线程拿到后自动 webbrowser.open(8765)
+//   4. 浏览器侧轮询 launch-poll, 等 8765 起来, 跳转
+function onPanelBtnClick(e) {
+  if (!checkPanelBeforeOpen(e)) return false;
+
+  if (e) e.preventDefault();
+  var btn = document.getElementById('panelMainBtn');
+  var textEl = document.getElementById('panelMainBtnText');
+  var origText = textEl ? textEl.textContent : '打开本地控制面板';
+
+  // 1. 200ms 探 8765
+  probe8765Quick().then(function(ok) {
+    if (ok) {
+      // 已开, 直接放行
+      window.open('http://127.0.0.1:8765' + getPanelParamsSuffix(), '_blank', 'noopener');
+      return;
+    }
+    // 2. 通知 app 启动控制面板
+    if (textEl) textEl.textContent = '正在启动本机 OpenClaw…';
+    if (btn) btn.classList.add('disabled');
+
+    // 2a. 写 server 端 launch-request (app 起来后 5s tick 会消费)
+    requestAppLaunch().catch(function() { /* 静默, 不阻塞主流程 */ });
+
+    // 2b. 用 openclaw:// URL scheme 唤起 app (浏览器/系统层会启动或聚焦)
+    //     macOS 上 app 注册了 openclaw:// 后, open -a / 点击链接都会启动 app
+    //     app 启动后, _send_startup_heartbeat 上报, launch-poll 线程 5s 内消费请求
+    try {
+      // 用隐藏 iframe 触发, 避免直接 location.href 跳走当前页面
+      var iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = 'openclaw://open?reason=control_panel&ts=' + Date.now();
+      document.body.appendChild(iframe);
+      setTimeout(function() { try { document.body.removeChild(iframe); } catch (e) {} }, 1500);
+    } catch (e) {
+      // 兜底: 直接 location.href
+      try { window.location.href = 'openclaw://open?reason=control_panel'; } catch (e2) {}
+    }
+
+    // 3. 轮询等 8765 起来 (20s, 比之前 15s 长一点, 留出冷启动时间)
+    waitForLocalPanel(20000, 600).then(function(opened) {
+      if (textEl) textEl.textContent = origText;
+      if (btn) btn.classList.remove('disabled');
+      if (opened) {
+        window.open('http://127.0.0.1:8765' + getPanelParamsSuffix(), '_blank', 'noopener');
+      } else {
+        alert('本机 OpenClaw 未在 20 秒内启动控制面板。\n请确认:\n1. OpenClaw.app 已安装 (拖到 /Applications)\n2. 浏览器允许 openclaw:// 协议唤起本机应用\n3. 防火墙未拦截 127.0.0.1:8765');
+      }
+    }).catch(function(err) {
+      if (textEl) textEl.textContent = origText;
+      if (btn) btn.classList.remove('disabled');
+      alert('启动请求失败: ' + (err && err.message ? err.message : err));
+    });
+  });
+  return false;
+}
+
+function getPanelParamsSuffix() {
+  // 复用现有 panelUrl 构建逻辑 (从 panelLink href 拿)
+  var a = document.getElementById('panelMainBtn');
+  if (!a) return '';
+  try {
+    var u = new URL(a.href);
+    return (u.search || '');
+  } catch (e) {
+    return '';
+  }
+}
+
+function probe8765Quick() {
+  return new Promise(function(resolve) {
+    var done = false;
+    function finish(v) { if (done) return; done = true; resolve(v); }
+    var ac = 'AbortController' in window ? new AbortController() : null;
+    var timer = setTimeout(function() { try { ac && ac.abort(); } catch(e){} finish(false); }, 250);
+    // 用 no-cors 探测可达性: 不读响应体, 只看是否连得上
+    // 这样能避免 PNA (Private Network Access) 预检在 console 刷错
+    // 注意: 8765 同时也加了 Access-Control-Allow-Private-Network: true,
+    //       所以 cors 请求也能工作, 这里优先用 no-cors 是为了降噪
+    try {
+      fetch('http://127.0.0.1:8765/api/status?ts=' + Date.now(), {
+        method: 'GET', mode: 'no-cors',
+        signal: ac ? ac.signal : undefined
+      })
+      .then(function(r) { clearTimeout(timer); finish(r.type === 'opaque' || r.ok); })
+      .catch(function() { clearTimeout(timer); finish(false); });
+    } catch (e) {
+      clearTimeout(timer);
+      finish(false);
+    }
+  });
+}
+
+function requestAppLaunch() {
+  return fetch('/api/centers/local/launch-request', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({reason: 'open_control_panel'}),
+  }).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
+function waitForLocalPanel(timeoutMs, intervalMs) {
+  return new Promise(function(resolve) {
+    var deadline = Date.now() + timeoutMs;
+    function tick() {
+      if (Date.now() > deadline) return resolve(false);
+      // 1) 探 8765 (no-cors 避免 PNA 噪音)
+      fetch('http://127.0.0.1:8765/api/status?ts=' + Date.now(), {method: 'GET', mode: 'no-cors'})
+        .then(function(r) { if (r.type === 'opaque' || r.ok) return resolve(true); return setTimeout(tick, intervalMs); })
+        .catch(function() {
+          // 2) 看 launch-request 是否被消费
+          fetch('/api/centers/local/launch-poll', {method: 'GET'})
+            .then(function(r) { return r.json(); })
+            .then(function(j) {
+              // pending=false 意味着 app 已经消费了请求, 8765 即将就绪
+              if (j && j.pending === false) {
+                // 多等 800ms 让 webbrowser.open 完成
+                return setTimeout(tick, 800);
+              }
+              return setTimeout(tick, intervalMs);
+            })
+            .catch(function() { return setTimeout(tick, intervalMs); });
+        });
+    }
+    tick();
+  });
+}
+
+function pickDownloadUrl() {
+  var ua = navigator.userAgent || '';
+  if (/Windows/i.test(ua)) {
+    if (WIN_DOWNLOAD.url) return WIN_DOWNLOAD.url;
+    var w = (PANEL_CHECK.server && PANEL_CHECK.server.windows_download) || {};
+    if (w.url) return withBuildQuery(w.url, PANEL_CHECK.server.build || 158);
+    return withBuildQuery('/download/OpenClaw-win-x64.zip', PANEL_CHECK.server.build || 158);
+  }
+  if (MAC_DOWNLOAD.url) return MAC_DOWNLOAD.url;
+  return withBuildQuery(PANEL_CHECK.server.download_url || '/download/OpenClaw.dmg', PANEL_CHECK.server.build || 158);
+}
+
+function showVersionModal(reason) {
+  // 移除已有
+  var old = document.getElementById('versionModal');
+  if (old) old.remove();
+
+  var isMissing = reason === 'missing';
+  var iconChar = isMissing ? '📥' : '🔄';
+  var title = isMissing ? '请先下载并安装 OpenClaw' : '本地版本需要更新';
+  var sub = isMissing
+    ? '本机未检测到 OpenClaw 桌面客户端。请下载并启动最新版本, 才能打开控制面板。'
+    : '本机 OpenClaw 客户端版本与服务器不一致, 请更新到最新版本后再使用。';
+  var localVer = PANEL_CHECK.local.version || '未运行';
+  var serverVer = PANEL_CHECK.server.version || '?';
+  var dl = pickDownloadUrl();
+  var dlName = /Windows/i.test(navigator.userAgent||'') ? '下载 Windows 版 (ZIP，解压后运行)' : '下载 Mac 版 (DMG)';
+
+  var html = ''
+    + '<div class="version-mask" id="versionModal" onclick="if(event.target===this){/*禁止点遮罩关闭*/}">'
+    + '  <div class="version-modal ' + (isMissing ? 'missing' : 'mismatch') + '">'
+    + '    <div class="version-modal-header">'
+    + '      <div class="version-modal-icon ' + (isMissing ? 'missing' : 'mismatch') + '">' + iconChar + '</div>'
+    + '      <h3 class="version-modal-title">' + title + '</h3>'
+    + '      <p class="version-modal-sub">' + sub + '</p>'
+    + '    </div>'
+    + '    <div class="version-modal-body">'
+    + '      <div class="version-versions">'
+    + '        <div class="vv-item">'
+    + '          <span class="vv-label">本机当前</span>'
+    + '          <span class="vv-val local">v' + escHtml(localVer) + '</span>'
+    + '        </div>'
+    + '        <div class="vv-arrow">→</div>'
+    + '        <div class="vv-item">'
+    + '          <span class="vv-label">服务器最新</span>'
+    + '          <span class="vv-val server">v' + escHtml(serverVer) + '</span>'
+    + '        </div>'
+    + '      </div>'
+    + '      <p class="version-modal-tip">'
+    + (isMissing
+        ? '下载并启动后, 客户端会在后台自动连接服务器, 然后本页面"打开本地控制面板"按钮会自动启用。'
+        : '更新下载并替换旧版 (Mac: 重新打开 DMG 覆盖; Win: 关闭后安装新版) 后, 状态会自动同步。')
+    + '      </p>'
+    +    '</div>'
+    +    '<div class="version-modal-actions">'
+    +      '<a class="version-modal-btn primary" id="versionModalPrimaryBtn" href="' + dl + '" download onclick="return versionModalDownloadHandler(this, event);">'
+    +        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    +        '<span class="dl-text">立即更新到 v' + escHtml(serverVer) + '</span>'
+    +      '</a>'
+    +      '<div class="version-modal-secondary">'
+    +        '<a class="version-modal-link" href="' + dl + '" download onclick="return versionModalDownloadHandler(this, event);">'
+    +          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    +          '其他平台 (Win / 历史版本)'
+    +        '</a>'
+    +        '<span class="version-modal-hint">⚠️ 必须更新后才能打开控制面板</span>'
+    +      '</div>'
+    +    '</div>'
+    + '  </div>'
+    + '</div>';
+  var wrap = document.createElement('div');
+  wrap.innerHTML = html;
+  document.body.appendChild(wrap.firstChild);
+
+  // mismatch/missing 时: 弹窗出现 800ms 后自动触发主按钮下载
+  // 让用户即使不想点, 也会先下载 dmg 落盘
+  if (!isMissing) {
+    setTimeout(function() {
+      var btn = document.getElementById('versionModalPrimaryBtn');
+      if (btn) {
+        try { btn.click(); } catch (e) {}
+      }
+    }, 800);
+  }
+}
+
+function versionModalDownloadHandler(a, evt) {
+  // 让主按钮行为: 触发浏览器原生下载 (download 属性已带), 弹窗保持
+  // 这样既能下载, 又不关闭弹窗, 用户必须升级后状态才转 ok
+  return true;
+}
+
+// 探测本地 OpenClaw 安装情况 (不依赖 app 启动)
+// 策略: 三路并发, 谁先返就用谁的结果
+//   1. server 端 heartbeat (不依赖 8765)   ← 首选, 能识别"安装了但没启动"和"已运行"
+//   2. 127.0.0.1:8765 /api/status (本地)  ← 备份 + 拿更详细 Chrome 状态
+//   3. (server 端没装) fallback 到 8765
+// 支持 ?simulate=missing|mismatch|ok|auto (auto=真实探测, 默认)
+function probeLocalPanel(timeoutMs) {
+  timeoutMs = timeoutMs || 2500;
+  // 模拟模式 (用于无本地 OpenClaw 时的开发调试)
+  var qs = new URLSearchParams(window.location.search);
+  var sim = qs.get('simulate');
+  if (sim === 'missing') {
+    return new Promise(function(r) { setTimeout(function() { r(null); }, 200); });
+  }
+  if (sim === 'mismatch') {
+    return new Promise(function(r) { setTimeout(function() { r({ version: '1.5.0', source: 'sim' }); }, 200); });
+  }
+  if (sim === 'ok') {
+    return new Promise(function(r) { setTimeout(function() { r({ version: '1.5.9', source: 'sim' }); }, 200); });
+  }
+  return new Promise(function(resolve) {
+    var done = false;
+    function finish(v) { if (done) return; done = true; resolve(v); }
+    var timer = setTimeout(function() {
+      try { window.__PANEL_LAST_ERR = 'timeout ' + timeoutMs + 'ms (heartbeat+8765 都无响应)'; } catch(_){}
+      finish(null);
+    }, timeoutMs);
+
+    // ---- A. 优先查 server 端 heartbeat (不依赖本地 8765 端口) ----
+    fetch('/api/centers/local/status', { method: 'GET' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j) {
+        var runner = (j && j.runner) || {};
+        var ver = (runner.poll && runner.poll.version) || '';
+        var age = runner.age_sec;
+        var online = runner.online;
+        // heartbeat 30s 内算 online; 不超过 5 分钟算"最近启动过"
+        if (ver && (online || (typeof age === 'number' && age < 300))) {
+          clearTimeout(timer);
+          finish({ version: String(ver), source: 'heartbeat', online: !!online, age_sec: age });
+        }
+        // heartbeat 返的版本太老, 忽略, 让 8765 那路继续
+      })
+      .catch(function(e) {
+        try { window.__PANEL_LAST_ERR = 'heartbeat fetch fail: ' + (e.message || e); } catch(_){}
+        // heartbeat 失败 -> 让 8765 继续
+      });
+
+    // ---- B. 备选: 直接探本地 8765 (拿更详细的 Chrome 状态) ----
+    try {
+      var ac = 'AbortController' in window ? new AbortController() : null;
+      fetch('http://127.0.0.1:8765/api/status?ts=' + Date.now(), {
+        method: 'GET',
+        mode: 'cors',
+        signal: ac ? ac.signal : undefined
+      })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j) {
+        clearTimeout(timer);
+        if (j && j.version) {
+          finish(Object.assign({source: '8765', online: true}, j));
+        } else {
+          finish({ version: 'unknown', source: '8765', online: true });
+        }
+      })
+      .catch(function(err) {
+        var msg = (err && err.message) || String(err);
+        try { window.__PANEL_LAST_ERR = '8765 fail: ' + msg; } catch(_){}
+        // 不立刻 finish(null), 等 heartbeat 或超时
+      });
+    } catch (e) {
+      try { window.__PANEL_LAST_ERR = '8765 sync: ' + (e.message || e); } catch(_){}
+    }
+  });
+}
+
+// 主流程
+(function panelVersionCheck() {
+  setPanelState('checking', '正在检测本地 OpenClaw 版本...');
+
+  // 并行: 拉服务器最新版本 + 探本地
+  var pServer = initMacDownloadLinks().then(function(srv) {
+      if (srv) return srv;
+      return fetch('/api/version', { method: 'GET' }).then(function(r) { return r.json(); });
+    }).then(function(srv) {
+      if (srv) initWindowsDownloadLinks(srv);
+      return srv;
+    }).catch(function() { return null; });
+
+  var pLocal = probeLocalPanel(2000);
+
+  Promise.all([pServer, pLocal]).then(function(arr) {
+    var srv = arr[0] || {};
+    var loc = arr[1];
+    PANEL_CHECK.server = {
+      version: (srv && srv.version) || '',
+      build: (srv && srv.build) || 0,
+      download_url: (srv && srv.download_url) || '/download/OpenClaw.dmg',
+      mac_download: (srv && srv.mac_download) || null,
+      mac_available: (srv && srv.mac_available) || null,
+      windows_download: (srv && srv.windows_download) || null
+    };
+    if (srv && srv.mac_download && /Mac/i.test(navigator.userAgent || '')) {
+      applyMacDownloadUI(srv, MAC_DOWNLOAD.arch || 'unknown');
+    }
+    initWindowsDownloadLinks(srv);
+    if (!PANEL_CHECK.server.version) {
+      // 服务器端 endpoint 不可用 (例如 8898 prod 没部署), 走宽松模式
+      setPanelState('ok', '已就绪 (服务器未提供版本端点, 跳过版本检查)');
+      return;
+    }
+    if (!loc) {
+      PANEL_CHECK.local = { version: '' };
+      // 把诊断信息直接展示给用户/开发者, 方便排查 CORS / 网络 / 超时
+      var errDetail = (typeof window !== 'undefined' && window.__PANEL_LAST_ERR) ? window.__PANEL_LAST_ERR : '未知';
+      setPanelState('missing', '未检测到本机 OpenClaw · 原因: ' + errDetail);
+      showVersionModal('missing');
+      return;
+    }
+    PANEL_CHECK.local = { version: loc.version || 'unknown', source: loc.source, online: loc.online };
+    if (loc.version && loc.version === PANEL_CHECK.server.version) {
+      // 版本匹配: 即使 app 没在跑 (heartbeat offline) 也认 ok
+      // 因为是 "本机已装" 检测, 不是 "app 是否在跑" 检测
+      var sinceText = '';
+      if (loc.source === 'heartbeat' && !loc.online) {
+        var mins = Math.round((loc.age_sec || 0) / 60);
+        sinceText = ' (上次启动 ' + mins + ' 分钟前, 点击按钮会唤起 app)';
+      }
+      setPanelState('ok', '本机 OpenClaw v' + loc.version + ' · 与服务器一致 ✓' + sinceText);
+    } else {
+      setPanelState('mismatch', '本机 v' + (loc.version || '?') + ' ≠ 服务器 v' + PANEL_CHECK.server.version + ' · 请更新');
+      showVersionModal('mismatch');
+    }
+  });
+
+  // 每 30s 重试一次, 用户启动/更新 app 后自动启用按钮
+  setInterval(function() {
+    if (PANEL_CHECK.state === 'ok') return; // 已 ok 不打扰
+    probeLocalPanel(1500).then(function(loc) {
+      if (loc && loc.version && loc.version === PANEL_CHECK.server.version) {
+        setPanelState('ok', '本机 OpenClaw v' + loc.version + ' · 与服务器一致 ✓');
+        // 关闭可能存在的弹窗
+        var m = document.getElementById('versionModal');
+        if (m) m.remove();
+      }
+    });
+  }, 30000);
+})();
+
+// 加载词库列表
+function loadVocabList() {
+  fetch('/api/centers/vocab')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var select = document.getElementById('vocabSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">-- 请选择词库 --</option>';
+      var vocabs = data.list || [];
+      var summary = data.summary || {};
+      vocabs.forEach(function(vocabId) {
+        var option = document.createElement('option');
+        option.value = vocabId;
+        var vocabInfo = summary[vocabId];
+        option.textContent = vocabInfo && vocabInfo.name ? vocabInfo.name : vocabId;
+        select.appendChild(option);
+      });
+    })
+    .catch(function(e) {
+      console.error('加载词库列表失败:', e);
+    });
+}
+
+// 绑定词库
+function updateVocab() {
+  var vocabId = document.getElementById('vocabSelect').value;
+  if (!vocabId) {
+    alert('请选择词库');
+    return;
+  }
+  
+  // 从URL参数获取任务信息
+  var qs = new URLSearchParams(window.location.search);
+  var campaignId = qs.get('campaign_id') || '';
+  var source = qs.get('source') || 'xiaohongshu';
+  var platform = qs.get('platform') || 'xiaohongshu';
+  var accountId = qs.get('account_id') || 'admin';
+  
+  if (!campaignId) {
+    alert('任务信息未加载，请稍后重试');
+    return;
+  }
+  
+  var statusEl = document.getElementById('vocabStatus');
+  statusEl.textContent = '正在绑定词库...';
+  statusEl.className = 'vocab-status';
+  
+  fetch('/api/centers/account/task/vocab', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      platform: platform,
+      account_id: accountId,
+      task_id: campaignId,
+      vocab_id: vocabId
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(result) {
+    if (result.success) {
+      statusEl.innerHTML = '✓ 词库绑定成功: <strong>' + result.vocab_name + '</strong> (' + result.search_keywords_count + ' 个搜索词)';
+      statusEl.className = 'vocab-status success';
+      currentVocabId = vocabId;
+      // 更新信息卡片中的词库显示
+      document.getElementById('infoVocab').textContent = result.vocab_name;
+      // 更新面板参数
+      var panelParams = new URLSearchParams(window.location.search);
+      panelParams.set('vocab_id', vocabId);
+      panelParams.set('vocab_name', result.vocab_name);
+      panelParams.set('keyword_count', String(result.search_keywords_count));
+      // 更新本地控制器链接
+      var panelUrl = 'http://127.0.0.1:8765/?' + panelParams.toString();
+      document.querySelectorAll('.panel-link').forEach(function(a) {
+        a.href = panelUrl;
+      });
+      renderPanelUrlDisplay(panelParams);
+    } else {
+      statusEl.innerHTML = '✗ 词库绑定失败: ' + (result.error || '未知错误');
+      statusEl.className = 'vocab-status error';
+    }
+  })
+  .catch(function(e) {
+    statusEl.innerHTML = '✗ 词库绑定失败: ' + e.message;
+    statusEl.className = 'vocab-status error';
+  });
+}
+
+var PANEL_PARAM_LABELS = {
+  campaign_id: '活动 ID',
+  source: '数据源',
+  platform: '平台',
+  server: '服务器',
+  campaign_name: '任务名称',
+  high_target: '高意向目标',
+  vocab_id: '词库 ID',
+  vocab_name: '词库名称',
+  keyword_count: '搜索词数量',
+  keywords_preview: '搜索词预览'
+};
+
+var PLATFORM_ZH = { xiaohongshu: '小红书', douyin: '抖音', pengyouquan: '朋友圈', gongzhonghao: '公众号', main: '主数据源' };
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+function formatParamValue(key, val) {
+  if (!val) return '—';
+  if (key === 'platform' || key === 'source') return PLATFORM_ZH[val] || val;
+  if (key === 'high_target') return val + ' 条';
+  if (key === 'keyword_count') return val + ' 个';
+  return val;
+}
+
+function renderKeywordTags(keywords, limit) {
+  limit = limit || 8;
+  if (!keywords.length) return '<span class="panel-url-val">—</span>';
+  var visible = keywords.slice(0, limit);
+  var hidden = keywords.length > limit ? keywords.slice(limit) : [];
+  var html = '<div class="panel-kw-tags" id="kwTagsVisible">';
+  visible.forEach(function(kw) {
+    html += '<span class="panel-kw-tag">' + escHtml(kw) + '</span>';
+  });
+  html += '</div>';
+  if (hidden.length) {
+    html += '<div class="panel-kw-tags" id="kwTagsHidden" style="display:none">';
+    hidden.forEach(function(kw) {
+      html += '<span class="panel-kw-tag">' + escHtml(kw) + '</span>';
+    });
+    html += '</div>';
+    html += '<span class="panel-kw-more" data-total="' + keywords.length + '" onclick="toggleKwTags(this)">展开全部 ' + keywords.length + ' 个搜索词</span>';
+  }
+  return html;
+}
+
+function toggleKwTags(el) {
+  var hidden = document.getElementById('kwTagsHidden');
+  if (!hidden) return;
+  var open = hidden.style.display !== 'none';
+  hidden.style.display = open ? 'none' : 'flex';
+  el.textContent = open ? ('展开全部 ' + (el.getAttribute('data-total') || '') + ' 个搜索词') : '收起搜索词';
+}
+
+function toggleTechParams(el) {
+  var body = el.nextElementSibling;
+  if (!body) return;
+  var open = body.classList.toggle('open');
+  el.textContent = open ? '▾ 收起技术参数' : '▸ 查看技术参数';
+}
+
+function createParamItem(key, val, opts) {
+  opts = opts || {};
+  var label = PANEL_PARAM_LABELS[key] || key;
+  var item = document.createElement('div');
+  item.className = 'panel-url-item' + (opts.full ? ' full' : '');
+  var valClass = 'panel-url-val' + (opts.mono ? ' mono' : '') + (opts.highlight ? ' highlight' : '');
+  if (key === 'keywords_preview') {
+    var keywords = String(val).split('|').filter(Boolean);
+    item.innerHTML = '<span class="panel-url-key">' + label + '</span>' + renderKeywordTags(keywords);
+    return item;
+  }
+  item.innerHTML = '<span class="panel-url-key">' + label + '</span><span class="' + valClass + '">' + escHtml(formatParamValue(key, val)) + '</span>';
+  return item;
+}
+
+function renderPanelUrlDisplay(panelParams) {
+  var box = document.getElementById('panelUrlBox');
+  var paramsEl = document.getElementById('panelUrlParams');
+  if (!box || !paramsEl) return;
+
+  var hasParams = false;
+  panelParams.forEach(function() { hasParams = true; });
+  if (!hasParams) {
+    box.style.display = 'none';
+    return;
+  }
+
+  paramsEl.innerHTML = '';
+
+  var mainGroup = document.createElement('div');
+  mainGroup.className = 'panel-url-group';
+  mainGroup.innerHTML = '<div class="panel-url-group-title">任务信息</div>';
+  var mainGrid = document.createElement('div');
+  mainGrid.className = 'panel-url-grid';
+  [['campaign_name', true], ['platform', false], ['high_target', false], ['vocab_name', true]].forEach(function(pair) {
+    var key = pair[0];
+    var val = panelParams.get(key);
+    if (!val) return;
+    mainGrid.appendChild(createParamItem(key, val, { highlight: pair[1] }));
+  });
+  if (mainGrid.children.length) {
+    mainGroup.appendChild(mainGrid);
+    paramsEl.appendChild(mainGroup);
+  }
+
+  var kwPreview = panelParams.get('keywords_preview');
+  var kwCount = panelParams.get('keyword_count');
+  if (kwPreview || kwCount) {
+    var kwGroup = document.createElement('div');
+    kwGroup.className = 'panel-url-group';
+    kwGroup.innerHTML = '<div class="panel-url-group-title">搜索词库</div>';
+    var kwGrid = document.createElement('div');
+    kwGrid.className = 'panel-url-grid';
+    if (kwCount) kwGrid.appendChild(createParamItem('keyword_count', kwCount));
+    if (kwPreview) kwGrid.appendChild(createParamItem('keywords_preview', kwPreview, { full: true }));
+    kwGroup.appendChild(kwGrid);
+    paramsEl.appendChild(kwGroup);
+  }
+
+  var techKeys = ['campaign_id', 'source', 'vocab_id', 'server'];
+  var techItems = techKeys.filter(function(k) { return panelParams.get(k); });
+  if (techItems.length) {
+    var techGroup = document.createElement('div');
+    techGroup.className = 'panel-url-group';
+    var toggle = document.createElement('div');
+    toggle.className = 'panel-tech-toggle';
+    toggle.textContent = '▸ 查看技术参数';
+    toggle.onclick = function() { toggleTechParams(toggle); };
+    var techBody = document.createElement('div');
+    techBody.className = 'panel-tech-body';
+    var techGrid = document.createElement('div');
+    techGrid.className = 'panel-url-grid';
+    techItems.forEach(function(key) {
+      techGrid.appendChild(createParamItem(key, panelParams.get(key), { mono: true, full: key === 'server' }));
+    });
+    techBody.appendChild(techGrid);
+    techGroup.appendChild(toggle);
+    techGroup.appendChild(techBody);
+    paramsEl.appendChild(techGroup);
+  }
+
+  box.style.display = 'block';
+}
+
+// 初始化
+(function() {
+  var qs = new URLSearchParams(window.location.search);
+  var campaignId = qs.get('campaign_id') || '';
+  if (!campaignId) return;
+
+  var source = qs.get('source') || 'main';
+  var platform = qs.get('platform') || 'xiaohongshu';
+  var server = qs.get('server') || window.location.origin;
+  var campaignName = qs.get('campaign_name') || campaignId;
+  var banner = document.getElementById('taskBanner');
+  var vocabSelector = document.getElementById('vocabSelector');
+  var panelParams = new URLSearchParams({
+    campaign_id: campaignId,
+    source: source,
+    platform: platform,
+    server: server,
+    campaign_name: campaignName
+  });
+
+  function updatePanelLinks() {
+    var panelUrl = 'http://127.0.0.1:8765/?' + panelParams.toString();
+    document.querySelectorAll('.panel-link').forEach(function(a) {
+      a.href = panelUrl;
+    });
+    renderPanelUrlDisplay(panelParams);
+  }
+
+  function renderBanner(extra) {
+    if (banner) banner.style.display = 'block';
+    document.getElementById('taskBannerTitle').textContent = campaignName;
+    document.getElementById('infoCampaignId').textContent = campaignId;
+    document.getElementById('infoPlatform').textContent = platform;
+    document.getElementById('infoServer').textContent = server;
+    if (extra && extra.vocab_name) {
+      document.getElementById('infoVocab').textContent = extra.vocab_name;
+    }
+  }
+
+  renderBanner(null);
+  updatePanelLinks();
+  
+  // 加载词库列表
+  loadVocabList();
+
+  fetch('/api/centers/intent/campaign?id=' + encodeURIComponent(campaignId))
+    .then(function(r) { return r.json(); })
+    .then(function(camp) {
+      if (!camp || camp.error) return;
+      if (camp.name) {
+        campaignName = camp.name;
+        panelParams.set('campaign_name', campaignName);
+      }
+      var cfg = camp.config || {};
+      if (cfg.high_target) panelParams.set('high_target', String(cfg.high_target));
+      var vocabId = camp.vocab_id || '';
+      var summary = camp.vocab_summary || {};
+      if (vocabId) panelParams.set('vocab_id', vocabId);
+      if (summary.name) panelParams.set('vocab_name', summary.name);
+      if (summary.search_keywords_count) {
+        panelParams.set('keyword_count', String(summary.search_keywords_count));
+      }
+      renderBanner({ vocab_name: summary.name || vocabId, keyword_count: summary.search_keywords_count || 0 });
+      updatePanelLinks();
+      
+      // 设置当前词库ID
+      currentVocabId = vocabId;
+      var vocabSelect = document.getElementById('vocabSelect');
+      if (vocabSelect && vocabId) {
+        vocabSelect.value = vocabId;
+      }
+      
+      // 显示词库选择器
+      if (vocabSelector) {
+        vocabSelector.style.display = 'block';
+      }
+      
+      if (!vocabId) return;
+      return fetch('/api/centers/vocab?name=' + encodeURIComponent(vocabId))
+        .then(function(r) { return r.json(); })
+        .then(function(v) {
+          if (!v || v.error) return;
+          var kws = v.search_keywords || [];
+          if (v.name && !panelParams.get('vocab_name')) panelParams.set('vocab_name', v.name);
+          if (kws.length) {
+            panelParams.set('keyword_count', String(kws.length));
+            panelParams.set('keywords_preview', kws.slice(0, 8).join('|'));
+            renderBanner({ vocab_name: v.name || vocabId, keyword_count: kws.length });
+            updatePanelLinks();
+          }
+        });
+    })
+    .catch(function() {});
+})();
+</script>
+</body>
+</html>

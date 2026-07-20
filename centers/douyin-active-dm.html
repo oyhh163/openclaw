@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>抖音主动私信</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #fff;
+      --text: #202124;
+      --muted: #6b7280;
+      --border: #dfe3e8;
+      --primary: #1565c0;
+      --primary-dark: #0d47a1;
+      --success: #2e7d32;
+      --danger: #c62828;
+      --warning: #9a6700;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; background: #161823; color: #fff; border-bottom: 3px solid #fe2c55;
+    }
+    .brand { min-width: 0; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0; }
+    .brand p { margin: 2px 0 0; color: #c9ccd5; font-size: 11px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav a { color: #fff; text-decoration: none; border: 1px solid #4b4e5a; border-radius: 6px; padding: 6px 10px; }
+    .main { padding: 18px 24px 32px; }
+    .band { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 18px; }
+    .band + .band { margin-top: 12px; }
+    .band-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .band-title h2 { margin: 0; font-size: 14px; }
+    .form-grid { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.3fr) minmax(270px, 1.5fr) auto; gap: 12px; align-items: end; }
+    .field label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .field select, .field input, .filter-row select, .filter-row input {
+      width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 6px; background: #fff; padding: 0 9px;
+    }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); height: 34px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .segmented button { border: 0; border-right: 1px solid var(--border); background: #fff; color: var(--muted); }
+    .segmented button:last-child { border-right: 0; }
+    .segmented button.active { background: #e8f0fe; color: var(--primary-dark); font-weight: 600; }
+    .scope-extra { margin-top: 12px; }
+    .recent-control { width: 160px; }
+    .work-list { border: 1px solid var(--border); max-height: 210px; overflow: auto; }
+    .work-row { display: grid; grid-template-columns: 28px 86px 1fr 80px; gap: 8px; align-items: center; min-height: 42px; padding: 6px 10px; border-bottom: 1px solid #edf0f2; }
+    .work-row:last-child { border-bottom: 0; }
+    .work-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .work-meta { color: var(--muted); font-size: 11px; text-align: right; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { height: 34px; border: 1px solid var(--border); border-radius: 6px; padding: 0 12px; background: #fff; color: var(--text); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-dark); }
+    .btn.danger { color: var(--danger); border-color: #efb5b5; }
+    .btn.success { color: var(--success); border-color: #b8d8ba; }
+    .stats { display: grid; grid-template-columns: repeat(6, minmax(90px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .stat { background: #fff; padding: 10px 12px; }
+    .stat strong { display: block; font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .filter-row { display: grid; grid-template-columns: 150px 190px minmax(180px, 1fr) auto; gap: 8px; }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); }
+    table { width: 100%; min-width: 1420px; border-collapse: collapse; table-layout: fixed; }
+    th { position: sticky; top: 0; z-index: 2; background: #f7f8fa; text-align: left; color: #50545c; font-size: 11px; font-weight: 600; }
+    th, td { border-bottom: 1px solid #e8ebef; padding: 8px; vertical-align: top; }
+    tbody tr:hover { background: #fafcff; }
+    .c-check { width: 38px; text-align: center; }
+    .c-status { width: 100px; }
+    .c-user { width: 130px; }
+    .c-work { width: 170px; }
+    .c-comment { width: 210px; }
+    .c-score { width: 150px; }
+    .c-relation { width: 90px; }
+    .c-draft { width: 280px; }
+    .c-error { width: 170px; }
+    .c-time { width: 145px; }
+    .c-command { width: 120px; }
+    .cell-text { max-height: 62px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .muted { color: var(--muted); }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 7px; font-size: 10px; white-space: nowrap; }
+    .s-pending_review { color: var(--warning); background: #fff7d6; }
+    .s-approved { color: var(--primary-dark); background: #e8f0fe; }
+    .s-sending { color: #5e35b1; background: #ede7f6; }
+    .s-sent { color: var(--success); background: #e8f5e9; }
+    .s-rejected, .s-failed { color: var(--danger); background: #ffebee; }
+    .s-uncertain, .s-blocked { color: #8d3c00; background: #fff3e0; }
+    textarea.draft { width: 100%; min-height: 58px; max-height: 110px; resize: vertical; border: 1px solid var(--border); border-radius: 5px; padding: 6px; line-height: 1.4; }
+    .row-actions { display: flex; flex-direction: column; gap: 5px; }
+    .row-actions button { min-height: 27px; border: 1px solid var(--border); border-radius: 5px; background: #fff; }
+    .empty { padding: 32px; text-align: center; color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; background: #202124; color: #fff; padding: 9px 16px; border-radius: 6px; display: none; max-width: 80vw; }
+    .toast.show { display: block; }
+    .busy { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .busy::before { content: ""; width: 13px; height: 13px; border: 2px solid #d8dde3; border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) {
+      .topbar { height: auto; min-height: 64px; align-items: flex-start; padding: 12px 14px; }
+      .main { padding: 10px; }
+      .form-grid, .filter-row { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, minmax(80px, 1fr)); }
+      .work-row { grid-template-columns: 28px 72px minmax(160px, 1fr) 68px; min-width: 520px; }
+      .work-list { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><h1>抖音主动私信</h1><p>自有作品评论用户 · 人工审核发送</p></div>
+    <nav class="nav"><a id="accountCenterLink" href="/account-center.html">账号中心</a><a href="/intent-center.html">意向活动</a><a href="/dashboard.html">运营看板</a></nav>
+  </header>
+  <main class="main">
+    <section class="band">
+      <div class="band-title"><h2>扫描任务</h2><span id="taskBusy"></span></div>
+      <div class="form-grid">
+        <div class="field"><label for="accountSelect">抖音账号</label><select id="accountSelect"></select></div>
+        <div class="field"><label for="campaignSelect">业务项目 / 意向活动</label><select id="campaignSelect"></select></div>
+        <div class="field"><label>作品范围</label><div class="segmented" id="scopeTabs"><button data-scope="selected">指定作品</button><button class="active" data-scope="recent">最近 N 个</button><button data-scope="all">全部公开</button></div></div>
+        <div class="actions"><button class="btn" id="loadWorksBtn">刷新作品</button><button class="btn primary" id="scanBtn">创建扫描任务</button></div>
+      </div>
+      <div class="scope-extra">
+        <div class="recent-control field" id="recentControl"><label for="recentCount">作品数量</label><input id="recentCount" type="number" min="1" max="50" value="1"></div>
+        <div class="work-list" id="workList" hidden></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="band">
+      <div class="band-title">
+        <h2>候选审核</h2>
+        <div class="actions"><button class="btn success" id="approveBtn">批准选中</button><button class="btn danger" id="rejectBtn">拒绝选中</button><button class="btn primary" id="sendBtn">发送选中</button></div>
+      </div>
+      <div class="filter-row">
+        <select id="statusFilter"><option value="">全部状态</option></select>
+        <select id="campaignFilter"><option value="">全部活动</option></select>
+        <input id="keywordFilter" placeholder="筛选用户、评论、作品或草稿">
+        <button class="btn" id="refreshBtn">刷新</button>
+      </div>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th class="c-check"><input type="checkbox" id="selectAll"></th><th class="c-status">状态</th><th class="c-user">评论用户</th><th class="c-work">作品</th><th class="c-comment">评论</th><th class="c-score">意向</th><th class="c-relation">关系</th><th class="c-draft">私信草稿</th><th class="c-error">最近错误</th><th class="c-time">时间</th><th class="c-command">操作</th></tr></thead>
+          <tbody id="candidateBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState">暂无候选</div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const STATUS_LABELS = {pending_review:'待审核',approved:'已批准',sending:'发送中',sent:'已发送',rejected:'已拒绝',failed:'失败',uncertain:'待核实',blocked:'已熔断'};
+const state = {accounts:[], campaigns:[], works:[], candidates:[], scope:'recent', busy:false, poll:null};
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {credentials:'include', headers:{'Content-Type':'application/json', ...(options.headers || {})}, ...options});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false) throw new Error(data.error || response.statusText || '请求失败');
+  return data;
+}
+
+function toast(message) {
+  const node = $('toast'); node.textContent = message; node.classList.add('show');
+  clearTimeout(node._timer); node._timer = setTimeout(() => node.classList.remove('show'), 2600);
+}
+
+function setBusy(value, label = '') {
+  state.busy = value;
+  document.querySelectorAll('button, select, input, textarea').forEach(node => {
+    if (node.id !== 'keywordFilter') node.disabled = value;
+  });
+  $('taskBusy').className = value ? 'busy' : '';
+  $('taskBusy').textContent = value ? label : '';
+}
+
+function accountId() { return $('accountSelect').value; }
+function campaign() { return state.campaigns.find(item => item.id === $('campaignSelect').value); }
+
+/** 保持主动私信页与账号中心的当前抖音账号一致。 */
+function syncAccountNavigation() {
+  const selected = accountId();
+  $('accountCenterLink').href = selected
+    ? '/account-center.html?platform=douyin&account_id=' + encodeURIComponent(selected)
+    : '/account-center.html?platform=douyin';
+}
+
+function renderSelects() {
+  $('accountSelect').innerHTML = state.accounts.map(item => `<option value="${esc(item.id)}">${esc(item.nickname || item.id)}</option>`).join('');
+  const preferredAccountId = new URLSearchParams(location.search).get('account_id');
+  if (preferredAccountId && state.accounts.some(item => item.id === preferredAccountId)) {
+    $('accountSelect').value = preferredAccountId;
+  }
+  const options = state.campaigns.map(item => `<option value="${esc(item.id)}">${esc(item.name || item.id)} · ${esc(item.project_id || '-')}</option>`).join('');
+  $('campaignSelect').innerHTML = options;
+  $('campaignFilter').innerHTML = '<option value="">全部活动</option>' + options;
+  syncAccountNavigation();
+}
+
+function renderWorks() {
+  const list = $('workList');
+  if (state.scope !== 'selected') { list.hidden = true; return; }
+  list.hidden = false;
+  list.innerHTML = state.works.length ? state.works.map(work => `
+    <label class="work-row">
+      <input class="work-check" type="checkbox" value="${esc(work.aweme_id)}">
+      <span>${work.work_type === 'note' ? '图文' : '视频'}</span>
+      <span class="work-desc" title="${esc(work.desc)}">${esc(work.desc || work.aweme_id)}</span>
+      <span class="work-meta">${Number(work.comment_count || 0)} 评论</span>
+    </label>`).join('') : '<div class="empty">暂无公开作品</div>';
+}
+
+function renderStats(stats = {}) {
+  const keys = ['pending_review','approved','sending','sent','uncertain','failed'];
+  $('stats').innerHTML = keys.map(key => `<div class="stat"><strong>${Number(stats[key] || 0)}</strong><span>${STATUS_LABELS[key]}</span></div>`).join('');
+}
+
+function filteredCandidates() {
+  const keyword = $('keywordFilter').value.trim().toLowerCase();
+  return state.candidates.filter(item => {
+    if (!keyword) return true;
+    return [item.nickname,item.comment_text,item.work_desc,item.draft,item.intent_reason].join(' ').toLowerCase().includes(keyword);
+  });
+}
+
+function rowCommands(item) {
+  if (item.status === 'uncertain') return `<button data-action="mark-sent" data-id="${item.id}">确认已发</button><button data-action="retry" data-id="${item.id}">确认未发</button>`;
+  if (['pending_review','approved'].includes(item.status)) return `<button data-action="save" data-id="${item.id}">保存草稿</button>`;
+  return '';
+}
+
+function renderCandidates() {
+  const rows = filteredCandidates();
+  $('emptyState').style.display = rows.length ? 'none' : 'block';
+  $('candidateBody').innerHTML = rows.map(item => `
+    <tr data-id="${item.id}">
+      <td class="c-check"><input class="candidate-check" type="checkbox" value="${item.id}" ${['pending_review','approved'].includes(item.status) ? '' : 'disabled'}></td>
+      <td><span class="badge s-${esc(item.status)}">${esc(STATUS_LABELS[item.status] || item.status)}</span></td>
+      <td><div class="cell-text"><strong>${esc(item.nickname || '-')}</strong><br><span class="muted">${esc(item.sec_uid || '').slice(0,16)}…</span></div></td>
+      <td><div class="cell-text">${esc(item.work_desc || item.work_id || '-')}</div></td>
+      <td><div class="cell-text">${esc(item.comment_text || '-')}</div></td>
+      <td><div class="cell-text"><strong>${Number(item.intent_score || 0).toFixed(2)}</strong><br>${esc(item.intent_reason || '-')}</div></td>
+      <td>${esc(item.relation_type || 'unknown')}</td>
+      <td><textarea class="draft" maxlength="80" data-draft-id="${item.id}" ${['pending_review','approved'].includes(item.status) ? '' : 'disabled'}>${esc(item.draft || '')}</textarea></td>
+      <td><div class="cell-text">${esc(item.last_error || '-')}</div></td>
+      <td><div class="cell-text">${esc(item.sent_at || item.updated_at || '-')}</div></td>
+      <td><div class="row-actions">${rowCommands(item)}</div></td>
+    </tr>`).join('');
+}
+
+async function loadBase() {
+  const [accountData, campaignData] = await Promise.all([api('/api/centers/account'), api('/api/centers/intent/campaigns')]);
+  const accounts = accountData.douyin && accountData.douyin.accounts ? accountData.douyin.accounts : {};
+  state.accounts = Object.entries(accounts).map(([id, value]) => ({id, ...value})).filter(item => item.status === 'active');
+  state.campaigns = (campaignData.campaigns || []).filter(item => item.enabled !== false && (!((item.config || {}).platforms) || item.config.platforms.includes('douyin')));
+  renderSelects();
+}
+
+async function loadWorks() {
+  if (!accountId()) throw new Error('请选择抖音账号');
+  setBusy(true, '读取自有作品');
+  try {
+    const data = await api('/api/centers/douyin/active-dm/works?account_id=' + encodeURIComponent(accountId()));
+    state.works = data.works || []; renderWorks(); toast('作品已更新');
+  } finally { setBusy(false); }
+}
+
+async function loadCandidates() {
+  const params = new URLSearchParams({limit:'300'});
+  if ($('statusFilter').value) params.set('status', $('statusFilter').value);
+  if ($('campaignFilter').value) params.set('campaign_id', $('campaignFilter').value);
+  const account = accountId(); if (account) params.set('account_id', account);
+  const [list, stat] = await Promise.all([
+    api('/api/centers/douyin/active-dm/candidates?' + params),
+    api('/api/centers/douyin/active-dm/stats?' + new URLSearchParams(account ? {account_id:account} : {}))
+  ]);
+  state.candidates = list.items || []; renderCandidates(); renderStats(stat.stats || {});
+}
+
+async function createScan() {
+  const selectedCampaign = campaign();
+  if (!accountId() || !selectedCampaign) throw new Error('请选择账号和意向活动');
+  const config = {runtime:'server', execution_count:1, project_id:selectedCampaign.project_id, project_name:selectedCampaign.name, intent_campaign_id:selectedCampaign.id, work_scope:state.scope, recent_count:Number($('recentCount').value || 1)};
+  if (state.scope === 'selected') {
+    config.work_ids = [...document.querySelectorAll('.work-check:checked')].map(node => node.value);
+    if (!config.work_ids.length) throw new Error('请选择至少一个作品');
+  }
+  setBusy(true, '创建扫描任务');
+  try {
+    const data = await api('/api/centers/account/task/add', {method:'POST', body:JSON.stringify({platform:'douyin', account_id:accountId(), type:'active_dm_scan', enabled:true, run_state:'running', run_mode:'manual', schedule:{every:86400}, config})});
+    toast('扫描任务已启动: ' + data.task_id);
+  } finally { setBusy(false); }
+  startPolling('扫描任务执行中，自动刷新候选');
+}
+
+function selectedIds() { return [...document.querySelectorAll('.candidate-check:checked')].map(node => Number(node.value)); }
+
+async function review(action) {
+  const ids = selectedIds(); if (!ids.length) throw new Error('请先勾选候选');
+  setBusy(true, action === 'approve' ? '批准候选' : '拒绝候选');
+  try {
+    await api('/api/centers/douyin/active-dm/' + action, {method:'POST', body:JSON.stringify({candidate_ids:ids})});
+    await loadCandidates(); toast(action === 'approve' ? '已批准' : '已拒绝');
+  } finally { setBusy(false); }
+}
+
+async function sendSelected() {
+  const ids = selectedIds(); if (!ids.length) throw new Error('请先勾选已批准候选');
+  const selectedCampaign = campaign(); if (!selectedCampaign) throw new Error('请选择意向活动');
+  const currentHour = new Date().getHours();
+  const outsideWindow = currentHour < 10 || currentHour >= 22;
+  if (outsideWindow && !confirm('当前不在主动私信建议发送时段（10:00-22:00）。\n\n深夜主动发送可能增加抖音风控概率。是否仅放行本次发送？')) {
+    toast('已取消：当前不在 10:00-22:00 发送时段');
+    return;
+  }
+  setBusy(true, '创建发送任务');
+  try {
+    const data = await api('/api/centers/douyin/active-dm/send', {method:'POST', body:JSON.stringify({candidate_ids:ids, account_id:accountId(), intent_campaign_id:selectedCampaign.id, project_id:selectedCampaign.project_id, outside_window_confirmed:outsideWindow})});
+    toast('发送任务已启动: ' + data.task_id);
+  } finally { setBusy(false); }
+  startPolling('发送任务执行中，自动刷新状态');
+}
+
+async function saveDraft(id) {
+  const node = document.querySelector(`[data-draft-id="${id}"]`);
+  await api('/api/centers/douyin/active-dm/candidates/' + id, {method:'PATCH', body:JSON.stringify({draft:node.value.trim()})});
+  toast('草稿已保存'); await loadCandidates();
+}
+
+async function resolveUncertain(id, resolution) {
+  await api('/api/centers/douyin/active-dm/resolve-uncertain', {method:'POST', body:JSON.stringify({candidate_id:id, resolution, confirm_not_sent:resolution === 'approved'})});
+  toast('状态已更新'); await loadCandidates();
+}
+
+function startPolling(label) {
+  clearInterval(state.poll);
+  $('taskBusy').className = 'busy';
+  $('taskBusy').textContent = label;
+  let rounds = 0;
+  state.poll = setInterval(async () => {
+    rounds += 1; try { await loadCandidates(); } catch (_) {}
+    if (rounds >= 60) {
+      clearInterval(state.poll);
+      state.poll = null;
+      $('taskBusy').className = '';
+      $('taskBusy').textContent = '';
+    }
+  }, 5000);
+}
+
+function bind() {
+  $('scopeTabs').addEventListener('click', event => {
+    const button = event.target.closest('button[data-scope]'); if (!button) return;
+    state.scope = button.dataset.scope;
+    document.querySelectorAll('#scopeTabs button').forEach(node => node.classList.toggle('active', node === button));
+    $('recentControl').hidden = state.scope !== 'recent'; renderWorks();
+  });
+  $('loadWorksBtn').onclick = () => loadWorks().catch(error => toast(error.message));
+  $('scanBtn').onclick = () => createScan().catch(error => toast(error.message));
+  $('refreshBtn').onclick = () => loadCandidates().catch(error => toast(error.message));
+  $('approveBtn').onclick = () => review('approve').catch(error => toast(error.message));
+  $('rejectBtn').onclick = () => review('reject').catch(error => toast(error.message));
+  $('sendBtn').onclick = () => sendSelected().catch(error => toast(error.message));
+  $('statusFilter').onchange = () => loadCandidates().catch(error => toast(error.message));
+  $('campaignFilter').onchange = () => loadCandidates().catch(error => toast(error.message));
+  $('accountSelect').onchange = () => {
+    state.works = [];
+    syncAccountNavigation();
+    renderWorks();
+    loadCandidates().catch(error => toast(error.message));
+  };
+  $('keywordFilter').oninput = renderCandidates;
+  $('selectAll').onchange = event => document.querySelectorAll('.candidate-check:not(:disabled)').forEach(node => node.checked = event.target.checked);
+  $('candidateBody').onclick = event => {
+    const button = event.target.closest('button[data-action]'); if (!button) return;
+    const id = Number(button.dataset.id);
+    if (button.dataset.action === 'save') saveDraft(id).catch(error => toast(error.message));
+    if (button.dataset.action === 'mark-sent') resolveUncertain(id, 'sent').catch(error => toast(error.message));
+    if (button.dataset.action === 'retry' && confirm('确认该首条私信没有发出？')) resolveUncertain(id, 'approved').catch(error => toast(error.message));
+  };
+}
+
+async function init() {
+  Object.entries(STATUS_LABELS).forEach(([value,label]) => $('statusFilter').insertAdjacentHTML('beforeend', `<option value="${value}">${label}</option>`));
+  bind();
+  try { setBusy(true, '加载数据'); await loadBase(); await Promise.all([loadWorks(), loadCandidates()]); }
+  catch (error) { toast(error.message); }
+  finally { setBusy(false); }
+}
+init();
+</script>
+</body>
+</html>

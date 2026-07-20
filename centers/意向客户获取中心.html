@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>意向客户获取中心</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f0f2f5; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  min-height: 100vh; padding: 16px 20px;
+}
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.top-bar h1 { font-size: 20px; font-weight: 700; }
+.top-bar h1 small { font-size: 12px; font-weight: 400; color: #888; margin-left: 8px; }
+.btn {
+  padding: 6px 14px; border-radius: 6px; border: 1px solid #d0d7de;
+  background: #fff; cursor: pointer; font-size: 12px;
+}
+.btn-primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.btn:hover { filter: brightness(0.97); }
+.panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 10px;
+  margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.panel-hd {
+  padding: 12px 16px; border-bottom: 1px solid #e8eaef;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-hd h2 { font-size: 14px; font-weight: 600; }
+.panel-bd { padding: 14px 16px; }
+.campaign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.campaign-card {
+  border: 1px solid #e8eaef; border-radius: 8px; padding: 10px 12px;
+  background: #fafbfc; cursor: pointer; transition: box-shadow .15s;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.campaign-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.campaign-card.active { border-color: #1a73e8; background: #f8fbff; }
+.campaign-card h3 { font-size: 13px; margin: 0; line-height: 1.35; font-weight: 600; }
+.campaign-card .desc {
+  font-size: 11px; color: #888; line-height: 1.45;
+  /* 限 2 行 + 省略号, 避免长描述撑高整行卡片 */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; text-overflow: ellipsis;
+  min-height: 32px;
+}
+.metrics { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.4; }
+.metrics .val { font-weight: 600; }
+.metrics .val.high { color: #e53935; }
+.progress { height: 5px; background: #edf0f5; border-radius: 3px; margin-top: 0; overflow: hidden; }
+.progress .fill { height: 100%; background: linear-gradient(90deg, #e53935, #ff9800); }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; }
+.badge-green { background: #e6f7ed; color: #0b7a3e; }
+.badge-gray { background: #f0f2f5; color: #888; }
+.badge-blue { background: #e3f2fd; color: #1565c0; }
+.badge-blue.linkable { cursor: pointer; }
+.badge-blue.linkable:hover { background: #bbdefb; }
+.vocab-line { font-size: 10px; color: #888; margin-top: 2px; line-height: 1.4; }
+.vocab-line .link { color: #1a73e8; cursor: pointer; }
+.vocab-line .link:hover { text-decoration: underline; }
+.owner-line { font-size: 10px; color: #888; margin-top: 4px; }
+.owner-line .owner-val { color: #5f6368; font-weight: 500; }
+.badge-owner { background: #f3e5f5; color: #7b1fa2; margin-left: 8px; }
+.detail-empty { text-align: center; color: #bbb; padding: 40px; }
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 100; align-items: center; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal-rebind { background:#fff; border-radius:10px; width:min(420px, 92vw); max-height:80vh; display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(0,0,0,.2); }
+.modal-rebind .modal-head { padding: 14px 18px 10px; border-bottom: 1px solid #e8eaef; }
+.modal-rebind .modal-head h3 { font-size: 15px; margin: 0 0 4px 0; }
+.modal-rebind .modal-head .meta { font-size: 11px; color: #888; }
+.modal-rebind .modal-body { padding: 14px 18px; overflow-y: auto; flex: 1; }
+.modal-rebind .modal-body label { display: block; font-size: 12px; color: #555; margin-bottom: 6px; }
+.modal-rebind .modal-body select {
+  width: 100%; padding: 8px 10px; border: 1px solid #d0d4dc; border-radius: 6px;
+  font-size: 13px; background: #fff;
+}
+.modal-rebind .modal-body .hint { font-size: 11px; color: #999; margin-top: 6px; line-height: 1.5; }
+.modal-rebind .modal-foot { padding: 12px 18px; border-top: 1px solid #e8eaef; text-align: right; display: flex; gap: 8px; justify-content: flex-end; }
+.badge-warn { background: #fff4e5; color: #b76100; border: 1px solid #ffd9a8; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+.modal {
+  background: #fff; border-radius: 10px; width: min(480px, 92vw);
+  padding: 16px 18px; box-shadow: 0 8px 32px rgba(0,0,0,.15);
+}
+.modal h3 { font-size: 15px; margin-bottom: 12px; }
+.modal label { display: block; font-size: 11px; color: #666; margin: 8px 0 4px; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px;
+}
+.modal textarea { min-height: 120px; font-family: ui-monospace, monospace; }
+.modal-actions { margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end; }
+.source-row { font-size: 11px; padding: 8px; background: #fff; border-radius: 6px; margin-top: 6px; border: 1px solid #eee; }
+.optimize-report {
+  font-size: 11px; background: #f8f9fa; border-radius: 6px; padding: 10px;
+  max-height: 200px; overflow: auto; white-space: pre-wrap;
+}
+a.link { color: #1a73e8; text-decoration: none; cursor: pointer; }
+a.link:hover { text-decoration: underline; }
+.modal-vocab {
+  width: min(760px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+}
+.modal-vocab .modal-head {
+  padding: 16px 18px 12px; border-bottom: 1px solid #e8eaef; flex-shrink: 0;
+}
+.modal-vocab .modal-head h3 { font-size: 16px; margin-bottom: 4px; }
+.modal-vocab .modal-head .meta { font-size: 11px; color: #888; line-height: 1.6; }
+.modal-vocab .modal-scroll { padding: 14px 18px 18px; overflow-y: auto; flex: 1; }
+.vocab-section { margin-bottom: 16px; }
+.vocab-section:last-child { margin-bottom: 0; }
+.vocab-section-title {
+  font-size: 12px; font-weight: 600; color: #444; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.vocab-section-title .count {
+  font-weight: 400; color: #999; font-size: 11px;
+}
+.vocab-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.vocab-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 14px; font-size: 12px;
+  background: #f0f2f5; color: #333; border: 1px solid #e8eaef;
+}
+.vocab-tag .weight {
+  font-size: 10px; color: #888; background: #fff; padding: 0 5px;
+  border-radius: 8px; border: 1px solid #e0e0e0;
+}
+.vocab-tag.search { background: #e8f0fe; border-color: #c5d9f7; color: #1a56db; }
+.vocab-tag.high { background: #fdecea; border-color: #f5c6c2; color: #c62828; }
+.vocab-tag.medium { background: #fff8e1; border-color: #ffe082; color: #b8860b; }
+.vocab-tag.low { background: #f1f8e9; border-color: #c5e1a5; color: #558b2f; }
+.vocab-tag.ban { background: #eceff1; border-color: #cfd8dc; color: #546e7a; text-decoration: line-through; }
+.vocab-tag.filter { background: #f3e5f5; border-color: #e1bee7; color: #6a1b9a; }
+.vocab-desc {
+  font-size: 12px; color: #555; line-height: 1.65; padding: 10px 12px;
+  background: #f8f9fb; border-radius: 8px; border-left: 3px solid #1a73e8;
+}
+.vocab-kv {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px; margin-bottom: 12px; font-size: 11px;
+}
+.vocab-kv .item { padding: 8px 10px; background: #fafbfc; border-radius: 6px; border: 1px solid #eee; }
+.vocab-kv .item .lbl { color: #999; display: block; margin-bottom: 2px; }
+.vocab-kv .item .val { font-weight: 600; color: #333; }
+.vocab-loading { text-align: center; padding: 40px; color: #999; }
+.import-tab.active { background: #e8f0fe; border-color: #1a73e8; color: #1a73e8; }
+.optimize-report { background: #f8f9fb; border: 1px solid #e8eaef; border-radius: 8px; padding: 12px; }
+.plat-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.plat-pick {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border: 1px solid #d0d7de; border-radius: 8px;
+  background: #fafbfc; cursor: pointer; font-size: 12px; user-select: none;
+}
+.plat-pick input { margin: 0; }
+.plat-pick.checked { border-color: #1a73e8; background: #f0f7ff; color: #1a56db; }
+.plat-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.plat-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px;
+  background: #eef2ff; color: #3949ab; border: 1px solid #c5cae9;
+}
+.source-row .plat-badge {
+  font-size: 10px; padding: 1px 7px; border-radius: 999px;
+  background: #e3f2fd; color: #1565c0; margin-left: 6px;
+}
+.panel-hd-tools {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.vocab-filter {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #555;
+}
+.vocab-filter select {
+  padding: 5px 10px; border: 1px solid #d0d7de; border-radius: 6px;
+  font-size: 12px; min-width: 180px; max-width: 280px; background: #fff;
+}
+.filter-summary { font-size: 11px; color: #888; white-space: nowrap; }
+.btn-clear-filter { padding: 5px 10px; font-size: 11px; }
+
+.toast {
+  position: fixed; top: 80px; right: 24px; background: #323232; color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 12px; z-index: 9999; opacity: 0; transition: opacity .3s;
+  max-width: 360px; word-wrap: break-word; box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>🎯 意向客户获取中心 <small>实时采集 · 词库关联 · 验证导入 · 词库优化</small></h1>
+  <div>
+    <a class="btn" href="/vocab-center.html" style="text-decoration:none;">📖 词库中心</a>
+    <button class="btn" onclick="loadOverview()">🔄 刷新</button>
+    <button class="btn btn-primary" onclick="showCreateModal()">➕ 新建意向获取</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-hd">
+    <h2>📊 意向获取活动</h2>
+    <div class="panel-hd-tools">
+      <div class="vocab-filter">
+        <label for="vocabFilter">📖 词库筛选</label>
+        <select id="vocabFilter" onchange="onVocabFilterChange()">
+          <option value="">全部词库</option>
+        </select>
+        <button type="button" class="btn btn-clear-filter" id="btnClearVocabFilter" style="display:none" onclick="clearVocabFilter()">清除</button>
+      </div>
+      <div class="vocab-filter">
+        <label for="statusFilter">📡 采集状态</label>
+        <select id="statusFilter" onchange="onStatusFilterChange()">
+          <option value="">全部状态</option>
+          <option value="running">采集中</option>
+          <option value="paused">已暂停</option>
+          <option value="idle">空闲</option>
+          <option value="completed">已完成</option>
+          <option value="error">异常</option>
+          <option value="empty">暂无数据</option>
+        </select>
+        <button type="button" class="btn btn-clear-filter" id="btnClearStatusFilter" style="display:none" onclick="clearStatusFilter()">清除</button>
+      </div>
+      <span id="filterSummary" class="filter-summary"></span>
+      <span id="summaryTime" style="font-size:11px;color:#999;"></span>
+    </div>
+  </div>
+  <div class="panel-bd">
+    <div class="campaign-grid" id="campaignGrid"><div class="detail-empty">加载中…</div></div>
+  </div>
+</div>
+
+<div class="panel" id="detailPanel" style="display:none;">
+  <div class="panel-hd">
+    <h2 id="detailTitle">活动详情</h2>
+    <span id="detailVocab" class="badge badge-gray"></span>
+    <span id="detailOwner" class="badge badge-owner" style="display:none"></span>
+  </div>
+  <div class="panel-bd" id="detailBody"></div>
+</div>
+
+<div class="modal-bg" id="createModal">
+  <div class="modal">
+    <h3>新建意向获取活动</h3>
+    <label>活动名称</label>
+    <input id="newName" placeholder="例如：地暖意向用户" />
+    <label>关联词库</label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+      <select id="newVocab" style="flex:1;"></select>
+      <a class="btn" href="/vocab-center.html" target="_blank" style="white-space:nowrap;text-decoration:none;">✨ 生成词库</a>
+    </div>
+    <label>关联账号 <span style="color:#999;font-weight:400;">（选择采集使用的平台账号）</span></label>
+    <select id="newAccount" style="width:100%;">
+      <option value="">-- 默认账号 --</option>
+    </select>
+    <label>高意向目标数</label>
+    <input id="newTarget" type="number" value="100" />
+    <label>关联平台 <span style="color:#999;font-weight:400;">（在选定平台分别采集意向数据）</span></label>
+    <div class="plat-picks" id="newPlatforms">
+      <label class="plat-pick checked"><input type="checkbox" name="newPlat" value="xiaohongshu" checked onchange="syncPlatPick(this)" /> 📕 小红书</label>
+      <label class="plat-pick"><input type="checkbox" name="newPlat" value="douyin" onchange="syncPlatPick(this)" /> 🎵 抖音</label>
+      <label class="plat-pick"><input type="checkbox" name="newPlat" value="pengyouquan" onchange="syncPlatPick(this)" /> 📸 朋友圈</label>
+      <label class="plat-pick"><input type="checkbox" name="newPlat" value="gongzhonghao" onchange="syncPlatPick(this)" /> 📢 公众号</label>
+    </div>
+    <label>说明（可选）</label>
+    <input id="newDesc" placeholder="业务描述" />
+    <div class="modal-actions">
+      <button class="btn" onclick="hideCreateModal()">取消</button>
+      <button class="btn btn-primary" onclick="createCampaign()">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="rebindVocabModal" onclick="if(event.target===this)hideRebindVocabModal()">
+  <div class="modal-rebind" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3>🔄 重新绑定词库</h3>
+      <div class="meta" id="rebindVocabMeta">将替换当前活动的关联词库 ID, 不影响历史意向数据</div>
+    </div>
+    <div class="modal-body">
+      <label for="rebindVocabSelect">选择新词库</label>
+      <select id="rebindVocabSelect"></select>
+      <div class="hint">说明: 该操作会更新活动的 vocab_id 并自动写入词库快照, 重新计算时按新词库判定</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideRebindVocabModal()">取消</button>
+      <button class="btn btn-primary" id="rebindVocabConfirm" onclick="confirmRebindVocab()">确认绑定</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="vocabModal" onclick="if(event.target===this)hideVocabModal()">
+  <div class="modal modal-vocab" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 id="vocabModalTitle">词库详情</h3>
+      <div class="meta" id="vocabModalMeta"></div>
+    </div>
+    <div class="modal-scroll" id="vocabModalBody">
+      <div class="vocab-loading">加载中…</div>
+    </div>
+    <div class="modal-actions" style="padding:10px 18px;border-top:1px solid #e8eaef;">
+      <button class="btn" onclick="hideVocabModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+let _campaigns = [];
+let _activeId = null;
+let _vocabList = [];
+let _vocabSummary = {};
+let _vocabFilter = '';
+let _statusFilter = '';
+let _userMap = {};
+
+function isAdminView() {
+  return typeof Auth !== 'undefined' && Auth.isAdmin();
+}
+
+function ownerLabel(ownerId) {
+  const id = String(ownerId || 'admin').trim() || 'admin';
+  const u = _userMap[id];
+  if (u && u.display_name) return u.display_name + ' (' + id + ')';
+  if (id === 'admin') return '管理员';
+  return id;
+}
+
+async function loadUserMap() {
+  if (!isAdminView()) return;
+  try {
+    const r = typeof Auth !== 'undefined'
+      ? await Auth.fetch('/api/auth/users')
+      : await fetch('/api/auth/users');
+    const data = await r.json();
+    _userMap = {};
+    (data.users || []).forEach(function(u) {
+      if (u.username) _userMap[u.username] = u;
+    });
+  } catch (e) {
+    console.warn('loadUserMap failed', e);
+  }
+}
+
+/** 采集/任务状态 → 中文 */
+const STATUS_ZH = {
+  idle: '空闲',
+  running: '采集中',
+  paused: '已暂停',
+  completed: '已完成',
+  error: '异常',
+  empty: '暂无数据',
+};
+const STATUS_FILTER_PRIORITY = ['running', 'paused', 'error', 'completed', 'idle', 'empty'];
+
+function campaignAcquisitionStatus(c) {
+  const statuses = (c.sources_stats || []).map(s => String(s.status || 'empty').toLowerCase());
+  if (!statuses.length) return 'empty';
+  for (const p of STATUS_FILTER_PRIORITY) {
+    if (statuses.includes(p)) return p;
+  }
+  return statuses[0];
+}
+function statusZh(s) {
+  if (!s || s === '—') return '—';
+  return STATUS_ZH[String(s).toLowerCase()] || s;
+}
+
+/** 平台标识 → 中文 */
+const PLATFORM_ZH = {
+  xiaohongshu: '小红书',
+  douyin: '抖音',
+  pengyouquan: '朋友圈',
+  gongzhonghao: '公众号',
+};
+const PLATFORM_ICON = { xiaohongshu: '📕', douyin: '🎵', pengyouquan: '📸', gongzhonghao: '📢' };
+function platformZh(p) {
+  return PLATFORM_ZH[p] || p;
+}
+function platformIcon(p) { return PLATFORM_ICON[p] || '🌐'; }
+
+function sourceBadgeHtml(src) {
+  const plat = String(src.platform || '').toLowerCase();
+  if (!PLATFORM_ZH[plat]) return '';
+  return `<span class="plat-badge">${platformIcon(plat)} ${esc(platformZh(plat))}</span>`;
+}
+
+function sourceDetailLinkText(src) {
+  const label = (src.label || '').trim();
+  if (label) return `查看${label}明细 →`;
+  const plat = String(src.platform || src.source_id || '').toLowerCase();
+  if (PLATFORM_ZH[plat]) return `查看${platformZh(plat)}数据明细 →`;
+  return '查看数据明细 →';
+}
+
+function syncPlatPick(el) {
+  el.closest('.plat-pick').classList.toggle('checked', el.checked);
+}
+
+function selectedPlatforms() {
+  return Array.from(document.querySelectorAll('input[name="newPlat"]:checked')).map(el => el.value);
+}
+
+function renderPlatformTags(platforms) {
+  const plats = platforms || [];
+  if (!plats.length) return '';
+  return '<div class="plat-tags">' + plats.map(p =>
+    `<span class="plat-tag">${platformIcon(p)} ${esc(platformZh(p))}</span>`
+  ).join('') + '</div>';
+}
+
+async function fetchJSON(url, opts) {
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+async function loadVocabList() {
+  const d = await fetchJSON('/api/centers/intent/vocab/list');
+  _vocabList = d.list || [];
+  _vocabSummary = d.summary || {};
+  const sel = $('newVocab');
+  sel.innerHTML = _vocabList.map(v => {
+    const info = _vocabSummary[v] || {};
+    const label = info.name ? `${info.name}` : v;
+    return `<option value="${v}">${esc(label)}</option>`;
+  }).join('');
+  buildVocabFilterOptions();
+}
+
+function vocabDisplayName(vocabId) {
+  const id = String(vocabId || '').trim();
+  if (!id) return '—';
+  const fromCamp = _campaigns.find(c => c.vocab_id === id);
+  if (fromCamp && fromCamp.vocab_summary && fromCamp.vocab_summary.name) {
+    return fromCamp.vocab_summary.name;
+  }
+  const info = _vocabSummary[id] || {};
+  return info.name || id;
+}
+
+function buildVocabFilterOptions() {
+  const sel = $('vocabFilter');
+  if (!sel) return;
+  const ids = new Set();
+  _campaigns.forEach(c => { if (c.vocab_id) ids.add(c.vocab_id); });
+  const sorted = Array.from(ids).sort((a, b) => vocabDisplayName(a).localeCompare(vocabDisplayName(b), 'zh-CN'));
+  let html = '<option value="">全部词库</option>';
+  sorted.forEach(id => {
+    html += `<option value="${esc(id)}">${esc(vocabDisplayName(id))}</option>`;
+  });
+  sel.innerHTML = html;
+  sel.value = _vocabFilter;
+  const btn = $('btnClearVocabFilter');
+  if (btn) btn.style.display = _vocabFilter ? '' : 'none';
+}
+
+function filteredCampaigns() {
+  return _campaigns.filter(c => {
+    if (_vocabFilter && c.vocab_id !== _vocabFilter) return false;
+    if (_statusFilter && campaignAcquisitionStatus(c) !== _statusFilter) return false;
+    return true;
+  });
+}
+
+function updateFilterSummary() {
+  const el = $('filterSummary');
+  if (!el) return;
+  const total = _campaigns.length;
+  const shown = filteredCampaigns().length;
+  const parts = [];
+  if (_vocabFilter) parts.push(`词库「${vocabDisplayName(_vocabFilter)}」`);
+  if (_statusFilter) parts.push(`状态「${statusZh(_statusFilter)}」`);
+  if (parts.length) {
+    el.textContent = `筛选${parts.join(' · ')} · ${shown} / ${total} 个活动`;
+  } else {
+    el.textContent = total ? `共 ${total} 个活动` : '';
+  }
+}
+
+function syncFilterUrl() {
+  const url = new URL(location.href);
+  if (_vocabFilter) url.searchParams.set('vocab_filter', _vocabFilter);
+  else url.searchParams.delete('vocab_filter');
+  if (_statusFilter) url.searchParams.set('status_filter', _statusFilter);
+  else url.searchParams.delete('status_filter');
+  history.replaceState(null, '', url.pathname + url.search);
+}
+
+function syncVocabFilterUrl() { syncFilterUrl(); }
+
+function onVocabFilterChange() {
+  const sel = $('vocabFilter');
+  _vocabFilter = sel ? (sel.value || '') : '';
+  const btn = $('btnClearVocabFilter');
+  if (btn) btn.style.display = _vocabFilter ? '' : 'none';
+  syncVocabFilterUrl();
+  renderGrid();
+  updateFilterSummary();
+}
+
+function clearVocabFilter() {
+  _vocabFilter = '';
+  const sel = $('vocabFilter');
+  if (sel) sel.value = '';
+  const btn = $('btnClearVocabFilter');
+  if (btn) btn.style.display = 'none';
+  syncFilterUrl();
+  renderGrid();
+  updateFilterSummary();
+}
+
+function onStatusFilterChange() {
+  const sel = $('statusFilter');
+  _statusFilter = sel ? (sel.value || '') : '';
+  const btn = $('btnClearStatusFilter');
+  if (btn) btn.style.display = _statusFilter ? '' : 'none';
+  syncFilterUrl();
+  renderGrid();
+  updateFilterSummary();
+}
+
+function clearStatusFilter() {
+  _statusFilter = '';
+  const sel = $('statusFilter');
+  if (sel) sel.value = '';
+  const btn = $('btnClearStatusFilter');
+  if (btn) btn.style.display = 'none';
+  syncFilterUrl();
+  renderGrid();
+  updateFilterSummary();
+}
+
+async function loadOverview() {
+  const d = await fetchJSON('/api/centers/intent/overview');
+  _campaigns = d.campaigns || [];
+  $('summaryTime').textContent = d.time || '';
+  buildVocabFilterOptions();
+  renderGrid();
+  updateFilterSummary();
+  if (_activeId) selectCampaign(_activeId, true);
+}
+
+function renderGrid() {
+  const grid = $('campaignGrid');
+  const list = filteredCampaigns();
+  if (_activeId && !list.some(c => c.id === _activeId)) {
+    _activeId = null;
+    $('detailPanel').style.display = 'none';
+  }
+  if (!_campaigns.length) {
+    grid.innerHTML = '<div class="detail-empty">暂无活动，点击「新建意向获取」</div>';
+    return;
+  }
+  if (!list.length) {
+    grid.innerHTML = '<div class="detail-empty">当前筛选条件下暂无活动，可切换筛选或<a class="link" href="#" onclick="showCreateModal();return false;">新建意向获取</a></div>';
+    return;
+  }
+  grid.innerHTML = list.map(c => {
+    const s = c.stats || {};
+    const vs = c.vocab_summary || {};
+    const pct = s.progress_pct || 0;
+    return `<div class="campaign-card${c.id===_activeId?' active':''}" data-id="${c.id}" onclick="selectCampaign('${c.id}')">
+      <h3>${c.emoji||'🎯'} ${esc(c.name)}</h3>
+      <div class="desc">${esc(c.description||'')}</div>
+      ${renderPlatformTags((c.config && c.config.platforms) || [])}
+      <div class="metrics">
+        <span>🔥 高意向 <span class="val high">${s.high||0}</span>/${s.high_target||100}</span>
+        <span>📈 中意向 <span class="val">${s.medium||0}</span></span>
+        <span>📉 低意向 <span class="val">${s.low||0}</span></span>
+      </div>
+      <div class="progress"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="vocab-line">
+        词库：${vs.missing
+          ? `<a class="link" href="#" style="color:#b76100;" onclick="event.stopPropagation(); openRebindVocabModal('${c.id}', '${esc(c.vocab_id||"")}', '${esc(c.name||"")}'); return false;">⚠️ 词库文件已删除，点击重新绑定</a>`
+          : `<span class="link" onclick="event.stopPropagation(); showVocabView(${JSON.stringify(c.vocab_id || '')})">${esc(vs.name||'—')}</span>`}
+      </div>
+      ${isAdminView() ? `<div class="owner-line">归属账号：<span class="owner-val">${esc(ownerLabel(c.owner_id))}</span></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g, '&#39;');
+}
+
+async function selectCampaign(id, silent) {
+  _activeId = id;
+  renderGrid();
+  const d = await fetchJSON('/api/centers/intent/campaign?id=' + encodeURIComponent(id));
+  $('detailPanel').style.display = 'block';
+  $('detailTitle').textContent = (d.emoji||'') + ' ' + (d.name||id);
+  const vocabLabel = d.vocab_summary?.name || '⚠️ 词库文件已删除';
+  if (d.vocab_summary?.missing) {
+    $('detailVocab').innerHTML = `<span class="badge badge-warn">词库：${esc(vocabLabel)}</span> <a class="link" href="#" onclick="openRebindVocabModal();return false;">重新绑定 →</a>`;
+  } else {
+  $('detailVocab').innerHTML = d.vocab_id
+    ? (d.vocab_summary?.missing
+        ? `<span class="badge badge-gray" style="cursor:not-allowed;">词库：${esc(vocabLabel)}</span>`
+        : `<span class="badge badge-blue linkable" onclick="showVocabView(${JSON.stringify(d.vocab_id)})">词库：${esc(vocabLabel)}</span>`)
+    : `<span class="badge badge-gray">词库：—</span>`;
+  }
+  const ownerEl = $('detailOwner');
+  if (ownerEl) {
+    if (isAdminView()) {
+      ownerEl.style.display = 'inline-block';
+      ownerEl.textContent = '归属账号：' + ownerLabel(d.owner_id);
+    } else {
+      ownerEl.style.display = 'none';
+      ownerEl.textContent = '';
+    }
+  }
+  const sources = (d.sources_stats||[]).map(src => `
+    <div class="source-row">
+      <strong>${esc(src.label||src.source_id||'数据源')}</strong>
+      ${sourceBadgeHtml(src)}
+      <span class="badge ${src.data_exists?'badge-green':'badge-gray'}" style="float:right">${src.data_exists?'有数据':'暂无数据'}</span>
+      <div class="metrics" style="margin-top:6px;">
+        <span>🔥 高意向 <span class="val high">${src.high||0}</span>/${src.high_target||100}</span>
+        <span>中意向 ${src.medium||0}</span>
+        <span>低意向 ${src.low||0}</span>
+        <span>状态 ${esc(statusZh(src.status))}</span>
+      </div>
+      ${src.detail_board ? `<div style="margin-top:4px;"><a class="link" href="${esc(src.detail_board)}" target="_blank">${esc(sourceDetailLinkText(src))}</a></div>` : ''}
+    </div>`).join('');
+  const vs = d.vocab_summary || {};
+  const kc = vs.keywords_count || {};
+  const plats = (d.config && d.config.platforms) || [];
+  $('detailBody').innerHTML = `
+    ${d.vocab_id
+      ? `<p style="font-size:12px;color:#555;margin-bottom:10px;">${esc(d.description||'')}</p>`
+      : `<p style="font-size:12px;color:#b76100;margin-bottom:10px;">当前意向项目没有关联到词库，<a class="link" href="#" onclick="openRebindVocabModal('${d.id}', '');return false;">⚠️ 词库文件已删除，点击重新绑定</a></p>`}
+    <div style="margin-bottom:12px;">
+      <strong>关联平台</strong>
+      ${renderPlatformTags(plats) || '<span style="color:#999;margin-left:6px;">未配置</span>'}
+    </div>
+    <div style="margin-bottom:12px;">
+      <strong>词库摘要</strong> · 搜索词 ${vs.search_keywords_count||0} 个 ·
+      高意向 ${kc.high||0} / 中意向 ${kc.medium||0} / 排除词 ${kc.ban||0}
+      ${d.vocab_id && !d.vocab_summary?.missing ? `<a class="link" href="#" onclick="showVocabView('${esc(d.vocab_id||'')}');return false;" style="margin-left:8px;">查看词库详情 →</a>` : ''}
+    </div>
+    <strong>各平台实时数据</strong>
+    ${sources || '<p style="color:#999;">无数据源</p>'}
+  `;
+}
+
+let _rebindCampaignId = null;
+let _rebindCurrentVocabId = null;
+
+async function openRebindVocabModal(campaignId, currentVocabId, campaignName) {
+  if (!campaignId) { toast('❌ 活动 ID 缺失'); return; }
+  _rebindCampaignId = campaignId;
+  _rebindCurrentVocabId = currentVocabId || '';
+  const sel = $('rebindVocabSelect');
+  sel.innerHTML = '<option>加载中…</option>';
+  $('rebindVocabMeta').textContent = '当前活动: ' + (campaignName || campaignId) + ' · 当前词库: ' + (currentVocabId || '—');
+  $('rebindVocabModal').classList.add('show');
+  try {
+    const d = await fetchJSON('/api/centers/vocab/list');
+    const list = (d && d.list) || [];
+    const summary = (d && d.summary) || {};
+    if (!list.length) {
+      sel.innerHTML = '<option value="">— 暂无任何词库 —</option>';
+      $('rebindVocabConfirm').disabled = true;
+      return;
+    }
+    sel.innerHTML = list.map(id => {
+      const name = (summary[id] && summary[id].name) || id;
+      const selAttr = id === currentVocabId ? ' selected' : '';
+      const suffix = id === currentVocabId ? '  · 当前' : '';
+      return '<option value="' + esc(id) + '"' + selAttr + '>' + esc(name) + suffix + '</option>';
+    }).join('');
+    $('rebindVocabConfirm').disabled = false;
+  } catch (e) {
+    sel.innerHTML = '<option value="">加载失败: ' + esc(e.message) + '</option>';
+    $('rebindVocabConfirm').disabled = true;
+  }
+}
+
+function hideRebindVocabModal() {
+  $('rebindVocabModal').classList.remove('show');
+  _rebindCampaignId = null;
+  _rebindCurrentVocabId = null;
+}
+
+async function confirmRebindVocab() {
+  const newId = $('rebindVocabSelect').value;
+  if (!newId) return toast('❌ 请选择新词库');
+  if (!_rebindCampaignId) return toast('❌ 活动 ID 缺失');
+  if (newId === _rebindCurrentVocabId) {
+    toast('⚠️ 新词库与当前相同, 无需更新');
+    hideRebindVocabModal();
+    return;
+  }
+  const btn = $('rebindVocabConfirm');
+  btn.disabled = true; btn.textContent = '绑定中…';
+  try {
+    const d = await fetchJSON('/api/centers/intent/campaign/update?campaign=' + encodeURIComponent(_rebindCampaignId), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ vocab_id: newId })
+    });
+    if (!d || !d.success) throw new Error((d && d.error) || '更新失败');
+    const newName = d.campaign && d.campaign.vocab_summary && d.campaign.vocab_summary.name || newId;
+    toast('✅ 词库已重新绑定为: ' + newName);
+    hideRebindVocabModal();
+    // loadOverview 内部已 selectCampaign(_activeId, true) 静默刷新 detailVocab
+    await loadOverview();
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '确认绑定';
+  }
+}
+
+function hideVocabModal() { $('vocabModal').classList.remove('show'); }
+
+async function showVocabView(vocabId) {
+  if (!vocabId) return;
+  $('vocabModal').classList.add('show');
+  $('vocabModalTitle').textContent = '加载中…';
+  $('vocabModalMeta').textContent = '';
+  $('vocabModalBody').innerHTML = '<div class="vocab-loading">正在加载词库…</div>';
+  try {
+    const v = await fetchJSON('/api/centers/vocab?name=' + encodeURIComponent(vocabId));
+    if (v.error) throw new Error(v.error);
+    $('vocabModalTitle').textContent = v.name || vocabId;
+    $('vocabModalMeta').innerHTML = [
+      v.business ? '行业：' + esc(v.business) : '',
+      '版本 ' + esc(v.version || '1.0'),
+      v.last_updated ? ' · 更新于 ' + esc(v.last_updated) : '',
+      ' · 词库编号：' + esc(vocabId)
+    ].filter(Boolean).join('');
+    $('vocabModalBody').innerHTML = renderVocabReadable(v);
+  } catch (e) {
+    $('vocabModalBody').innerHTML = '<div class="vocab-loading" style="color:#c62828;">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+function renderVocabReadable(v) {
+  const kws = v.keywords || {};
+  const searchList = v.search_keywords || [];
+  const titleFilters = v.title_filters || [];
+  const hints = v.platform_hints || {};
+
+  function tagList(items, cls, withWeight) {
+    if (!items || !items.length && !Object.keys(items || {}).length) {
+      return '<span style="color:#bbb;font-size:11px;">暂无</span>';
+    }
+    let entries = [];
+    if (Array.isArray(items)) {
+      entries = items.map(w => ({ word: w, weight: null }));
+    } else {
+      entries = Object.entries(items)
+        .map(([word, weight]) => ({ word, weight }))
+        .sort((a, b) => (b.weight || 0) - (a.weight || 0));
+    }
+    return '<div class="vocab-tags">' + entries.map(({ word, weight }) =>
+      `<span class="vocab-tag ${cls}">${esc(word)}` +
+      (withWeight && weight != null ? `<span class="weight">${Math.round(weight * 100)}%</span>` : '') +
+      `</span>`
+    ).join('') + '</div>';
+  }
+
+  let hintsHtml = '';
+  const hintKeys = Object.keys(hints);
+  if (hintKeys.length) {
+    hintsHtml = '<div class="vocab-section"><div class="vocab-section-title">📱 平台说明</div>' +
+      hintKeys.map(pl => {
+        const h = hints[pl];
+        const note = typeof h === 'string' ? h : (h.note || h.label || JSON.stringify(h));
+        const label = typeof h === 'object' && h.label ? h.label : platformZh(pl);
+        return `<p style="font-size:11px;color:#666;margin:4px 0;"><strong>${esc(label)}</strong>：${esc(note)}</p>`;
+      }).join('') + '</div>';
+  }
+
+  const stats = {
+    search: searchList.length,
+    high: Object.keys(kws.high || {}).length,
+    medium: Object.keys(kws.medium || {}).length,
+    low: Object.keys(kws.low || {}).length,
+    ban: (kws.ban || []).length,
+    filter: titleFilters.length
+  };
+
+  return `
+    ${v.description ? `<div class="vocab-desc">${esc(v.description)}</div>` : ''}
+    <div class="vocab-kv" style="margin-top:12px;">
+      <div class="item"><span class="lbl">搜索词</span><span class="val">${stats.search} 个</span></div>
+      <div class="item"><span class="lbl">高意向词</span><span class="val">${stats.high} 个</span></div>
+      <div class="item"><span class="lbl">中意向词</span><span class="val">${stats.medium} 个</span></div>
+      <div class="item"><span class="lbl">低意向词</span><span class="val">${stats.low} 个</span></div>
+      <div class="item"><span class="lbl">排除词</span><span class="val">${stats.ban} 个</span></div>
+      <div class="item"><span class="lbl">标题过滤</span><span class="val">${stats.filter} 个</span></div>
+    </div>
+    <div class="vocab-section">
+      <div class="vocab-section-title">🔍 搜索关键词 <span class="count">采集时使用的搜索词</span></div>
+      ${tagList(searchList, 'search', false)}
+    </div>
+    <div class="vocab-section">
+      <div class="vocab-section-title">🔥 高意向关键词 <span class="count">权重越高越优先</span></div>
+      ${tagList(kws.high || {}, 'high', true)}
+    </div>
+    <div class="vocab-section">
+      <div class="vocab-section-title">📈 中意向关键词</div>
+      ${tagList(kws.medium || {}, 'medium', true)}
+    </div>
+    <div class="vocab-section">
+      <div class="vocab-section-title">📉 低意向关键词</div>
+      ${tagList(kws.low || {}, 'low', true)}
+    </div>
+    <div class="vocab-section">
+      <div class="vocab-section-title">🚫 排除词 <span class="count">命中则过滤</span></div>
+      ${tagList(kws.ban || [], 'ban', false)}
+    </div>
+    ${titleFilters.length ? `
+    <div class="vocab-section">
+      <div class="vocab-section-title">📋 标题过滤器</div>
+      ${tagList(titleFilters, 'filter', false)}
+    </div>` : ''}
+    ${hintsHtml}
+  `;
+}
+
+function showCreateModal() { $('createModal').classList.add('show'); }
+function hideCreateModal() { $('createModal').classList.remove('show'); }
+
+async function createCampaign() {
+  const name = $('newName').value.trim();
+  const vocab_id = $('newVocab').value;
+  const high_target = parseInt($('newTarget').value, 10) || 100;
+  const description = $('newDesc').value.trim();
+  const platforms = selectedPlatforms();
+  const account_id = $('newAccount') ? $('newAccount').value : '';
+  if (!platforms.length) return alert('请至少选择一个关联平台');
+  const r = await fetchJSON('/api/centers/intent/campaign/add', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name, vocab_id, description, high_target, platforms, account_id })
+  });
+  if (r.success) {
+    hideCreateModal();
+    await loadOverview();
+    if (r.campaign) selectCampaign(r.campaign.id);
+  } else alert(r.error || '创建失败');
+}
+
+async function loadAccountOptions() {
+  try {
+    const data = await fetchJSON('/api/centers/account');
+    const sel = $('newAccount');
+    if (!sel) return;
+    let opts = '<option value="">-- 默认账号 --</option>';
+    for (const [plat, pf] of Object.entries(data)) {
+      const accounts = pf.accounts || {};
+      for (const [aid, acc] of Object.entries(accounts)) {
+        if (acc.status !== 'active') continue;
+        const nick = acc.nickname || aid;
+        const platLabel = {xiaohongshu:'📕 小红书',douyin:'🎵 抖音'}[plat] || plat;
+        opts += '<option value="' + aid + '">' + platLabel + ' / ' + nick + '</option>';
+      }
+    }
+    sel.innerHTML = opts;
+  } catch(e) {
+    console.warn('loadAccountOptions failed', e);
+  }
+}
+
+loadAccountOptions();
+loadUserMap().then(function() {
+  return loadVocabList().then(loadOverview).then(initFromQuery);
+});
+setInterval(loadOverview, 20000);
+
+function initFromQuery() {
+  const qs = new URLSearchParams(location.search);
+  const camp = qs.get('campaign');
+  const vocab = qs.get('vocab');
+  const vocabFilter = qs.get('vocab_filter');
+  const statusFilter = qs.get('status_filter');
+  // vocab：词库中心跳转，仅预填「新建活动」词库，不参与列表筛选
+  if (vocab && $('newVocab')) {
+    const sel = $('newVocab');
+    if (!Array.from(sel.options).some(o => o.value === vocab)) {
+      sel.innerHTML += `<option value="${esc(vocab)}">${esc(vocab)}</option>`;
+    }
+    sel.value = vocab;
+  }
+  // vocab_filter / status_filter：活动列表筛选（与新建词库参数分离）
+  if (vocabFilter) {
+    _vocabFilter = vocabFilter;
+    buildVocabFilterOptions();
+  }
+  if (statusFilter) {
+    _statusFilter = statusFilter;
+    const sel = $('statusFilter');
+    if (sel) sel.value = statusFilter;
+    const btn = $('btnClearStatusFilter');
+    if (btn) btn.style.display = '';
+  }
+  if (vocabFilter || statusFilter) {
+    renderGrid();
+    updateFilterSummary();
+  }
+  if (camp) selectCampaign(camp);
+  if (vocab) {
+    const url = new URL(location.href);
+    url.searchParams.delete('vocab');
+    history.replaceState(null, '', url.pathname + (url.search || ''));
+  }
+}
+</script>
+
+<div id="toast" class="toast"></div>
+</body>
+</html>

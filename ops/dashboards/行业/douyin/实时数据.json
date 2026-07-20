@@ -1,0 +1,344 @@
+{
+  "status": "stopped",
+  "platform": "douyin",
+  "updateTime": "2026-05-18T13:34:54.808747",
+  "progress": {
+    "round": 1,
+    "highTarget": 150,
+    "highCount": 0,
+    "mediumCount": 0,
+    "lowCount": 0,
+    "totalComments": 0,
+    "feedsScanned": 0,
+    "currentPost": "装修 中央空调 怎么选"
+  },
+  "high": [],
+  "medium": [],
+  "low": [],
+  "risk": {
+    "total": 20,
+    "by_type": {
+      "other": 20
+    },
+    "recent": [
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.307375
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.308951
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.310197
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.311419
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.312856
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.314214
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.315427
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.316624
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.317834
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.31905
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.320268
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.321501
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.322719
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.323928
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.325155
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.326375
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.327615
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.328821
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.330038
+      },
+      {
+        "type": "other",
+        "label": "其他异常",
+        "level": "mild",
+        "detail": "Chrome 未连接",
+        "url": "",
+        "time": "2026-05-18 13:34:46",
+        "timestamp": 1779082486.331316
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      },
+      {
+        "time": "2026-05-18 13:34:46",
+        "type": "other",
+        "label": "其他异常",
+        "detail": "Chrome 未连接"
+      }
+    ]
+  },
+  "account": {
+    "username": "",
+    "nickname": "",
+    "login_time": "",
+    "last_check": ""
+  },
+  "vocab": {
+    "name": "central_ac",
+    "platform": "douyin",
+    "keyword_count_high": 38,
+    "keyword_count_medium": 30,
+    "keyword_count_low": 9,
+    "search_keyword_count": 19
+  },
+  "logs": [],
+  "owner": "test"
+}

@@ -1,0 +1,18 @@
+{
+  "vocab_id": "midea_air_conditioner_demo",
+  "product_name": "美的空调销售",
+  "business_description": "经营美的品牌空调销售，具体型号、价格、服务地区和授权资质尚未提供。",
+  "industry": "家电/空调",
+  "product_category": "实体产品",
+  "supplement_requirements": "不得声称官方授权，不得编造型号、价格、能效、节能比例、安装范围或售后承诺。",
+  "conversion_goal": "咨询",
+  "lead_target": 5,
+  "customer_facts": [],
+  "forbidden_expressions": [
+    "官方授权",
+    "全网最低",
+    "最低价",
+    "百分百"
+  ],
+  "assets": []
+}

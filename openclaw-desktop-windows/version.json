@@ -1,0 +1,7 @@
+{
+  "client_version": "0.5.0",
+  "client_build": 27,
+  "display_name": "智客源AI获客系统",
+  "default_server": "http://streage.cn:8890",
+  "bundle_id": "cn.streage.openclaw.taskclient.win"
+}

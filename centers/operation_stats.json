@@ -1,0 +1,2020 @@
+{
+  "platforms": {
+    "xiaohongshu": {
+      "search_times": 1,
+      "page_views": 0,
+      "comments_posted": 0,
+      "likes": 0,
+      "collections": 0,
+      "content_generations": 1,
+      "risk_triggers": 0,
+      "last_risk_time": null,
+      "last_risk_code": null,
+      "operations_log": [
+        {
+          "type": "search_times",
+          "time": "2026-05-17 01:51:30",
+          "extra": {
+            "keyword": "西安社保"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:39",
+          "extra": {
+            "task_id": "xiaohongshu_20260517213239"
+          }
+        }
+      ]
+    },
+    "douyin": {
+      "search_times": 50,
+      "page_views": 0,
+      "comments_posted": 0,
+      "likes": 0,
+      "content_generations": 1,
+      "risk_triggers": 0,
+      "last_risk_time": null,
+      "last_risk_code": null,
+      "operations_log": [
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 报价"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 家用中央空调 费用"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 大金 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 日立 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 美的 中央空调 一拖四"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 品牌 对比"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 避坑"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 三菱 电机"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 报价"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 家用中央空调 费用"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 大金 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 日立 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 美的 中央空调 一拖四"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 品牌 对比"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 避坑"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 三菱 电机"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 一拖四 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 选购 攻略"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 预算"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 风管机 区别"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 一拖三 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 哪个牌子好"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保代缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保托管"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代缴社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 个人交社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公司社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 企业社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 离职社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保断缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代记账"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代理记账"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公司注册"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 注册公司 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 营业执照 代办"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 人力资源外包"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 劳务派遣"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保开户"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公积金代缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 企业服务"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 小微企业 社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 创业 注册公司"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保缴费基数"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保怎么交"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 自己交社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 无工作 社保"
+          }
+        },
+        {
+          "type": "risk_log",
+          "time": "2026-05-17 12:13:08",
+          "extra": {
+            "risk_log": [
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "http_error",
+                "label": "HTTP 请求异常",
+                "level": "mild",
+                "detail": "CDP Runtime.evaluate HTTP 404",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保代缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保托管",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代缴社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 个人交社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公司社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 企业社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 离职社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保断缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代记账",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代理记账",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公司注册",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 注册公司 多少钱",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 营业执照 代办",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 人力资源外包",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 劳务派遣",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保开户",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公积金代缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 企业服务",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 小微企业 社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 创业 注册公司",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保缴费基数",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保怎么交",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 自己交社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 无工作 社保",
+                "url": ""
+              }
+            ]
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:22",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:35",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:47",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:00",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:16",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:31",
+          "extra": {
+            "keyword": "大金 中央空调"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:39",
+          "extra": {
+            "task_id": "douyin_20260517213239"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:36:59",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:09",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:19",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:30",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:01",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:10",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:21",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:31",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:41",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:00",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:11",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:19",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:29",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:40:33",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:03",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:14",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:24",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:36",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:15",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:25",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:35",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:43:01",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:43:55",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:20",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:31",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:41",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:52",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:13:44",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:13:55",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:14:06",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:14:17",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:37",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:47",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:57",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:07",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:17",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:26",
+          "extra": {
+            "keyword": "大金 中央空调"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:35",
+          "extra": {
+            "keyword": "日立 中央空调"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:44",
+          "extra": {
+            "keyword": "格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:00",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:10",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:22",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:33",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:43",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        }
+      ]
+    },
+    "pengyouquan": {
+      "content_generations": 2,
+      "risk_triggers": 0,
+      "operations_log": [
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 10:50:20",
+          "extra": {
+            "task_id": "pengyouquan_20260517105020"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:40",
+          "extra": {
+            "task_id": "pengyouquan_20260517213240"
+          }
+        }
+      ]
+    },
+    "gongzhonghao": {
+      "content_generations": 1,
+      "risk_triggers": 0,
+      "operations_log": [
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:41",
+          "extra": {
+            "task_id": "gongzhonghao_20260517213241"
+          }
+        }
+      ]
+    }
+  },
+  "total": {
+    "search_times": 51,
+    "page_views": 0,
+    "comments_posted": 0,
+    "content_generations": 5,
+    "risk_triggers": 0,
+    "risk_trigger": 113,
+    "risk_log": 1
+  },
+  "last_update": "2026-05-18 21:22:43",
+  "risk": {
+    "douyin": {
+      "total": 4,
+      "by_type": {
+        "page_empty": 4
+      },
+      "recent": [
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 多少钱」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:06",
+          "timestamp": 1779110526.477608
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 报价」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:16",
+          "timestamp": 1779110536.805203
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 怎么选」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:28",
+          "timestamp": 1779110548.937436
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「家用中央空调 费用」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:39",
+          "timestamp": 1779110559.697187
+        }
+      ],
+      "updateTime": "2026-05-18T21:22:39.699062"
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "baseUrl": "http://localhost:8898",
+  "updatedAt": "2026-07-17T12:00:00+08:00",
+  "categories": [
+    {
+      "id": "content",
+      "name": "内容生产",
+      "emoji": "📝",
+      "order": 40,
+      "hidden": false
+    }
+  ],
+  "apis": [
+    {
+      "id": "content-generate-douyin",
+      "category": "content",
+      "method": "POST",
+      "path": "/api/centers/content/generate",
+      "title": "高质量内容生成（抖音）",
+      "description": "同步调用抖音高质量内容生成流水线：读取内容项目或词库，经 LLM 结构化生成 + 确定性质量门，输出 Markdown 与 JSON 发布包，并写入 content_log。",
+      "auth": "login",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "platform",
+          "type": "string",
+          "required": false,
+          "description": "平台标识，当前仅支持 douyin"
+        },
+        {
+          "name": "vocab_id",
+          "type": "string",
+          "required": false,
+          "description": "词库 ID；未传 project 时使用"
+        }
+      ],
+      "bodyParams": [
+        {
+          "name": "platform",
+          "type": "string",
+          "required": false,
+          "description": "平台，默认 douyin"
+        },
+        {
+          "name": "render_media",
+          "type": "boolean",
+          "required": false,
+          "description": "是否生成封面/图文/预览视频，默认 true"
+        },
+        {
+          "name": "media_mode",
+          "type": "string",
+          "required": false,
+          "description": "auto | note_cards | video | cover_only"
+        },
+        {
+          "name": "skip_tts",
+          "type": "boolean",
+          "required": false,
+          "description": "跳过 MiniMax 配音与视频合成"
+        },
+        {
+          "name": "vocab_id",
+          "type": "string",
+          "required": false,
+          "description": "词库 ID"
+        },
+        {
+          "name": "project",
+          "type": "object",
+          "required": false,
+          "description": "内联内容项目 JSON（优先于 vocab_id）"
+        },
+        {
+          "name": "project_path",
+          "type": "string",
+          "required": false,
+          "description": "内容项目 JSON 文件路径"
+        },
+        {
+          "name": "output_base",
+          "type": "string",
+          "required": false,
+          "description": "输出根目录，默认 ~/Desktop/销售话术"
+        },
+        {
+          "name": "style_input",
+          "type": "object",
+          "required": false,
+          "description": "外部下游接口完整返回体：{ code, data: { strategy_id, content, platform_template } }"
+        },
+        {
+          "name": "debug_style_sample",
+          "type": "string",
+          "required": false,
+          "description": "调试样例：sample_local_service | sample_home_appliance"
+        },
+        {
+          "name": "max_rewrites",
+          "type": "number",
+          "required": false,
+          "description": "质量门未通过时的重写次数，0-2，默认 2"
+        }
+      ],
+      "requestExample": "curl -X POST 'http://localhost:8898/api/centers/content/generate' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer <token>' \\\n  -d '{\n    \"platform\": \"douyin\",\n    \"project\": {\n      \"vocab_id\": \"midea_air_conditioner_demo\",\n      \"product_name\": \"美的空调销售\",\n      \"business_description\": \"经营美的品牌空调销售\",\n      \"industry\": \"家电/空调\",\n      \"product_category\": \"实体产品\",\n      \"conversion_goal\": \"咨询\",\n      \"lead_target\": 5,\n      \"customer_facts\": [],\n      \"assets\": []\n    }\n  }'",
+      "responseExample": "{\n  \"success\": true,\n  \"platform\": \"douyin\",\n  \"content_id\": \"douyin_20260717120000\",\n  \"status\": \"script_reviewing\",\n  \"routing_path\": \"B\",\n  \"product_name\": \"美的空调销售\",\n  \"output_dir\": \"C:/Users/xxx/Desktop/销售话术/2026-07-17\",\n  \"output_files\": {\n    \"json\": \".../抖音.json\",\n    \"markdown\": \".../抖音.md\"\n  },\n  \"quality_summary\": {\n    \"passed_variants\": 3,\n    \"total_variants\": 3\n  },\n  \"variants_count\": 3,\n  \"passed_variants\": 3\n}"
+    },
+    {
+      "id": "content-run-async",
+      "category": "content",
+      "method": "POST",
+      "path": "/api/centers/content/run",
+      "title": "异步触发内容生产（旧版）",
+      "description": "按平台异步启动 content_gen 子进程，不等待 LLM 完成。抖音高质量生成请优先使用 /api/centers/content/generate。",
+      "auth": "login",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "platform",
+          "type": "string",
+          "required": true,
+          "description": "xiaohongshu | douyin | pengyouquan | gongzhonghao"
+        }
+      ],
+      "bodyParams": [],
+      "requestExample": "curl -X POST 'http://localhost:8898/api/centers/content/run?platform=douyin' \\\n  -H 'Authorization: Bearer <token>'",
+      "responseExample": "{\n  \"success\": true,\n  \"task_id\": \"douyin_20260717120000\",\n  \"script\": \"python3 platforms/douyin/tasks/content_gen.py\"\n}"
+    },
+    {
+      "id": "content-log-list",
+      "category": "content",
+      "method": "GET",
+      "path": "/api/centers/content/log",
+      "title": "内容生产历史",
+      "description": "返回 content_log 中的生成记录，含 output_files 与发布关联。",
+      "auth": "login",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParams": [],
+      "requestExample": "curl 'http://localhost:8898/api/centers/content/log' \\\n  -H 'Authorization: Bearer <token>'",
+      "responseExample": "{\n  \"records\": [\n    {\n      \"id\": \"douyin_20260717120000\",\n      \"platform\": \"douyin\",\n      \"status\": \"completed\",\n      \"output_files\": [\".../抖音.md\", \".../抖音.json\"]\n    }\n  ],\n  \"total\": 1\n}"
+    }
+  ],
+  "tables": []
+}

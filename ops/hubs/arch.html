@@ -1,0 +1,619 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🦐 服务龙虾 · 系统架构</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f1f5f9;
+    --fg: #172033;
+    --muted: #5b6475;
+    --line: #475569;
+    --neutral: #e2e8f0;
+    --panel: #dbeafe;
+    --module: #c7d2fe;
+    --engine: #fef3c7;
+    --storage: #d1fae5;
+    --platform: #e0e7ff;
+    --highlight: #6366f1;
+    --tabs: #ffffff;
+    --border: #94a3b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #64748b;
+      --neutral: #1e293b;
+      --panel: #1e3a5f;
+      --module: #312e81;
+      --engine: #713f12;
+      --storage: #064e3b;
+      --platform: #3730a3;
+      --highlight: #818cf8;
+      --tabs: #1e293b;
+      --border: #475569;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 24px 20px 40px;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  /* ─── Tab 导航 ─── */
+  .tab-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px 6px 0 0;
+    background: var(--neutral);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--fg);
+    white-space: nowrap;
+    transition: background 0.15s;
+    border-bottom: none;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { background: var(--panel); }
+  .tab-btn.active {
+    background: var(--tabs);
+    border-bottom: 2px solid var(--tabs);
+    font-weight: 600;
+    color: var(--highlight);
+  }
+  .tab-btn .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .badge-green { background: #22c55e; color: #fff; }
+  .badge-yellow { background: #eab308; color: #fff; }
+  .badge-gray { background: var(--muted); color: #fff; }
+  /* ─── Tab 内容 ─── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  /* ─── 页面路由表格 ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  th {
+    background: var(--neutral);
+    font-weight: 600;
+  }
+  tr:hover td { background: var(--panel); opacity: 0.6; }
+  td a, td code { color: var(--highlight); text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+    background: var(--neutral);
+    color: var(--muted);
+  }
+  .tag-page { background: #dbeafe; color: #1e40af; }
+  .tag-api { background: #fef3c7; color: #92400e; }
+  .tag-json { background: #d1fae5; color: #065f46; }
+  .tag-fs { background: #e0e7ff; color: #3730a3; }
+  /* ─── 跳转控件 ─── */
+  .jump-box {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
+  }
+  .jump-box input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--tabs);
+    color: var(--fg);
+    font-size: 13px;
+    width: 240px;
+    outline: none;
+  }
+  .jump-box select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--tabs);
+    color: var(--fg);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+  .jump-box select:focus { border-color: var(--highlight); }
+  .jump-box button {
+    padding: 6px 14px;
+    border: 1px solid var(--highlight);
+    border-radius: 4px;
+    background: var(--highlight);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .jump-box button:hover { opacity: 0.85; }
+  /* ─── SVG 保留 ─── */
+  svg { width: 100%; height: auto; display: block; }
+  .edge { stroke: var(--line); stroke-width: 2; fill: none; }
+  .edge-dash { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+  .box { stroke: var(--line); stroke-width: 1.2; rx: 6; ry: 6; }
+  .box-online { stroke: #22c55e; stroke-width: 2; rx: 6; ry: 6; }
+  .desc { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+</style>
+
+<body>
+
+<h1>🦐 服务龙虾 · 全自动运营平台</h1>
+<div class="sub">AI Auto Operations Platform · OpenClaw 驱动 · 四大中心 · 4 平台 · 实时看板 · 当前配置版</div>
+
+<!-- ═══ Tab 导航 ═══ -->
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="arch">🏛 系统架构图</button>
+  <button class="tab-btn" data-tab="routes">📋 全部页面路由</button>
+  <button class="tab-btn" data-tab="api">🔌 API 端点</button>
+  <button class="tab-btn" data-tab="files">📁 文件存储</button>
+  <button class="tab-btn" data-tab="projects">📊 项目状态</button>
+  <div class="jump-box">
+    <select id="jumpSelect">
+      <option value="">— 选择一个页面 —</option>
+      <option value="http://127.0.0.1:8898/看板.html">📊 综合看板 (8898)</option>
+      <option value="http://127.0.0.1:8898/arch.html">🏛 系统架构图 (8898)</option>
+      <option value="http://127.0.0.1:8898/内容生产.html">🎨 内容生产工厂 (8898)</option>
+      <option value="http://127.0.0.1:8898/风控中心.html">🛡️ 风控中心 (8898)</option>
+      <option value="http://127.0.0.1:8898/中央空调/看板.html">❄️ 中央空调看板 (8898)</option>
+      <option value="http://127.0.0.1:8898/社保/看板.html">🏥 社保看板 (8898)</option>
+      <option value="http://127.0.0.1:8898/企业/看板.html">🏢 企业服务看板 (8898)</option>
+      <option value="http://127.0.0.1:8898/龙虾/看板.html">🦐 龙虾看板 (8898)</option>
+    </select>
+    <button id="jumpBtn">🚀 跳转</button>
+  </div>
+</div>
+
+<!-- ═══ TAB 1: 系统架构图 ═══ -->
+<div class="tab-content active" id="tab-arch">
+<svg viewBox="0 0 1050 970" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="var(--line)" />
+    </marker>
+    <marker id="arrow-down" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="var(--line)" opacity="0.4" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="525" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="var(--fg)">🦐 服务龙虾 · 系统架构</text>
+  <text x="525" y="52" text-anchor="middle" font-size="13" fill="var(--muted)">AI Auto Operations Platform — Architecture</text>
+
+  <!-- ==================== LAYER 1: Web Panel ==================== -->
+  <rect x="30" y="95" width="990" height="185" rx="10" ry="10" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+  <text x="50" y="118" font-size="13" font-weight="700" fill="var(--fg)">🌐 Web 综合管理看板</text>
+  <text x="50" y="135" font-size="11" fill="var(--muted)">HTTP 服务器 (port 8888) · 实时刷新 · API 端点 · 静态文件</text>
+
+  <!-- 综合看板 -->
+  <rect x="50" y="152" width="170" height="108" class="box-online" fill="var(--module)" />
+  <text x="135" y="175" text-anchor="middle" font-size="16">📊</text>
+  <text x="135" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">综合看板</text>
+  <text x="135" y="212" text-anchor="middle" font-size="11" fill="var(--muted)">三栏布局：配置+账号+任务</text>
+  <text x="135" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">/看板.html</text>
+  <text x="135" y="244" text-anchor="middle" font-size="11" fill="#22c55e">✅ API 自动 30s 刷新</text>
+
+  <!-- 内容生产 -->
+  <rect x="236" y="152" width="170" height="108" class="box-online" fill="var(--module)" />
+  <text x="321" y="175" text-anchor="middle" font-size="16">🎨</text>
+  <text x="321" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">内容生产工厂</text>
+  <text x="321" y="212" text-anchor="middle" font-size="11" fill="var(--muted)">小红书/朋友圈/抖音/公众号</text>
+  <text x="321" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">/内容生产.html</text>
+  <text x="321" y="244" text-anchor="middle" font-size="11" fill="#eab308">⚠️ 规则 v2.3</text>
+
+  <!-- 行业看板 -->
+  <rect x="422" y="152" width="170" height="108" class="box-online" fill="var(--module)" />
+  <text x="507" y="175" text-anchor="middle" font-size="16">🏗️</text>
+  <text x="507" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">行业详细看板</text>
+  <text x="507" y="212" text-anchor="middle" font-size="11" fill="var(--muted)">中央空调 / 社保 / 企业 / 龙虾</text>
+  <text x="507" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">/中央空调/看板.html</text>
+  <text x="507" y="244" text-anchor="middle" font-size="11" fill="#22c55e">✅ 路由自动映射</text>
+
+  <!-- 词库配置 -->
+  <rect x="608" y="152" width="170" height="108" class="box-online" fill="var(--module)" />
+  <text x="693" y="175" text-anchor="middle" font-size="16">📖</text>
+  <text x="693" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">词库配置</text>
+  <text x="693" y="212" text-anchor="middle" font-size="11" fill="var(--muted)">关键词 + 评分权重</text>
+  <text x="693" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">中央空调 / 西安企业服务</text>
+  <text x="693" y="244" text-anchor="middle" font-size="11" fill="#22c55e">✅ 可编辑/热重载</text>
+
+  <!-- 风控管理 -->
+  <rect x="794" y="152" width="170" height="108" class="box-online" fill="var(--module)" />
+  <text x="879" y="175" text-anchor="middle" font-size="16">🛡️</text>
+  <text x="879" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">风控管理</text>
+  <text x="879" y="212" text-anchor="middle" font-size="11" fill="var(--muted)">冷却规则·健康检测</text>
+  <text x="879" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">/风控中心.html</text>
+  <text x="879" y="244" text-anchor="middle" font-size="11" fill="#22c55e">✅ 实时检测</text>
+
+  <line x1="135" y1="260" x2="135" y2="310" class="edge" marker-end="url(#arrow)" />
+  <line x1="321" y1="260" x2="321" y2="310" class="edge" marker-end="url(#arrow)" />
+  <line x1="507" y1="260" x2="507" y2="310" class="edge" marker-end="url(#arrow)" />
+  <line x1="693" y1="260" x2="693" y2="310" class="edge" marker-end="url(#arrow)" />
+  <line x1="879" y1="260" x2="879" y2="310" class="edge" marker-end="url(#arrow)" />
+
+  <!-- ==================== LAYER 2: OpenClaw Agent ==================== -->
+  <rect x="30" y="305" width="990" height="155" rx="10" ry="10" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+  <text x="50" y="330" font-size="13" font-weight="700" fill="var(--fg)">🧠 OpenClaw AI-Agent 核心引擎</text>
+  <text x="50" y="347" font-size="11" fill="var(--muted)">DeepSeek Chat · 12 活跃会话 · Cron 定时 · 工具调度 · 技能系统</text>
+
+  <rect x="55" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="127" y="390" text-anchor="middle" font-size="16">💬</text>
+  <text x="127" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">会话管理</text>
+  <text x="127" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">12 活跃 · 131k ctx</text>
+
+  <rect x="215" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="287" y="390" text-anchor="middle" font-size="16">⏰</text>
+  <text x="287" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Cron 定时任务</text>
+  <text x="287" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">文案生成 21:30</text>
+
+  <rect x="375" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="447" y="390" text-anchor="middle" font-size="16">🔧</text>
+  <text x="447" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">工具调度</text>
+  <text x="447" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">Browser/Exec/File</text>
+
+  <rect x="535" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="607" y="390" text-anchor="middle" font-size="16">📚</text>
+  <text x="607" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">技能系统</text>
+  <text x="607" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">SKILL.md + 规则</text>
+
+  <rect x="695" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="767" y="390" text-anchor="middle" font-size="16">📲</text>
+  <text x="767" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">微信插件</text>
+  <text x="767" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">安装失败</text>
+
+  <rect x="855" y="365" width="145" height="80" class="box" fill="var(--engine)" />
+  <text x="927" y="390" text-anchor="middle" font-size="16">⚙️</text>
+  <text x="927" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Python 脚本</text>
+  <text x="927" y="430" text-anchor="middle" font-size="11" fill="var(--muted)">看板服务 8888</text>
+
+  <line x1="525" y1="460" x2="525" y2="500" class="edge" marker-end="url(#arrow)" />
+  <line x1="30" y1="382" x2="15" y2="382" class="edge-dash" />
+  <text x="12" y="382" text-anchor="end" font-size="11" fill="var(--muted)">AI Gate</text>
+
+  <!-- ==================== LAYER 3: 四大中心 ==================== -->
+  <rect x="30" y="495" width="990" height="140" rx="10" ry="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4" />
+  <text x="50" y="518" font-size="13" font-weight="700" fill="var(--fg)">🏛 四大中心</text>
+  <text x="50" y="535" font-size="11" fill="var(--muted)">配置中心 → 账号中心 → 任务中心 → 项目中心</text>
+
+  <rect x="55" y="552" width="220" height="68" class="box" fill="var(--engine)" />
+  <text x="165" y="573" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">⚙️ 配置中心 ConfigHub</text>
+  <text x="165" y="592" text-anchor="middle" font-size="11" fill="var(--muted)">4 平台注册 · 导出/热重载</text>
+  <text x="165" y="608" text-anchor="middle" font-size="11" fill="#22c55e">✅ 正常</text>
+
+  <line x1="275" y1="586" x2="295" y2="586" class="edge" marker-end="url(#arrow)" />
+
+  <rect x="297" y="552" width="220" height="68" class="box" fill="var(--engine)" />
+  <text x="407" y="573" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">🔐 账号中心 AccountCenter</text>
+  <text x="407" y="592" text-anchor="middle" font-size="11" fill="var(--muted)">风控·冷却·日配额</text>
+  <text x="407" y="608" text-anchor="middle" font-size="11" fill="#eab308">⚠️ 小红书风控中</text>
+
+  <line x1="517" y1="586" x2="537" y2="586" class="edge" marker-end="url(#arrow)" />
+
+  <rect x="539" y="552" width="220" height="68" class="box" fill="var(--engine)" />
+  <text x="649" y="573" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">📋 任务中心 TaskCenter</text>
+  <text x="649" y="592" text-anchor="middle" font-size="11" fill="var(--muted)">5 任务 · 主子编排</text>
+  <text x="649" y="608" text-anchor="middle" font-size="11" fill="#22c55e">✅ 正常</text>
+
+  <line x1="759" y1="586" x2="779" y2="586" class="edge" marker-end="url(#arrow)" />
+
+  <rect x="781" y="552" width="220" height="68" class="box" fill="var(--engine)" />
+  <text x="891" y="573" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">📌 项目中心 ProjectCenter</text>
+  <text x="891" y="592" text-anchor="middle" font-size="11" fill="var(--muted)">跨平台·指标·持久化</text>
+  <text x="891" y="608" text-anchor="middle" font-size="11" fill="var(--muted)">3 项目(全部暂停)</text>
+
+  <line x1="525" y1="635" x2="525" y2="670" class="edge" marker-end="url(#arrow)" />
+
+  <!-- ==================== LAYER 4: 数据层 ==================== -->
+  <rect x="30" y="665" width="990" height="95" rx="10" ry="10" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+  <text x="50" y="690" font-size="13" font-weight="700" fill="var(--fg)">📦 数据层</text>
+
+  <rect x="65" y="705" width="280" height="42" class="box" fill="var(--storage)" />
+  <text x="205" y="732" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">JSON 持久化（轻量文件存储）</text>
+
+  <rect x="365" y="705" width="280" height="42" class="box" fill="var(--storage)" />
+  <text x="505" y="732" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">~/Desktop/销售话术/ · 结构化目录</text>
+
+  <rect x="665" y="705" width="280" height="42" class="box" fill="var(--storage)" />
+  <text x="805" y="732" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">看板 HTML · 动态路由 · 实时渲染</text>
+
+  <line x1="525" y1="760" x2="525" y2="795" class="edge" marker-end="url(#arrow)" />
+
+  <!-- ==================== LAYER 5: 平台层 ==================== -->
+  <rect x="30" y="790" width="990" height="105" rx="10" ry="10" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+  <text x="50" y="815" font-size="13" font-weight="700" fill="var(--fg)">🌐 平台适配层</text>
+  <text x="50" y="832" font-size="11" fill="var(--muted)">各平台独立 config.py · 统一 config.json · 可热扩展</text>
+
+  <rect x="55" y="845" width="175" height="38" class="box" fill="var(--platform)" />
+  <text x="142" y="864" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">📕 小红书</text>
+  <text x="142" y="878" text-anchor="middle" font-size="11" fill="#eab308">🟡 账号风控中</text>
+
+  <rect x="245" y="845" width="175" height="38" class="box" fill="var(--platform)" />
+  <text x="332" y="864" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">🎵 抖音</text>
+  <text x="332" y="878" text-anchor="middle" font-size="11" fill="#22c55e">🟢 健康</text>
+
+  <rect x="435" y="845" width="175" height="38" class="box" fill="var(--platform)" />
+  <text x="522" y="864" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">📱 公众号</text>
+  <text x="522" y="878" text-anchor="middle" font-size="11" fill="var(--muted)">待启用</text>
+
+  <rect x="625" y="845" width="175" height="38" class="box" fill="var(--platform)" />
+  <text x="712" y="864" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">💬 朋友圈</text>
+  <text x="712" y="878" text-anchor="middle" font-size="11" fill="var(--muted)">待启用</text>
+
+  <rect x="815" y="845" width="175" height="38" class="box" fill="var(--platform)" />
+  <text x="902" y="864" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">🔌 扩展平台</text>
+  <text x="902" y="878" text-anchor="middle" font-size="11" fill="var(--muted)">可热扩展</text>
+
+  <!-- ==================== 底部：项目状态 ==================== -->
+  <rect x="30" y="900" width="990" height="55" rx="8" ry="8" fill="none" stroke="var(--border)" stroke-width="1" />
+  <rect x="50" y="910" width="300" height="34" rx="4" ry="4" fill="var(--panel)" opacity="0.15" />
+  <text x="62" y="933" font-size="12" font-weight="600" fill="var(--fg)">❄️ 中央空调：🔥高意向 75 / 👀中意向 10 / 💭可能 317</text>
+
+  <rect x="365" y="910" width="300" height="34" rx="4" ry="4" fill="var(--panel)" opacity="0.15" />
+  <text x="377" y="933" font-size="12" font-weight="600" fill="var(--fg)">🏛️ 西安企业服务：🔍 搜索词 24 / 📖 词库就绪</text>
+
+  <rect x="680" y="910" width="320" height="34" rx="4" ry="4" fill="var(--panel)" opacity="0.15" />
+  <text x="692" y="933" font-size="12" font-weight="600" fill="var(--fg)">📝 内容创作：规则 v2.3 · 日输出 5 篇 · 定时 21:30</text>
+</svg>
+</div>
+
+<!-- ═══ TAB 2: 全部页面路由 ═══ -->
+<div class="tab-content" id="tab-routes">
+  <h2 style="font-size:16px;margin:12px 0 8px">📋 全部页面路由 · 服务龙虾 8888</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
+    <span class="tag tag-page">页面</span>
+    <span class="tag tag-api">API</span>
+    <span class="tag tag-json">JSON 数据</span>
+    <span class="tag tag-fs">文件路由</span>
+    共 <strong>19</strong> 条路由
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:280px">路由</th><th style="width:80px">类型</th><th>说明</th><th>来源文件/路径</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="/" target="_blank">/</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>302 自动跳转到 /看板.html</td>
+        <td><code>server.py:53-57</code></td>
+      </tr>
+      <tr>
+        <td><a href="/看板.html" target="_blank">/看板.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>四大中心综合看板（三栏布局，自动 30s 刷新）</td>
+        <td><code>centers/看板.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/arch.html" target="_blank">/arch.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>系统架构图（本页）</td>
+        <td><code>workspace/arch.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/内容生产.html" target="_blank">/内容生产.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>内容生产工厂（4 平台文案批量生成）</td>
+        <td><code>centers/内容生产.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/风控中心.html" target="_blank">/风控中心.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>风控中心（冷却规则·健康检测）</td>
+        <td><code>centers/风控中心.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/中央空调/看板.html" target="_blank">/中央空调/看板.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>中央空调意向用户详细看板</td>
+        <td><code>~/Desktop/销售话术/中央空调/看板.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/社保/看板.html" target="_blank">/社保/看板.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>西安社保托管详细看板</td>
+        <td><code>~/Desktop/销售话术/社保/看板.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/企业/看板.html" target="_blank">/企业/看板.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>企业服务详细看板</td>
+        <td><code>~/Desktop/销售话术/企业社保/看板.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/龙虾/看板.html" target="_blank">/龙虾/看板.html</a></td>
+        <td><span class="tag tag-page">页面</span></td>
+        <td>龙虾项目详细看板</td>
+        <td><code>~/Desktop/销售话术/龙虾/看板.html</code></td>
+      </tr>
+      <tr>
+        <td><a href="/中央空调/实时数据.json" target="_blank">/中央空调/实时数据.json</a></td>
+        <td><span class="tag tag-json">JSON</span></td>
+        <td>中央空调实时数据</td>
+        <td><code>~/Desktop/销售话术/中央空调/实时数据.json</code></td>
+      </tr>
+      <tr>
+        <td><a href="/社保/实时数据.json" target="_blank">/社保/实时数据.json</a></td>
+        <td><span class="tag tag-json">JSON</span></td>
+        <td>西安社保实时数据</td>
+        <td><code>~/Desktop/销售话术/社保/实时数据.json</code></td>
+      </tr>
+      <tr>
+        <td><a href="/社保/实时数据_北京.json" target="_blank">/社保/实时数据_北京.json</a></td>
+        <td><span class="tag tag-json">JSON</span></td>
+        <td>北京社保实时数据</td>
+        <td><code>~/Desktop/销售话术/社保/实时数据_北京.json</code></td>
+      </tr>
+      <tr>
+        <td><a href="/龙虾/实时数据.json" target="_blank">/龙虾/实时数据.json</a></td>
+        <td><span class="tag tag-json">JSON</span></td>
+        <td>龙虾实时数据（回退到 workspace）</td>
+        <td><code>workspace/实时数据_龙虾.json</code></td>
+      </tr>
+      <tr>
+        <td><a href="/douyin/实时数据.json" target="_blank">/douyin/实时数据.json</a></td>
+        <td><span class="tag tag-json">JSON</span></td>
+        <td>抖音实时数据</td>
+        <td><code>workspace/实时数据_douyin.json</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ TAB 3: API 端点 ═══ -->
+<div class="tab-content" id="tab-api">
+  <h2 style="font-size:16px;margin:12px 0 8px">🔌 API 端点 · 返回 JSON</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">所有 API 均支持 GET，统一返回 JSON，CORS 全开</p>
+  <table>
+    <thead>
+      <tr><th style="width:280px">端点</th><th>说明</th><th>返回类型</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/api/centers/overview</code></td><td>全部汇总（四中心合一）</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/config</code></td><td>配置中心 · 所有平台配置</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/account</code></td><td>账号中心 · 健康状态+冷却+配额</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/task</code></td><td>任务中心 · 各平台任务列表</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/project</code></td><td>项目中心 · 3 个项目指标</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/vocab</code></td><td>词库中心 · 关键词库及统计</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/content</code></td><td>内容生产 · 最近执行记录/日志</td><td><code>dict</code></td></tr>
+      <tr><td><code>/api/centers/operation/stats</code></td><td>运营统计 · 操作次数/失败率</td><td><code>dict</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ TAB 4: 文件存储 ═══ -->
+<div class="tab-content" id="tab-files">
+  <h2 style="font-size:16px;margin:12px 0 8px">📁 文件存储结构</h2>
+  <table>
+    <thead>
+      <tr><th style="width:280px">路径</th><th>说明</th><th>读写</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>scripts/  →  centers/server.py</code></td><td>看板服务入口（port 8888）</td><td>✅</td></tr>
+      <tr><td><code>centers/config.py</code></td><td>配置中心 ConfigHub</td><td>✅</td></tr>
+      <tr><td><code>centers/accounts/center.py</code></td><td>账号中心 AccountCenter + 持久化</td><td>✅</td></tr>
+      <tr><td><code>centers/tasks/center.py</code></td><td>任务中心 TaskCenter + 路由映射</td><td>✅</td></tr>
+      <tr><td><code>centers/projects/center.py + projects.json</code></td><td>项目中心 ProjectCenter + 数据</td><td>✅</td></tr>
+      <tr><td><code>centers/vocab/ (central_ac.json + social_security.json)</code></td><td>词库中心 · 关键词+评分权重</td><td>✅</td></tr>
+      <tr><td><code>centers/operation_stats.json</code></td><td>运营统计持久化</td><td>✅</td></tr>
+      <tr><td><code>platforms/xiaohongshu/config.json</code></td><td>小红书配置（采集/评论/路由）</td><td>✅</td></tr>
+      <tr><td><code>platforms/douyin/config.json</code></td><td>抖音配置（采集/风控/路由）</td><td>✅</td></tr>
+      <tr><td><code>platforms/gongzhonghao/config.py</code></td><td>公众号配置</td><td>✅</td></tr>
+      <tr><td><code>platforms/pengyouquan/config.py</code></td><td>朋友圈配置</td><td>✅</td></tr>
+      <tr><td><code>~/Desktop/销售话术/</code></td><td>输出根目录（看板+数据+文案）</td><td>✅</td></tr>
+      <tr><td><code>~/Desktop/销售话术/中央空调/实时数据.json</code></td><td>中央空调实时数据</td><td>✅</td></tr>
+      <tr><td><code>~/Desktop/销售话术/社保/实时数据.json</code></td><td>西安社保实时数据</td><td>✅</td></tr>
+      <tr><td><code>~/.openclaw/workspace/实时数据_龙虾.json</code></td><td>龙虾数据（sandbox fallback）</td><td>✅</td></tr>
+      <tr><td><code>~/.openclaw/workspace/实时数据_douyin.json</code></td><td>抖音数据（sandbox fallback）</td><td>✅</td></tr>
+      <tr><td><code>xhs_ops/ops_state.json</code></td><td>小红书运营状态（已评帖子/配额）</td><td>✅</td></tr>
+      <tr><td><code>xhs_ops/cooldown_rules.json</code></td><td>风控冷却映射表（16 条已知 code）</td><td>✅</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ TAB 5: 项目状态 ═══ -->
+<div class="tab-content" id="tab-projects">
+  <h2 style="font-size:16px;margin:12px 0 8px">📊 当前项目状态</h2>
+  <table>
+    <thead>
+      <tr><th style="width:160px">项目</th><th style="width:80px">状态</th><th>指标</th><th>阻塞</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>❄️ 中央空调获客</td>
+        <td><span class="badge badge-yellow">暂停</span></td>
+        <td>🔥高意向 75 / 👀中意向 10 / 💭可能 317 / 🎯目标 300</td>
+        <td>小红书账号风控中，red_id 已补完 (403/403)</td>
+      </tr>
+      <tr>
+        <td>📝 内容创作</td>
+        <td><span class="badge badge-yellow">暂停</span></td>
+        <td>规则 v2.3 · 4 平台输出 · 日 5 篇</td>
+        <td>定时任务已取消</td>
+      </tr>
+      <tr>
+        <td>💬 评论获客</td>
+        <td><span class="badge badge-yellow">暂停</span></td>
+        <td>10 条模板 · 7 个搜索关键词</td>
+        <td>小红书账号风控中</td>
+      </tr>
+      <tr>
+        <td>🏛️ 西安企业服务</td>
+        <td><span class="badge badge-gray">待启动</span></td>
+        <td>搜索词 24 · 词库就绪 · 评分权重已配置</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ Tab 切换 JS ═══ -->
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabs.forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(function(tc){ tc.classList.remove('active'); });
+      var target = document.getElementById('tab-' + this.getAttribute('data-tab'));
+      if (target) target.classList.add('active');
+    });
+  });
+
+  // ── 直跳 ──
+  var jumpSelect = document.getElementById('jumpSelect');
+  var jumpBtn = document.getElementById('jumpBtn');
+  jumpBtn.addEventListener('click', function() {
+    var url = jumpSelect.value;
+    if (url) window.location.href = url;
+  });
+})();
+</script>
+</body>

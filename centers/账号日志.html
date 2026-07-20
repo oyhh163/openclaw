@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📜 账号操作日志 · 龙虾看板</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f5f6fa; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  padding: 16px 20px;
+}
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.nav-bar h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.nav-bar h1 small { font-size: 12px; font-weight: 400; color: #888; }
+.nav-bar .back { font-size: 12px; color: #1a73e8; text-decoration: none; padding: 4px 10px; border: 1px solid #d2e3fc; border-radius: 4px; }
+.nav-bar .back:hover { background: #e8f0fe; }
+
+/* 过滤器 */
+.filter-bar {
+  background: #fff; border-radius: 10px; padding: 12px 16px;
+  margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+}
+.filter-group { display: flex; flex-direction: column; gap: 3px; }
+.filter-group label { font-size: 10px; color: #888; font-weight: 500; }
+.filter-group select, .filter-group input {
+  padding: 5px 10px; border: 1px solid #d0d4dd; border-radius: 6px;
+  font-size: 12px; background: #fff; min-width: 120px;
+}
+.filter-group select:focus, .filter-group input:focus { border-color: #1a73e8; outline: none; }
+.filter-btn {
+  padding: 5px 16px; border: none; border-radius: 6px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .15s;
+}
+.filter-btn.primary { background: #1a73e8; color: #fff; }
+.filter-btn.primary:hover { background: #1557b0; }
+.filter-btn.secondary { background: #f0f2f5; color: #555; }
+.filter-btn.secondary:hover { background: #e4e7ed; }
+.export-btn {
+  padding: 5px 16px; border: 1px solid #4caf50; border-radius: 6px; font-size: 12px;
+  background: #e8f5e9; color: #2e7d32; cursor: pointer; font-weight: 500;
+}
+.export-btn:hover { background: #c8e6c9; }
+.stats-tag {
+  margin-left: auto; display: flex; gap: 14px; font-size: 11px; color: #888; align-items: center;
+}
+
+/* 统计条 */
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat-card {
+  background: #fff; border-radius: 8px; padding: 10px 14px; flex: 1; min-width: 100px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.stat-card .label { font-size: 10px; color: #888; }
+.stat-card .value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+/* 日志表格 */
+.log-table-wrap {
+  background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  overflow: hidden; margin-bottom: 12px;
+}
+.log-table-header {
+  padding: 10px 14px; border-bottom: 1px solid #e8eaef;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.log-table-header .title { font-size: 13px; font-weight: 600; }
+.log-table-header .count { font-size: 11px; color: #888; }
+.log-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.log-table th {
+  background: #f5f6fa; text-align: left; padding: 7px 10px;
+  font-weight: 600; color: #555; border-bottom: 1px solid #e0e0e0;
+  position: sticky; top: 0; z-index: 1;
+}
+.log-table td { padding: 6px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+.log-table tr:hover td { background: #f8f9fb; }
+
+/* 类型徽章 */
+.type-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 10px;
+  font-size: 10px; font-weight: 500; white-space: nowrap;
+}
+.type-comment { background: #e3f2fd; color: #1565c0; }
+.type-reply   { background: #e8f5e9; color: #2e7d32; }
+.type-search  { background: #f3e5f5; color: #6a1b9a; }
+.type-like    { background: #fce4ec; color: #c62828; }
+.type-collect { background: #fff7e0; color: #f57f17; }
+.type-follow  { background: #e0f7fa; color: #00838f; }
+.type-page_view { background: #f5f5f5; color: #616161; }
+.type-risk_trigger { background: #ffebee; color: #b71c1c; }
+.type-account_status { background: #e8eaf6; color: #283593; }
+.type-cooldown_cleared { background: #e0f2f1; color: #00695c; }
+.type-other { background: #f5f5f5; color: #888; }
+.type-content_generations { background: #fff3e0; color: #e65100; }
+
+/* 内容截断 */
+.content-cell { max-width: 280px; word-break: break-all; }
+.content-cell .preview {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; word-break: break-all;
+}
+.content-cell .full { display: none; margin-top: 4px; }
+.content-cell.expanded .preview { display: none; }
+.content-cell.expanded .full { display: block; }
+.content-cell .expand-btn {
+  font-size: 10px; color: #1a73e8; cursor: pointer; margin-top: 2px; display: inline-block;
+}
+.content-cell .expand-btn:hover { text-decoration: underline; }
+
+/* 状态标签 */
+.status-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; }
+.status-ok { background: #e6f7e6; color: #2e7d32; }
+.status-failed { background: #ffebee; color: #c62828; }
+.status-blocked { background: #fff3e0; color: #e65100; }
+.status-unknown { background: #f5f5f5; color: #888; }
+
+/* 分页 */
+.pagination {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 12px; border-top: 1px solid #f0f2f5;
+}
+.pagination button {
+  padding: 4px 10px; border: 1px solid #d0d4dd; border-radius: 4px;
+  background: #fff; font-size: 11px; cursor: pointer; color: #555;
+}
+.pagination button:hover { background: #f0f2f5; }
+.pagination button.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.pagination button:disabled { opacity: .4; cursor: not-allowed; }
+.pagination span { font-size: 11px; color: #888; }
+
+.empty { color: #aaa; font-size: 12px; text-align: center; padding: 30px; }
+.loading { text-align: center; padding: 30px; color: #bbb; font-size: 12px; }
+
+@media (max-width: 800px) {
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-group { width: 100%; }
+  .log-table-wrap { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <h1>📜 账号操作日志 <small>多账号 · 操作明细 · 筛选 · 导出</small></h1>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span style="font-size:11px;color:#888;" id="lastUpdate">-</span>
+    <a class="back" href="/账号中心.html">← 账号中心</a>
+    <a class="back" href="/看板.html">← 看板</a>
+    <button class="filter-btn primary" onclick="refresh()" style="padding:5px 14px;">🔄 刷新</button>
+  </div>
+</div>
+
+<!-- 过滤器 -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>平台</label>
+    <select id="filterPlatform" onchange="onFilterChange()">
+      <option value="">全部平台</option>
+      <option value="xiaohongshu">📱 小红书</option>
+      <option value="douyin">🎬 抖音</option>
+      <option value="pengyouquan">📸 朋友圈</option>
+      <option value="gongzhonghao">📢 公众号</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>账号</label>
+    <select id="filterAccount" onchange="onFilterChange()">
+      <option value="">全部账号</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>操作类型</label>
+    <select id="filterType" onchange="onFilterChange()">
+      <option value="">全部类型</option>
+      <option value="comment">💬 评论</option>
+      <option value="reply">↩️ 回复</option>
+      <option value="search">🔍 搜索</option>
+      <option value="like">👍 点赞</option>
+      <option value="collect">⭐ 收藏</option>
+      <option value="follow">👤 关注</option>
+      <option value="page_view">👁️ 浏览</option>
+      <option value="risk_trigger">🚨 风控触发</option>
+      <option value="account_status">⚙️ 账号状态变更</option>
+      <option value="cooldown_cleared">✅ 冷却解除</option>
+      <option value="content_generations">📝 内容生成</option>
+      <option value="user_login">🔑 用户登录</option>
+      <option value="user_logout">🚪 用户登出</option>
+      <option value="user_create">👤 创建用户</option>
+      <option value="user_update">✏️ 修改用户</option>
+      <option value="user_delete">🗑️ 删除用户</option>
+      <option value="user_freeze">❄️ 冻结用户</option>
+      <option value="user_unfreeze">🔥 解冻用户</option>
+      <option value="password_change">🔐 修改密码</option>
+      <option value="campaign_create">🎯 创建意向项目</option>
+      <option value="campaign_update">✏️ 修改意向项目</option>
+      <option value="campaign_delete">🗑️ 删除意向项目</option>
+      <option value="vocab_generate">📚 词库生成</option>
+      <option value="intent_scan">🔍 意向扫描</option>
+      <option value="page_view_general">👁️ 页面浏览</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>起始日期</label>
+    <input type="date" id="filterDateFrom" onchange="onFilterChange()">
+  </div>
+  <div class="filter-group">
+    <label>截止日期</label>
+    <input type="date" id="filterDateTo" onchange="onFilterChange()">
+  </div>
+  <div class="filter-group" style="flex:1;min-width:150px;">
+    <label>关键词</label>
+    <input type="text" id="filterKeyword" placeholder="搜索内容 / 帖子标题 / 目标用户..." onkeydown="if(event.key==='Enter')onFilterChange()">
+  </div>
+  <div class="filter-group" style="align-self:flex-end;">
+    <button class="filter-btn primary" onclick="onFilterChange()">🔍 查询</button>
+  </div>
+  <div class="filter-group" style="align-self:flex-end;">
+    <button class="export-btn" onclick="exportLogs()">⬇️ 导出</button>
+  </div>
+  <div class="stats-tag" id="filterStats"></div>
+</div>
+
+<!-- 统计卡 -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- 日志列表 -->
+<div class="log-table-wrap">
+  <div class="log-table-header">
+    <span class="title">📋 操作日志明细</span>
+    <span class="count" id="resultCount">加载中…</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th style="width:70px;">时间</th>
+          <th style="width:60px;">平台</th>
+          <th style="width:90px;">账号</th>
+          <th style="width:80px;">操作类型</th>
+          <th>帖子 / 目标</th>
+          <th style="min-width:120px;">内容 / 备注</th>
+          <th style="width:44px;">状态</th>
+        </tr>
+      </thead>
+      <tbody id="logBody">
+        <tr><td colspan="7" class="loading">加载中…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+function $(id) { return document.getElementById(id); }
+
+function url(path) { return '/api/centers/' + path; }
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+  return r.json();
+}
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  return iso.slice(0, 19).replace('T', ' ');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '-';
+  return iso.slice(0, 10);
+}
+
+const TYPE_LABELS = {
+  comment:'💬 评论', reply:'↩️ 回复', search:'🔍 搜索',
+  like:'👍 点赞', collect:'⭐ 收藏', follow:'👤 关注',
+  page_view:'👁️ 浏览', risk_trigger:'🚨 风控触发',
+  account_status:'⚙️ 账号状态', cooldown_cleared:'✅ 冷却解除',
+  content_generations:'📝 内容生成',
+  task:'⚡ 任务', publish:'📝 发表', reply_comment:'💬 回复评论', reply_dm:'✉️ 回复私信',
+  user_login:'🔑 用户登录', user_logout:'🚪 用户登出',
+  user_create:'👤 创建用户', user_update:'✏️ 修改用户', user_delete:'🗑️ 删除用户',
+  user_freeze:'❄️ 冻结用户', user_unfreeze:'🔥 解冻用户', password_change:'🔐 修改密码',
+  campaign_create:'🎯 创建意向项目', campaign_update:'✏️ 修改意向项目', campaign_delete:'🗑️ 删除意向项目',
+  vocab_generate:'📚 词库生成', intent_scan:'🔍 意向扫描', page_view_general:'👁️ 页面浏览',
+};
+
+const TYPE_CLASSES = {
+  comment:'type-comment', reply:'type-reply', search:'type-search',
+  like:'type-like', collect:'type-collect', follow:'type-follow',
+  page_view:'type-page_view', risk_trigger:'type-risk_trigger',
+  account_status:'type-account_status', cooldown_cleared:'type-cooldown_cleared',
+  content_generations:'type-content_generations',
+  user_login:'type-comment', user_logout:'type-reply',
+  user_create:'type-follow', user_update:'type-search', user_delete:'type-risk_trigger',
+  user_freeze:'type-risk_trigger', user_unfreeze:'type-cooldown_cleared', password_change:'type-collect',
+  campaign_create:'type-follow', campaign_update:'type-search', campaign_delete:'type-risk_trigger',
+  vocab_generate:'type-content_generations', intent_scan:'type-search', page_view_general:'type-page_view',
+};
+
+const PLAT_LABELS = {xiaohongshu:'📱 小红书',douyin:'🎬 抖音',pengyouquan:'📸 朋友圈',gongzhonghao:'📢 公众号'};
+
+let currentPage = 1;
+let pageSize = 50;
+let totalPages = 1;
+let lastResult = null;
+
+// ===== 加载账号下拉 =====
+async function loadAccountOptions() {
+  try {
+    const data = await fetchJSON(url('account/list'));
+    // data 是 { platform: {accounts: {...}} }
+    const sel = $('filterAccount');
+    const plat = $('filterPlatform').value;
+    if (plat && data[plat] && data[plat].accounts) {
+      const accounts = data[plat].accounts;
+      let opts = '<option value="">全部账号</option>';
+      Object.entries(accounts).forEach(([aid, acc]) => {
+        const nick = acc.nickname || aid;
+        const status = acc.status === 'active' ? '🟢' : acc.status === 'disabled' ? '⚪' : acc.status === 'banned' ? '⛔' : '⚪';
+        opts += `<option value="${aid}">${status} ${nick}</option>`;
+      });
+      sel.innerHTML = opts;
+    } else {
+      // 跨平台，显示所有账号
+      let opts = '<option value="">全部账号</option>';
+      Object.entries(data).forEach(([p, pf]) => {
+        if (pf.accounts) {
+          Object.entries(pf.accounts).forEach(([aid, acc]) => {
+            const nick = acc.nickname || aid;
+            opts += `<option value="${aid}">${PLAT_LABELS[p]||p} / ${nick}</option>`;
+          });
+        }
+      });
+      sel.innerHTML = opts;
+    }
+  } catch(e) {
+    console.warn('加载账号列表失败', e);
+  }
+}
+
+// ===== 查询日志 =====
+function buildQuery() {
+  const plat = $('filterPlatform').value;
+  const acc = $('filterAccount').value;
+  const type = $('filterType').value;
+  const dateFrom = $('filterDateFrom').value;
+  const dateTo = $('filterDateTo').value;
+  const keyword = $('filterKeyword').value.trim();
+
+  let q = url('operation/logs');
+  const params = [];
+  if (plat) params.push('platform=' + encodeURIComponent(plat));
+  if (acc) params.push('account_id=' + encodeURIComponent(acc));
+  if (type) params.push('type=' + encodeURIComponent(type));
+  if (dateFrom) params.push('date_from=' + dateFrom);
+  if (dateTo) params.push('date_to=' + dateTo + 'T23:59:59');
+  if (keyword) params.push('keyword=' + encodeURIComponent(keyword));
+  params.push('page=' + currentPage);
+  params.push('page_size=' + pageSize);
+  return q + '?' + params.join('&');
+}
+
+async function doQuery() {
+  $('logBody').innerHTML = '<tr><td colspan="7" class="loading">⏳ 查询中…</td></tr>';
+  try {
+    const q = buildQuery();
+    const result = await fetchJSON(q);
+    lastResult = result;
+    renderLogs(result);
+    renderStats(result);
+    renderPagination(result);
+    $('lastUpdate').textContent = '🔄 ' + new Date().toLocaleTimeString('zh-CN');
+  } catch(e) {
+    $('logBody').innerHTML = `<tr><td colspan="7" class="empty">❌ 查询失败: ${e.message}</td></tr>`;
+  }
+}
+
+function onFilterChange() {
+  currentPage = 1;
+  loadAccountOptions();
+  doQuery();
+}
+
+function refresh() {
+  doQuery();
+}
+
+// ===== 渲染日志 =====
+function renderLogs(result) {
+  const items = result.items || [];
+  const total = result.total || 0;
+  $('resultCount').textContent = `共 ${total} 条`;
+
+  if (!items.length) {
+    $('logBody').innerHTML = '<tr><td colspan="7" class="empty">📭 没有匹配的操作日志</td></tr>';
+    return;
+  }
+
+  let html = '';
+  items.forEach(item => {
+    const time = fmtTime(item.time);
+    const type = item.type || 'other';
+    const typeLabel = TYPE_LABELS[type] || type;
+    const typeClass = TYPE_CLASSES[type] || 'type-other';
+    const platLabel = PLAT_LABELS[item.platform] || item.platform;
+    const nick = item.account_nickname || item.account_id || '-';
+    const extra = item.extra || {};
+
+    // 帖子信息
+    let targetHtml = '';
+    const postTitle = extra.post_title || '';
+    const postUrl = extra.post_url || '';
+    const targetUser = extra.target_user || '';
+    if (postTitle) {
+      const link = postUrl ? `<a href="${postUrl}" target="_blank" style="color:#1a73e8;text-decoration:none;">${escapeHtml(postTitle)}</a>` : escapeHtml(postTitle);
+      targetHtml += `<div>📄 ${link}</div>`;
+    }
+    if (targetUser) {
+      targetHtml += `<div style="color:#888;">👤 ${escapeHtml(targetUser)}${extra.target_user_id ? ' (' + escapeHtml(String(extra.target_user_id).slice(0,16)) + ')' : ''}</div>`;
+    }
+    if (postUrl && !postTitle) {
+      targetHtml += `<div><a href="${postUrl}" target="_blank" style="color:#1a73e8;text-decoration:none;">🔗 链接</a></div>`;
+    }
+
+    // 内容
+    let contentHtml = '';
+    const content = extra.content || '';
+    const errorMsg = extra.error || '';
+    if (content) {
+      contentHtml = `<div class="content-cell" id="cell_${escapeHtml(time).replace(/[^0-9T:]/g,'_')}">
+        <div class="preview">${escapeHtml(content)}</div>
+        <div class="full">${escapeHtml(content)}</div>
+        ${content.length > 50 ? '<span class="expand-btn" onclick="toggleExpand(this)">展开全部</span>' : ''}
+      </div>`;
+    }
+    if (errorMsg) {
+      contentHtml += `<div style="color:#c62828;font-size:10px;margin-top:2px;">⚠️ ${escapeHtml(errorMsg)}</div>`;
+    }
+    if (!content && !errorMsg) {
+      // 其他备注
+      const extraStr = Object.entries(extra)
+        .filter(([k]) => !['count','post_title','post_url','target_user','target_user_id','content','error','task_id'].includes(k))
+        .map(([k,v]) => `${k}=${v}`)
+        .join(', ');
+      contentHtml = extraStr ? `<div style="color:#888;font-size:10px;">${escapeHtml(extraStr)}</div>` : '<div style="color:#ccc;">-</div>';
+    }
+
+    // 状态
+    const status = extra.status || 'ok';
+    let statusHtml = '';
+    if (status === 'ok') statusHtml = '<span class="status-tag status-ok">✅</span>';
+    else if (status === 'failed') statusHtml = '<span class="status-tag status-failed">❌</span>';
+    else if (status === 'blocked') statusHtml = '<span class="status-tag status-blocked">🚫</span>';
+    else statusHtml = '<span class="status-tag status-unknown">-</span>';
+
+    html += `<tr>
+      <td style="white-space:nowrap;font-size:10px;color:#888;">${time}</td>
+      <td><span style="font-size:10px;">${platLabel}</span></td>
+      <td style="font-size:11px;">${escapeHtml(nick)}</td>
+      <td><span class="type-badge ${typeClass}">${typeLabel}</span></td>
+      <td>${targetHtml || '<span style="color:#ccc;">-</span>'}</td>
+      <td class="content-cell">${contentHtml}</td>
+      <td style="text-align:center;">${statusHtml}</td>
+    </tr>`;
+  });
+
+  $('logBody').innerHTML = html;
+}
+
+// ===== 统计卡 =====
+function renderStats(result) {
+  const items = result.items || [];
+  const total = result.total || 0;
+
+  // 分类统计
+  const typeCount = {};
+  const statusCount = {};
+  items.forEach(item => {
+    const t = item.type || 'other';
+    typeCount[t] = (typeCount[t] || 0) + 1;
+    const s = (item.extra && item.extra.status) || 'ok';
+    statusCount[s] = (statusCount[s] || 0) + 1;
+  });
+
+  const topTypes = Object.entries(typeCount).sort((a,b) => b[1]-a[1]).slice(0,4);
+
+  let html = `
+    <div class="stat-card"><div class="label">📊 当前页</div><div class="value">${items.length}</div><div class="sub">/ ${total} 条总记录</div></div>
+  `;
+  topTypes.forEach(([t, c]) => {
+    const lbl = (TYPE_LABELS[t] || t).slice(0, 6);
+    html += `<div class="stat-card"><div class="label">${lbl}</div><div class="value" style="font-size:16px;">${c}</div></div>`;
+  });
+  if (statusCount.failed) {
+    html += `<div class="stat-card"><div class="label" style="color:#c62828;">❌ 失败</div><div class="value" style="font-size:16px;color:#c62828;">${statusCount.failed}</div></div>`;
+  }
+  if (statusCount.blocked) {
+    html += `<div class="stat-card"><div class="label" style="color:#e65100;">🚫 被拦截</div><div class="value" style="font-size:16px;color:#e65100;">${statusCount.blocked}</div></div>`;
+  }
+
+  $('statsBar').innerHTML = html;
+  $('filterStats').innerHTML = `🕐 ${new Date().toLocaleTimeString('zh-CN')}`;
+}
+
+// ===== 分页 =====
+function renderPagination(result) {
+  totalPages = result.total_pages || 1;
+  const current = result.page || 1;
+
+  if (totalPages <= 1) {
+    $('pagination').innerHTML = '';
+    return;
+  }
+
+  let html = `<button onclick="goToPage(1)" ${current === 1 ? 'disabled' : ''}>«</button>
+    <button onclick="goToPage(${current-1})" ${current === 1 ? 'disabled' : ''}>‹</button>`;
+
+  const range = 3;
+  const start = Math.max(1, current - range);
+  const end = Math.min(totalPages, current + range);
+  if (start > 1) html += '<span>…</span>';
+  for (let i = start; i <= end; i++) {
+    html += `<button onclick="goToPage(${i})" class="${i===current?'active':''}">${i}</button>`;
+  }
+  if (end < totalPages) html += '<span>…</span>';
+
+  html += `<button onclick="goToPage(${current+1})" ${current === totalPages ? 'disabled' : ''}>›</button>
+    <button onclick="goToPage(${totalPages})" ${current === totalPages ? 'disabled' : ''}>»</button>
+    <span style="margin-left:6px;">${current}/${totalPages}</span>`;
+
+  $('pagination').innerHTML = html;
+}
+
+function goToPage(page) {
+  if (page < 1 || page > totalPages) return;
+  currentPage = page;
+  doQuery();
+}
+
+// ===== 展开内容 =====
+function toggleExpand(btn) {
+  const cell = btn.parentElement;
+  const preview = cell.querySelector('.preview');
+  const full = cell.querySelector('.full');
+  if (preview.style.display !== 'none') {
+    preview.style.display = 'none';
+    full.style.display = 'block';
+    btn.textContent = '收起';
+  } else {
+    preview.style.display = '-webkit-box';
+    full.style.display = 'none';
+    btn.textContent = '展开全部';
+  }
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+// ===== 导出 =====
+async function exportLogs() {
+  try {
+    // 构建不带分页的查询
+    const plat = $('filterPlatform').value;
+    const acc = $('filterAccount').value;
+    const type = $('filterType').value;
+    const dateFrom = $('filterDateFrom').value;
+    const dateTo = $('filterDateTo').value;
+    const keyword = $('filterKeyword').value.trim();
+
+    let q = url('operation/logs/export');
+    const params = [];
+    if (plat) params.push('platform=' + encodeURIComponent(plat));
+    if (acc) params.push('account_id=' + encodeURIComponent(acc));
+    if (type) params.push('type=' + encodeURIComponent(type));
+    if (dateFrom) params.push('date_from=' + dateFrom);
+    if (dateTo) params.push('date_to=' + dateTo + 'T23:59:59');
+    if (keyword) params.push('keyword=' + encodeURIComponent(keyword));
+    q += '?' + params.join('&');
+
+    const result = await fetchJSON(q);
+    if (!result.success) { alert('导出失败: ' + result.error); return; }
+
+    const items = result.items || [];
+    const blob = new Blob([JSON.stringify(items, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const now = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    a.download = `操作日志_${now}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('导出失败: ' + e.message);
+  }
+}
+
+// ===== 初始化 =====
+(async function init() {
+  // 默认今日
+  const today = new Date().toISOString().slice(0, 10);
+  $('filterDateTo').value = today;
+  // 默认最近7天
+  const weekAgo = new Date(Date.now() - 7*86400000).toISOString().slice(0, 10);
+  $('filterDateFrom').value = weekAgo;
+
+  await loadAccountOptions();
+  doQuery();
+})();
+</script>
+</body>
+</html>

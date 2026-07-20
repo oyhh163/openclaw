@@ -1,0 +1,89 @@
+{
+  "note": "小红书运营安全规则 — 浏览器网页端 + 互动规则",
+  "updated": "2026-05-13",
+  "source": "2026实测数据，所有会话共享",
+
+  "browser": {
+    "note": "浏览器网页端规则（含频繁验证原因+恢复）",
+    "browsing": {
+      "note": "浏览行为规则",
+      "max_pages_per_hour": 60,
+      "max_pages_per_hour_note": "单账号每小时≤60页",
+      "flip_interval_min_seconds": 2,
+      "flip_interval_note": "翻页间隔≥2秒",
+      "device_note": "登录设备：同IP同浏览器，不频繁清Cookie/换UA",
+      "one_browser_one_account_note": "一个浏览器只登1个号，多开必触发滑块/短信验证"
+    },
+    "frequent_verification": {
+      "note": "频繁验证（滑块/短信/登录）的本质原因",
+      "fingerprint": "浏览器指纹异常：插件多、UA乱、频繁清缓存",
+      "ip": "IP被标记：代理/VPN、多账号同IP、IP黑名单段",
+      "behavior": "账号行为：短时间刷太多、滚动过快、频繁登录登出"
+    },
+    "recovery_time": {
+      "note": "浏览器风控恢复时间（2026实测）",
+      "mild": {"days": "1~3天缓解，7天基本正常", "desc": "轻度（每天几次验证）"},
+      "moderate": {"days": "7~15天静养（只App用）", "desc": "中度（每几页一次验证）"},
+      "severe": {"days": "30天左右自然恢复", "desc": "重度（一登录就验证）"}
+    },
+    "safe_operations": {
+      "note": "浏览器安全操作清单",
+      "rules": [
+        "固定浏览器（Chrome/Edge），不频繁换",
+        "不清Cookie，保持会话稳定",
+        "用家用宽带/手机热点，不用代理",
+        "浏览：30~60分钟/天，模拟真人"
+      ]
+    }
+  },
+
+  "interaction": {
+    "note": "点赞/评论/收藏 互动规则（最容易踩红线）",
+
+    "like": {
+      "note": "点赞规则（风控最敏感）",
+      "safe_thresholds": {
+        "normal_account": {"max_per_day": 50, "interval_seconds": "10~30", "note": "正常号：≤50个/天"},
+        "new_or_low_weight": {"max_per_day": 20, "interval_seconds": "≥30", "note": "新号/低权重：≤20个/天"},
+        "consecutive_max": {"count": 5, "pause_minutes": "1~2", "note": "连续点赞最多5条，必须停1~2分钟"}
+      },
+      "trigger": {
+        "note": "风控触发情况",
+        "too_many_fast": {"count": 100, "penalty": "300011或限流7天", "note": "短时间>100赞"},
+        "multi_account_same_ip": {"penalty": "全号风控7~15天", "note": "同IP多账号点赞"}
+      }
+    },
+
+    "comment": {
+      "note": "评论规则（2026审核极严）",
+      "limits": {
+        "normal_user": {"max_per_day": 30, "interval_seconds": 20},
+        "new_account": {"max_per_day": 10}
+      },
+      "red_lines": {
+        "note": "内容红线（直接删评+限流+封号）",
+        "contact_info": {"desc": "留微信/QQ/手机号/站外链接", "penalty": "秒违规"},
+        "hard_ad": {"desc": "硬广、导流、重复话术", "penalty": "批量删评+限流"},
+        "abuse": {"desc": "辱骂、敏感词", "penalty": "直接封号（300005）"}
+      },
+      "weight": {
+        "note": "评论权重（2026 CES公式）",
+        "long_comment_min_chars": 15,
+        "long_comment_multiplier": 4,
+        "long_comment_note": "长评论(>15字)=短评论×4",
+        "heartfelt_note": "走心回复能大幅降低风控概率"
+      }
+    },
+
+    "bookmark": {
+      "note": "收藏规则",
+      "safe_max_per_day": 50,
+      "interval_seconds": 10,
+      "trigger": {
+        "batch_threshold": 80,
+        "penalty": "限流3天",
+        "note": "批量收藏>80个/天→限流3天"
+      }
+    }
+  }
+}

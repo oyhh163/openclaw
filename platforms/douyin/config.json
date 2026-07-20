@@ -1,0 +1,146 @@
+{
+  "version": "2.0",
+  "platform": "douyin",
+  "chrome": {
+    "ports": [
+      18800,
+      9222
+    ],
+    "label": {},
+    "headless": false,
+    "user_data_dir": "",
+    "douyin_host": "https://www.douyin.com"
+  },
+  "paths": {
+    "export_base": "~/Desktop/销售话术/"
+  },
+  "search_keywords": [
+    "中央空调 多少钱",
+    "中央空调 报价",
+    "中央空调 怎么选",
+    "家用中央空调 费用",
+    "中央空调 安装 价格",
+    "大金 中央空调",
+    "日立 中央空调",
+    "格力 中央空调 价格",
+    "美的 中央空调 一拖四",
+    "中央空调 品牌 对比",
+    "装修 中央空调 避坑",
+    "中央空调 三菱 电机"
+  ],
+  "acquisition": {
+    "enabled": true,
+    "target_high": 150,
+    "max_feeds_per_round": 20,
+    "max_scroll_rounds": 3,
+    "max_comments_per_feed": 200,
+    "time_limit_days": 40,
+    "delay": {
+      "page_load": [
+        3,
+        6
+      ],
+      "scroll": [
+        2,
+        4
+      ],
+      "after_post": [
+        2,
+        4
+      ],
+      "after_round": [
+        5,
+        10
+      ],
+      "after_empty": [
+        3,
+        6
+      ]
+    },
+    "realtime_json_path": "{export_base}/douyin/实时数据.json",
+    "report_txt_path": "{export_base}/douyin/分析报告.txt",
+    "unlimited_medium": true
+  },
+  "comment_ops": {
+    "enabled": false,
+    "cron_schedule": "0 10-22 * * *",
+    "max_comments_per_day": 20,
+    "comment_interval_seconds": 30,
+    "search_keywords": [],
+    "comment_templates": []
+  },
+  "fill_user_ids": {
+    "enabled": true,
+    "max_per_run": 50,
+    "batch_size": 5,
+    "rest_seconds": [
+      5,
+      10
+    ],
+    "cron_schedule": "0 3 * * *",
+    "timezone": "Asia/Shanghai"
+  },
+  "risk_control": {
+    "browser": {
+      "page_load_limit_per_hour": 40,
+      "page_load_interval_seconds": 3,
+      "spa_same_tab_limit": 3,
+      "new_tab_delay_seconds": [
+        3,
+        8
+      ],
+      "max_temp_tabs": 4,
+      "clear_cookie_ban_days": [
+        3,
+        14
+      ],
+      "max_concurrent_tabs": 4
+    },
+    "comment": {
+      "max_per_day": 20,
+      "min_interval_seconds": 30,
+      "new_account_limit_per_day": 5,
+      "long_review_weight": 3,
+      "min_chars": 5,
+      "max_chars": 80,
+      "forbidden_patterns": [
+        "微信",
+        "加我",
+        "手机号",
+        "私聊",
+        "代购",
+        "代发",
+        "刷单"
+      ]
+    },
+    "interaction": {
+      "like_max_per_day": 30,
+      "like_interval_seconds": [
+        15,
+        40
+      ],
+      "like_consecutive_max": 3,
+      "collect_max_per_day": 20,
+      "collect_interval_seconds": 15,
+      "follow_max_per_day": 10,
+      "follow_interval_seconds": [
+        30,
+        60
+      ]
+    },
+    "api": {
+      "qps": 1,
+      "per_minute": 60,
+      "per_day": 2000
+    },
+    "time_windows": {
+      "active_hours": [
+        10,
+        22
+      ],
+      "heavy_ops_cooldown_hours": 72,
+      "medium_ops_cooldown_hours": 24,
+      "mild_ops_cooldown_hours": 1
+    }
+  }
+}

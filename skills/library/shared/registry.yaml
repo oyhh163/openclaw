@@ -1,0 +1,129 @@
+# OpenClaw Skill 库注册表
+# status: draft | verified | deprecated
+
+version: 2
+
+shared:
+  - id: browser-login
+    name: 浏览器登录（前置）
+    path: skills/library/shared/browser-login/SKILL.md
+    status: verified
+    verified_at: "2026-05-21"
+  - id: account-dispatch
+    name: 账号任务调度
+    path: skills/library/shared/account-dispatch/SKILL.md
+    status: draft
+  - id: vocab-optimize
+    name: 词库优化
+    path: skills/library/shared/vocab-optimize/SKILL.md
+    status: draft
+  - id: local-acquisition
+    name: 本地平台意向采集（标准）
+    path: skills/library/shared/local-acquisition/SKILL.md
+    status: verified
+    verified_at: "2026-06-10"
+  - id: local-control-handoff
+    name: 本地控制面板任务透传
+    path: skills/library/shared/local-control-handoff/SKILL.md
+    status: verified
+    verified_at: "2026-06-10"
+
+cross_platform:
+  - id: crawl-display
+    name: 双平台爬虫操作
+    path: skills/library/crawl-display/SKILL.md
+    platforms: [xiaohongshu, douyin]
+    status: draft
+
+platforms:
+  xiaohongshu:
+    name: 小红书
+    path: skills/library/xiaohongshu
+    skills:
+      - id: publish
+        name: 发表笔记
+        path: skills/library/xiaohongshu/publish/SKILL.md
+        task_type: publish
+        status: verified
+        verified_at: "2026-05-26"
+      - id: comment
+        name: 评论引流
+        path: skills/library/xiaohongshu/comment/SKILL.md
+        task_type: comment
+        status: draft
+      - id: reply
+        name: 拉取通知
+        path: skills/library/xiaohongshu/reply/SKILL.md
+        task_type: reply
+        status: draft
+      - id: reply-comment
+        name: 被动回复评论
+        path: skills/library/xiaohongshu/reply-comment/SKILL.md
+        task_type: reply_comment
+        status: draft
+      - id: reply-dm
+        name: 被动回复私信
+        path: skills/library/xiaohongshu/reply-dm/SKILL.md
+        task_type: reply_dm
+        status: draft
+      - id: search
+        name: 搜索/采集
+        path: skills/library/xiaohongshu/search/SKILL.md
+        task_type: search
+        status: draft
+      - id: acquisition
+        name: 本地意向采集
+        path: skills/library/xiaohongshu/acquisition/SKILL.md
+        task_type: acquisition
+        status: verified
+        verified_at: "2026-06-10"
+      - id: engagement
+        name: 互动
+        path: skills/library/xiaohongshu/engagement/SKILL.md
+        task_types: [like, collect, follow, page_view]
+        status: draft
+
+  douyin:
+    name: 抖音
+    path: skills/library/douyin
+    skills:
+      - id: publish
+        name: 发表/内容生成
+        path: skills/library/douyin/publish/SKILL.md
+        task_type: publish
+        status: draft
+      - id: search
+        name: 搜索/采集
+        path: skills/library/douyin/search/SKILL.md
+        task_type: search
+        status: draft
+
+  pengyouquan:
+    name: 朋友圈
+    path: skills/library/pengyouquan
+    skills:
+      - id: search
+        name: 搜索/采集
+        path: skills/library/pengyouquan/search/SKILL.md
+        task_type: search
+        status: draft
+      - id: publish
+        name: 内容生成
+        path: skills/library/pengyouquan/publish/SKILL.md
+        task_type: publish
+        status: draft
+
+  gongzhonghao:
+    name: 公众号
+    path: skills/library/gongzhonghao
+    skills:
+      - id: search
+        name: 搜索/采集
+        path: skills/library/gongzhonghao/search/SKILL.md
+        task_type: search
+        status: draft
+      - id: publish
+        name: 内容生成
+        path: skills/library/gongzhonghao/publish/SKILL.md
+        task_type: publish
+        status: draft

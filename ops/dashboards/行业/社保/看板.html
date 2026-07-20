@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社保 · 意向用户实时看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1117;
+  color: #e1e4e8;
+  min-height: 100vh;
+  padding: 20px;
+}
+.dashboard { max-width: 1400px; margin: 0 auto; }
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; padding-bottom: 16px;
+  border-bottom: 1px solid #21262d;
+}
+.header h1 {
+  font-size: 22px; font-weight: 700;
+  background: linear-gradient(135deg, #7ee787, #58a6ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header .meta { color: #8b949e; font-size: 13px; }
+.header .meta span { margin-left: 16px; }
+
+.city-tabs {
+  display: flex; gap: 4px; margin-bottom: 16px;
+}
+.city-tab {
+  padding: 8px 22px; border-radius: 8px 8px 0 0; cursor: pointer;
+  font-size: 14px; font-weight: 600; transition: all 0.2s;
+  border: 1px solid #21262d; border-bottom: none;
+  background: #161b22; color: #8b949e;
+  display: flex; align-items: center; gap: 6px;
+}
+.city-tab:hover { background: #1c2128; color: #e1e4e8; }
+.city-tab.active {
+  background: #0f1117; color: #e1e4e8;
+  border-color: #30363d;
+  position: relative;
+}
+.city-tab.active::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 1px; background: #0f1117;
+}
+.city-tab .badge-tab {
+  font-size: 10px; background: #21262d; padding: 1px 8px;
+  border-radius: 10px; font-weight: 400;
+}
+
+.controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 18px; border-radius: 8px; border: 1px solid #30363d;
+  background: #21262d; color: #e1e4e8; font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: #30363d; border-color: #484f58; }
+.btn.primary { background: #238636; border-color: #2ea043; }
+.btn.primary:hover { background: #2ea043; }
+.btn.export { background: #1f6feb; border-color: #388bfd; }
+.btn.export:hover { background: #388bfd; }
+
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; display: none; }
+.stats-row.active { display: grid; }
+.stat-card {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px; text-align: center;
+}
+.stat-card .number { font-size: 32px; font-weight: 700; margin-bottom: 2px; }
+.stat-card .label { font-size: 12px; color: #8b949e; }
+.stat-card.high .number { color: #ff6b6b; }
+.stat-card.medium .number { color: #ffa94d; }
+.stat-card.low .number { color: #6bcbff; }
+.stat-card.video .number { color: #7ee787; }
+.stat-card.target .number { color: #d2a8ff; }
+.stat-card.total .number { color: #79c0ff; }
+
+.progress-bar {
+  grid-column: 1 / -1;
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.progress-track { height: 24px; background: #21262d; border-radius: 12px; overflow: hidden; position: relative; }
+.progress-fill {
+  height: 100%; border-radius: 12px;
+  background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+  transition: width 0.5s ease;
+}
+.progress-label {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; display: none; }
+.main-grid.active { display: grid; }
+.panel {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.panel h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #e1e4e8; }
+.panel h2 .badge {
+  font-size: 11px; background: #21262d; padding: 2px 8px; border-radius: 10px;
+  color: #8b949e; margin-left: 8px;
+}
+.full-width { grid-column: 1 / -1; }
+
+.search-wrap { margin-bottom: 12px; }
+.search-wrap input {
+  width: 100%; max-width: 360px; padding: 8px 14px; border: 1px solid #30363d;
+  border-radius: 8px; background: #21262d; color: #e1e4e8; font-size: 13px; outline: none;
+  transition: border .15s;
+}
+.search-wrap input:focus { border-color: #58a6ff; }
+.search-wrap input::placeholder { color: #484f58; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  text-align: left; padding: 6px 10px; border-bottom: 1px solid #21262d;
+  color: #8b949e; font-weight: 500; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+td { padding: 8px 10px; border-bottom: 1px solid #1c2128; }
+tr:hover td { background: #1c2128; }
+.level-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600;
+}
+.level-tag.high { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+.level-tag.medium { background: rgba(255,169,77,0.15); color: #ffa94d; }
+.level-tag.low { background: rgba(107,203,255,0.15); color: #6bcbff; }
+.content-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nick { color: #e1e4e8; font-weight: 500; }
+.table-scroll { max-height: 420px; overflow-y: auto; }
+
+.plat-filter {
+  display:inline-block; padding:2px 10px; border-radius:8px;
+  cursor:pointer; color:#8b949e; font-size:11px;
+  border:1px solid #30363d; transition:all .15s;
+  user-select:none;
+}
+.plat-filter:hover { border-color:#484f58; color:#e1e4e8; }
+.plat-filter.active { background:#1f6feb; border-color:#388bfd; color:#fff; }
+
+.chart-container { position: relative; height: 160px; margin-bottom: 12px; }
+
+.log-list {
+  max-height: 150px; overflow-y: auto; font-size: 11px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+.log-list .entry { padding: 3px 0; border-bottom: 1px solid #1c2128; color: #8b949e; }
+.log-list .entry .time { color: #484f58; margin-right: 8px; }
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-track { background: transparent; }
+.log-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 2px; }
+
+.log-row { max-height: 80px; overflow-y: auto; font-size: 11px; color: #484f58; font-family: monospace; }
+
+@media (max-width:768px) {
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <h1>🏦 社保 · 意向用户实时看板</h1>
+    <div class="meta">
+      <span id="updateInfo">--</span>
+      <span id="statusBadge">⏳ 等待数据</span>
+    </div>
+  </div>
+
+  <!-- 城市切换 -->
+  <div class="city-tabs">
+    <div class="city-tab active" data-city="xa" onclick="switchCity('xa')">🏛️ 西安 <span class="badge-tab" id="xaBadge">0</span></div>
+    <div class="city-tab" data-city="bj" onclick="switchCity('bj')">🇨🇳 北京 <span class="badge-tab" id="bjBadge">0</span></div>
+  </div>
+
+  <!-- ============== 西安 ============== -->
+  <div class="stats-row active" id="stats-xa">
+    <div class="stat-card high"><div class="number" id="xa-highCount">0</div><div class="label">🔥 高意向</div></div>
+    <div class="stat-card medium"><div class="number" id="xa-mediumCount">0</div><div class="label">👀 中意向</div></div>
+    <div class="stat-card low"><div class="number" id="xa-lowCount">0</div><div class="label">💬 低意向</div></div>
+    <div class="stat-card video"><div class="number" id="xa-videoCount">0</div><div class="label">🎬 视频数</div></div>
+    <div class="stat-card total"><div class="number" id="xa-totalCount">0</div><div class="label">📊 总意向</div></div>
+    <div class="stat-card target"><div class="number" id="xa-totalComments">0</div><div class="label">💬 评论总数</div></div>
+    <div class="progress-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="xa-progressFill" style="width:0%"></div>
+        <div class="progress-label" id="xa-progressLabel">0 / 50 🔥 高意向</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 北京 ============== -->
+  <div class="stats-row" id="stats-bj">
+    <div class="stat-card high"><div class="number" id="bj-highCount">0</div><div class="label">🔥 高意向</div></div>
+    <div class="stat-card medium"><div class="number" id="bj-mediumCount">0</div><div class="label">👀 中意向</div></div>
+    <div class="stat-card low"><div class="number" id="bj-lowCount">0</div><div class="label">💬 低意向</div></div>
+    <div class="stat-card video"><div class="number" id="bj-videoCount">0</div><div class="label">🎬 视频数</div></div>
+    <div class="stat-card total"><div class="number" id="bj-totalCount">0</div><div class="label">📊 总意向</div></div>
+    <div class="stat-card target"><div class="number" id="bj-totalComments">0</div><div class="label">💬 评论总数</div></div>
+    <div class="progress-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="bj-progressFill" style="width:0%"></div>
+        <div class="progress-label" id="bj-progressLabel">0 / 50 🔥 高意向</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用控件 -->
+  <div class="controls">
+    <button class="btn primary" onclick="refreshData()">⟳ 刷新</button>
+    <button class="btn export" onclick="exportCSV()">📥 导出 CSV</button>
+    <button class="btn export" onclick="exportExcelJS()">📊 导出 Excel</button>
+    <button class="btn" onclick="window.open('/社保/实时数据.json');window.open('/社保/实时数据_北京.json')">📄 原始JSON</button>
+    <span style="flex:1"></span>
+    <span style="color:#484f58;font-size:12px;display:flex;align-items:center;gap:4px;">📱 平台
+      <span class="plat-filter active" data-plat="all" onclick="setPlatformFilter('all')">全部</span>
+      <span class="plat-filter" data-plat="douyin" onclick="setPlatformFilter('douyin')">🎬 抖音</span>
+    </span>
+  </div>
+
+  <!-- ============== 西安面板 ============== -->
+  <div class="main-grid active" id="grid-xa">
+    <div class="panel">
+      <h2>📊 意向分布</h2>
+      <div class="chart-container"><canvas id="xa-distChart"></canvas></div>
+      <div class="log-row" id="xa-searchStats">--</div>
+    </div>
+    <div class="panel">
+      <h2>📈 搜索关键词分布</h2>
+      <div class="chart-container"><canvas id="xa-keywordChart"></canvas></div>
+    </div>
+    <div class="panel full-width">
+      <h2>🔥 高意向 <span class="badge" id="xa-highBadge">0</span></h2>
+      <div class="table-scroll" id="xa-highContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>👀 中意向 <span class="badge" id="xa-mediumBadge">0</span></h2>
+      <div class="table-scroll" id="xa-mediumContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>💬 低意向/可能 <span class="badge" id="xa-otherBadge">0</span></h2>
+      <div class="table-scroll" id="xa-otherContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>📋 运行日志</h2>
+      <div class="log-list" id="xa-logList"><div class="entry"><span class="time">--</span>等待数据...</div></div>
+    </div>
+  </div>
+
+  <!-- ============== 北京面板 ============== -->
+  <div class="main-grid" id="grid-bj">
+    <div class="panel">
+      <h2>📊 意向分布</h2>
+      <div class="chart-container"><canvas id="bj-distChart"></canvas></div>
+      <div class="log-row" id="bj-searchStats">--</div>
+    </div>
+    <div class="panel">
+      <h2>📈 搜索关键词分布</h2>
+      <div class="chart-container"><canvas id="bj-keywordChart"></canvas></div>
+    </div>
+    <div class="panel full-width">
+      <h2>🔥 高意向 <span class="badge" id="bj-highBadge">0</span></h2>
+      <div class="table-scroll" id="bj-highContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>👀 中意向 <span class="badge" id="bj-mediumBadge">0</span></h2>
+      <div class="table-scroll" id="bj-mediumContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>💬 低意向/可能 <span class="badge" id="bj-otherBadge">0</span></h2>
+      <div class="table-scroll" id="bj-otherContainer"><div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div></div>
+    </div>
+    <div class="panel full-width">
+      <h2>📋 运行日志</h2>
+      <div class="log-list" id="bj-logList"><div class="entry"><span class="time">--</span>等待数据...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let _data = { xa: null, bj: null };
+let _currentCity = 'xa';
+let _platformFilter = 'all';
+let charts = {};
+
+function switchCity(city) {
+  _currentCity = city;
+  document.querySelectorAll('.city-tab').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-city') === city);
+  });
+  document.querySelectorAll('.stats-row').forEach(el => {
+    el.classList.toggle('active', el.id === 'stats-' + city);
+  });
+  document.querySelectorAll('.main-grid').forEach(el => {
+    el.classList.toggle('active', el.id === 'grid-' + city);
+  });
+  document.getElementById('statusBadge').textContent = city === 'xa' ? '🏛️ 西安' : '🇨🇳 北京';
+  if (city === 'xa' && _data.xa) renderCity('xa', _data.xa);
+  else if (city === 'bj' && _data.bj) renderCity('bj', _data.bj);
+}
+
+function setPlatformFilter(plat) {
+  _platformFilter = plat;
+  document.querySelectorAll('.plat-filter').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-plat') === plat);
+  });
+  const city = _currentCity;
+  if (_data[city]) renderCity(city, _data[city]);
+}
+
+function filterByPlatform(items) {
+  if (_platformFilter === 'all' || !items) return items;
+  return items.filter(u => (u.source_platform||'') === _platformFilter);
+}
+
+function initCharts() {
+  ['xa','bj'].forEach(city => {
+    charts[city+'_dist'] = new Chart(document.getElementById(city+'-distChart'), {
+      type: 'doughnut',
+      data: { labels: ['🔥 高意向','👀 中意向','💬 低意向'], datasets: [{ data:[0,0,0], backgroundColor:['#ff6b6b','#ffa94d','#6bcbff'], borderWidth:0 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#8b949e', padding:12, font:{size:11} } } } }
+    });
+    charts[city+'_kw'] = new Chart(document.getElementById(city+'-keywordChart'), {
+      type: 'bar',
+      data: { labels:[], datasets:[{ label:'人数', data:[], backgroundColor:'#58a6ff', borderRadius:4 }] },
+      options: {
+        responsive:true, maintainAspectRatio:false, indexAxis:'y',
+        plugins:{ legend:{ display:false } },
+        scales:{
+          x:{ grid:{ color:'#21262d' }, ticks:{ color:'#484f58', font:{size:9} } },
+          y:{ grid:{ display:false }, ticks:{ color:'#8b949e', font:{size:9} } }
+        }
+      }
+    });
+  });
+}
+
+async function refreshData() {
+  // 同时拉两个城市的 JSON
+  await Promise.all([fetchCityData('xa', '/社保/实时数据.json'), fetchCityData('bj', '/社保/实时数据_北京.json')]);
+}
+
+async function fetchCityData(city, url) {
+  try {
+    const resp = await fetch(url + '?_=' + Date.now());
+    if (!resp.ok) {
+      if (city === 'bj') {
+        // 北京没数据时显示空看板
+        _data.bj = createEmpty('bj');
+        if (_currentCity === 'bj') renderCity('bj', _data.bj);
+      }
+      return;
+    }
+    const data = await resp.json();
+    _data[city] = data;
+    document.getElementById(city+'Badge').textContent = (data.high||[]).length + (data.medium||[]).length + (data.low||[]).length;
+    if (_currentCity === city) {
+      renderCity(city, data);
+    }
+  } catch(e) {
+    if (city === 'bj') {
+      _data.bj = createEmpty('bj');
+      if (_currentCity === 'bj') renderCity('bj', _data.bj);
+    }
+    console.error(city, e);
+  }
+}
+
+function createEmpty(city) {
+  return {
+    updateTime: new Date().toLocaleString('zh-CN'),
+    status: 'empty',
+    high: [],
+    medium: [],
+    low: [],
+    possible: [],
+    progress: { highTarget: 50 },
+    logs: [{ time: new Date().toLocaleString('zh-CN'), msg: '📭 ' + (city === 'bj' ? '北京' : '西安') + '暂无数据，请先采集' }]
+  };
+}
+
+function renderCity(city, data) {
+  const high = filterByPlatform(data.high||[]);
+  const medium = filterByPlatform(data.medium||[]);
+  const low = filterByPlatform(data.low||[]);
+  const possible = data.possible||[];
+  const all = [...high, ...medium, ...low, ...possible];
+  const p = data.progress||{};
+
+  const st = data.status || 'idle';
+  if (_currentCity === city) {
+    document.getElementById('statusBadge').textContent = st === 'running' ? '🟢 采集中' : st === 'completed' ? '✅ 已完成' : st === 'error' ? '❌ 异常' : st === 'empty' ? '📭 暂无数据' : '⏸ 空闲';
+    document.getElementById('updateInfo').textContent = '更新: ' + (data.updateTime || '--');
+  }
+
+  const vidSet = new Set();
+  all.forEach(u => { if (u.video_id) vidSet.add(u.video_id); });
+
+  setText(city, 'highCount', high.length);
+  setText(city, 'mediumCount', medium.length);
+  setText(city, 'lowCount', low.length);
+  setText(city, 'videoCount', vidSet.size);
+  setText(city, 'totalCount', all.length);
+  setText(city, 'totalComments', high.length + medium.length + low.length + possible.length);
+
+  const hTarget = p.highTarget || 50;
+  const hPct = Math.min(100, (high.length / hTarget) * 100);
+  setStyle(city, 'progressFill', 'width', hPct + '%');
+  setText(city, 'progressLabel', high.length + ' / ' + hTarget + ' 🔥 高意向');
+
+  charts[city+'_dist'].data.datasets[0].data = [high.length, medium.length, low.length];
+  charts[city+'_dist'].update();
+
+  const kwMap = {};
+  all.forEach(u => {
+    const kw = u.search_keyword || '其他';
+    kwMap[kw] = (kwMap[kw]||0) + 1;
+  });
+  const kwSorted = Object.entries(kwMap).sort((a,b) => b[1]-a[1]).slice(0, 12);
+  charts[city+'_kw'].data.labels = kwSorted.map(([k]) => k.substring(0, 12));
+  charts[city+'_kw'].data.datasets[0].data = kwSorted.map(([,v]) => v);
+  charts[city+'_kw'].update();
+
+  setText(city, 'searchStats', (high.length + medium.length + low.length) + ' 条意向 · ' + vidSet.size + ' 个视频');
+  setText(city, 'highBadge', high.length);
+  setText(city, 'mediumBadge', medium.length);
+  setText(city, 'otherBadge', low.length + possible.length);
+
+  renderTable(city + '-highContainer', high);
+  renderTable(city + '-mediumContainer', medium);
+  renderTable(city + '-otherContainer', [...low, ...possible]);
+
+  // Logs
+  const logs = data.logs || [];
+  const logEl = document.getElementById(city + '-logList');
+  if (logEl) {
+    if (!logs.length) {
+      logEl.innerHTML = '<div class="entry"><span class="time">--</span>无运行日志</div>';
+    } else {
+      logEl.innerHTML = logs.slice(-30).reverse().map(l => {
+        if (typeof l === 'string') {
+          const m = l.match(/^\[([^\]]+)\]\s*(.*)/);
+          return '<div class="entry"><span class="time">' + (m ? m[1] : '') + '</span>' + (m ? m[2] : esc(l)) + '</div>';
+        }
+        const t = l.time || '';
+        const msg = l.msg || l.message || JSON.stringify(l);
+        return '<div class="entry"><span class="time">' + t + '</span>' + esc(msg) + '</div>';
+      }).join('');
+    }
+  }
+}
+
+function setText(city, id, val) {
+  const el = document.getElementById(city + '-' + id);
+  if (el) el.textContent = val;
+}
+function setStyle(city, id, prop, val) {
+  const el = document.getElementById(city + '-' + id);
+  if (el) el.style[prop] = val;
+}
+
+function renderTable(containerId, users) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!users || !users.length) {
+    el.innerHTML = '<div class="empty-state" style="text-align:center;padding:30px;color:#484f58;">暂无数据</div>';
+    return;
+  }
+  let html = '<table><thead><tr>' +
+    '<th style="width:30px">#</th>' +
+    '<th style="width:80px">昵称</th>' +
+    '<th style="width:80px">抖音号</th>' +
+    '<th>评论内容</th>' +
+    '<th style="width:70px">视频作者</th>' +
+    '<th style="width:110px">来源关键词</th>' +
+    '<th style="width:120px">时间</th>' +
+    '<th style="width:160px">视频标题</th>' +
+    '</tr></thead><tbody>';
+  users.forEach((u, i) => {
+    html += '<tr>' +
+      '<td style="color:#484f58">' + (i + 1) + '</td>' +
+      '<td><span class="nick">@' + esc(u.user_display||'?') + '</span></td>' +
+      '<td style="color:#d2a8ff;font-size:11px">' + esc(_douyinId(u)) + '</td>' +
+      '<td class="content-cell" title="' + escAttr(u.content||u.text||'') + '">' + esc((u.content||u.text||'')).substring(0, 40) + '</td>' +
+      '<td>' + esc(u.video_author||'-') + '</td>' +
+      '<td style="color:#484f58;font-size:11px">' + esc(u.search_keyword||'-') + '</td>' +
+      '<td style="color:#484f58;font-size:11px">' + esc(u.time||'') + '</td>' +
+      '<td class="content-cell" title="' + escAttr(u.video_title||'') + '">' + esc(u.video_title||'').substring(0, 18) + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+
+// ══════════════════════════════════════════
+//  统一导出函数（与表格表头完全一致）
+// ══════════════════════════════════════════
+
+function _douyinId(u) {
+  const uid = u.user_id || u.unique_id || '';
+  if (!uid) return '-';
+  if (uid.startsWith('MS4wLjAB')) return u.unique_id || '-';
+  if (/[\u4e00-\u9fff，。！？]/.test(uid)) return '-';
+  return uid;
+}
+
+function _fmt(u) {
+  // 兼容 content/text 字段名
+  const c = u.content || u.text || '';
+  const display = u.user_display || '';
+  const uid = _douyinId(u);
+  const author = u.video_author || '';
+  const kw = u.search_keyword || '';
+  const t = u.time || '';
+  const title = u.video_title || '';
+  const score = u.score || 0;
+  return { display, uid, c, author, kw, t, title, score };
+}
+
+function _lvTag(lv) {
+  if (lv === 'high') return '🔥 高意向';
+  if (lv === 'medium') return '👀 中意向';
+  return '💬 低意向';
+}
+
+function _allData() {
+  const city = _currentCity;
+  const src = _data[city];
+  const high = (src.high||[]).map(u => ({...u, _lv:'high'}));
+  const medium = (src.medium||[]).map(u => ({...u, _lv:'medium'}));
+  const low = (src.low||[]).map(u => ({...u, _lv:'low'}));
+  const possible = (src.possible||[]).map(u => ({...u, _lv:'low'}));
+  return [...high, ...medium, ...low, ...possible];
+}
+
+function exportCSV() {
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return `"${f.display}","${f.uid}","${f.author}","${_lvTag(u._lv)}","${f.score}%","${c}","${f.t}","${f.kw}","${f.title}"`;
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = '社保意向用户_' + todayStr() + '.csv'; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ CSV 已下载');
+}
+
+
+function _exportName() { return '社保'; }
+function exportExcelJS() {
+  // 直接导出 CSV（Excel 打开 CSV 正常显示）
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return '"' + f.display + '","' + f.uid + '","' + f.author + '","' + _lvTag(u._lv) + '","' + f.score + '%","' + c + '","' + f.t + '","' + f.kw + '","' + f.title + '"';
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const fname = _exportName() + '意向用户_' + todayStr() + '.csv';
+  a.download = fname; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ Excel (CSV) 已下载');
+}
+function esc(s) { return s==null?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s) { return s==null?'':String(s).replace(/"/g,'&quot;').replace(/&/g,'&amp;'); }
+function todayStr() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function showToast(msg) {
+  const t=document.createElement('div');
+  t.textContent=msg;
+  Object.assign(t.style,{position:'fixed',bottom:'30px',left:'50%',transform:'translateX(-50%)',background:'#238636',color:'#fff',padding:'10px 24px',borderRadius:'8px',fontSize:'14px',fontWeight:'600',zIndex:'9999',boxShadow:'0 4px 12px rgba(0,0,0,0.4)',transition:'opacity 0.3s'});
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),400);},2000);
+}
+
+initCharts();
+refreshData();
+setInterval(refreshData, 10000);
+</script>
+</body>
+</html>

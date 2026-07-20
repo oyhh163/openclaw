@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中央空调意向用户 · 实时看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1117;
+  color: #e1e4e8;
+  min-height: 100vh;
+  padding: 20px;
+}
+.dashboard { max-width: 1400px; margin: 0 auto; }
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid #21262d;
+}
+.header h1 {
+  font-size: 22px; font-weight: 700;
+  background: linear-gradient(135deg, #ff6b6b, #ffa94d);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header .meta { color: #8b949e; font-size: 13px; }
+.header .meta span { margin-left: 16px; }
+
+/* Controls */
+.controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 18px; border-radius: 8px; border: 1px solid #30363d;
+  background: #21262d; color: #e1e4e8; font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: #30363d; border-color: #484f58; }
+.btn.primary { background: #238636; border-color: #2ea043; }
+.btn.primary:hover { background: #2ea043; }
+.btn.export { background: #1f6feb; border-color: #388bfd; }
+.btn.export:hover { background: #388bfd; }
+.btn.danger { background: #8b1a1a; border-color: #c62828; }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px; text-align: center;
+}
+.stat-card .number { font-size: 32px; font-weight: 700; margin-bottom: 2px; }
+.stat-card .label { font-size: 12px; color: #8b949e; }
+.stat-card.high .number { color: #ff6b6b; }
+.stat-card.medium .number { color: #ffa94d; }
+.stat-card.low .number { color: #6bcbff; }
+.stat-card.post .number { color: #7ee787; }
+.stat-card.target .number { color: #d2a8ff; }
+
+/* Progress bar */
+.progress-bar {
+  grid-column: 1 / -1;
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.progress-track { height: 24px; background: #21262d; border-radius: 12px; overflow: hidden; position: relative; }
+.progress-fill {
+  height: 100%; border-radius: 12px;
+  background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+  transition: width 0.5s ease;
+}
+.progress-label {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* Main grid */
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.panel {
+  background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 16px;
+}
+.panel h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #e1e4e8; }
+.panel h2 .badge {
+  font-size: 11px; background: #21262d; padding: 2px 8px; border-radius: 10px;
+  color: #8b949e; margin-left: 8px;
+}
+.full-width { grid-column: 1 / -1; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  text-align: left; padding: 6px 10px; border-bottom: 1px solid #21262d;
+  color: #8b949e; font-weight: 500; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+td { padding: 8px 10px; border-bottom: 1px solid #1c2128; }
+tr:hover td { background: #1c2128; }
+.level-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600;
+}
+.level-tag.high { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+.level-tag.medium { background: rgba(255,169,77,0.15); color: #ffa94d; }
+.content-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8b949e; }
+.nick { color: #e1e4e8; font-weight: 500; }
+.time-cell { color: #484f58; font-size: 11px; white-space: nowrap; }
+
+/* Chart container */
+.chart-container { position: relative; height: 160px; margin-bottom: 12px; }
+
+/* Log */
+.log-list { max-height: 150px; overflow-y: auto; font-size: 11px; font-family: 'SF Mono', 'Fira Code', monospace; }
+.log-list .entry { padding: 3px 0; border-bottom: 1px solid #1c2128; color: #8b949e; }
+.log-list .entry .time { color: #484f58; margin-right: 8px; }
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-track { background: transparent; }
+.log-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 2px; }
+
+.plat-filter {
+  display:inline-block; padding:2px 10px; border-radius:8px;
+  cursor:pointer; color:#8b949e; font-size:11px;
+  border:1px solid #30363d; transition:all .15s;
+  user-select:none;
+}
+.plat-filter:hover { border-color:#484f58; color:#e1e4e8; }
+.plat-filter.active { background:#1f6feb; border-color:#388bfd; color:#fff; }
+
+.empty-state { text-align: center; padding: 30px; color: #484f58; font-size: 13px; }
+
+/* Scrollable tables */
+.table-scroll { max-height: 400px; overflow-y: auto; }
+
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <h1 id="ac-dashboard">🧊 中央空调 · 意向用户实时看板</h1>
+    <div class="meta">
+      <span id="updateInfo">--</span>
+      <span id="statusBadge">⏳ 等待数据</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" onclick="refreshData()">⟳ 刷新</button>
+    <button class="btn export" onclick="exportCSV()">📥 导出 CSV</button>
+    <button class="btn export" onclick="exportExcelJS()">📊 导出 Excel</button>
+    <button class="btn" onclick="window.open('/实时数据.json')">📄 查看原始JSON</button>
+    <span style="flex:1"></span>
+    <span style="color:#484f58;font-size:12px;display:flex;align-items:center;gap:4px;">📱 平台
+      <span class="plat-filter active" data-plat="all" onclick="setPlatformFilter('all')">全部</span>
+      <span class="plat-filter" data-plat="xiaohongshu" onclick="setPlatformFilter('xiaohongshu')">小红书</span>
+      <span class="plat-filter" data-plat="douyin" onclick="setPlatformFilter('douyin')">抖音</span>
+    </span>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card high">
+      <div class="number" id="highCount">0</div>
+      <div class="label">🔥 高意向</div>
+    </div>
+    <div class="stat-card medium">
+      <div class="number" id="mediumCount">0</div>
+      <div class="label">👀 中意向</div>
+    </div>
+    <div class="stat-card low">
+      <div class="number" id="lowCount">0</div>
+      <div class="label">💬 低意向</div>
+    </div>
+    <div class="stat-card possible">
+      <div class="number" id="possibleCount">0</div>
+      <div class="label">💭 可能意向</div>
+    </div>
+    <div class="stat-card post">
+      <div class="number" id="postCount">0</div>
+      <div class="label">📄 帖子数</div>
+    </div>
+    <div class="stat-card target">
+      <div class="number" id="totalComments">0</div>
+      <div class="label">💬 评论数</div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        <div class="progress-label" id="progressLabel">0 / 100 🔥 高意向</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <h2>📊 意向分布</h2>
+      <div class="chart-container"><canvas id="distChart"></canvas></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b949e">
+        <span>🔄 第 <span id="roundNum">0</span> 轮</span>
+        <span>📌 <span id="currentPost">--</span></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>📈 评分分布</h2>
+      <div class="chart-container"><canvas id="scoreChart"></canvas></div>
+    </div>
+
+    <div class="panel full-width">
+      <h2>🔥 高意向用户 <span class="badge" id="highBadge">0</span></h2>
+      <div class="table-scroll" id="highContainer">
+        <div class="empty-state">暂无数据</div>
+      </div>
+    </div>
+
+    <div class="panel full-width">
+      <h2>👀 中意向用户 <span class="badge" id="mediumBadge">0</span></h2>
+      <div class="table-scroll" id="mediumContainer">
+        <div class="empty-state">暂无数据</div>
+      </div>
+    </div>
+
+    <div class="panel full-width">
+      <h2>💭 可能意向（40天前） <span class="badge" id="possibleBadge">0</span></h2>
+      <div class="table-scroll" id="possibleContainer">
+        <div class="empty-state">暂无数据</div>
+      </div>
+    </div>
+
+    <div class="panel full-width">
+      <h2>📋 运行日志</h2>
+      <div class="log-list" id="logList">
+        <div class="entry"><span class="time">--</span>等待数据...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Charts =====
+let distChart, scoreChart;
+let _platformFilter = 'all';     // 当前选中的平台筛选
+let _platformLabels = {'xiaohongshu':'📱小红书','douyin':'🎬抖音'};
+
+function setPlatformFilter(plat) {
+  _platformFilter = plat;
+  document.querySelectorAll('.plat-filter').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-plat') === plat);
+  });
+  if (window._lastData) renderData(window._lastData);
+}
+
+function filterByPlatform(items) {
+  if (_platformFilter === 'all' || !items) return items;
+  return items.filter(u => {
+    const sp = u.source_platform || '';
+    return sp === _platformFilter;
+  });
+}
+
+function initCharts() {
+  distChart = new Chart(document.getElementById('distChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['🔥 高意向', '👀 中意向', '💭 可能意向'],
+      datasets: [{ data: [0,0,0], backgroundColor: ['#ff6b6b','#ffa94d','#6bcbff'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#8b949e', padding: 12, font: {size:11} } } }
+    }
+  });
+
+  scoreChart = new Chart(document.getElementById('scoreChart'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: '评分', data: [], backgroundColor: [], borderRadius: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 100, grid: { color: '#21262d' }, ticks: { color: '#484f58', font: {size:9} } },
+        y: { grid: { display: false }, ticks: { color: '#8b949e', font: {size:9} } }
+      }
+    }
+  });
+}
+
+function getColor(s) { return s >= 70 ? '#ff6b6b' : s >= 40 ? '#ffa94d' : '#6bcbff'; }
+function platTag(sp) { return ({xiaohongshu:'📕红',douyin:'🎬抖'})[sp]||'?'; }
+
+function fmtTime(t) {
+  if (!t) return '--';
+  if (typeof t === 'number' && t > 1000000000000) return new Date(t).toLocaleString('zh-CN');
+  if (typeof t === 'string' && t.length > 16) return t.substring(0, 16);
+  return String(t);
+}
+
+// ===== Load Data from JSON =====
+async function refreshData() {
+  try {
+    const resp = await fetch('/实时数据.json?_=' + Date.now());
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    renderData(data);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('statusBadge').textContent = '❌ ' + e.message;
+  }
+}
+
+function renderData(data) {
+  window._lastData = data;  // 存储给导出功能使用
+  const p = data.progress || {};
+  const high = filterByPlatform(data.high || []);
+  const medium = filterByPlatform(data.medium || []);
+  const possible = filterByPlatform(data.possible || []);
+  const low = filterByPlatform(data.low || []);
+  const logs = data.logs || [];
+
+  document.getElementById('statusBadge').textContent = data.status === 'running' ? '🟢 采集中' : data.status;
+  document.getElementById('updateInfo').textContent = '更新: ' + (data.updateTime || '--');
+  document.getElementById('highCount').textContent = high.length;
+  document.getElementById('mediumCount').textContent = medium.length;
+  document.getElementById('lowCount').textContent = low.length;
+  document.getElementById('possibleCount').textContent = possible.length;
+  document.getElementById('postCount').textContent = p.feedsScanned || 0;
+  document.getElementById('totalComments').textContent = p.totalComments || 0;
+  document.getElementById('roundNum').textContent = p.round || 0;
+  document.getElementById('currentPost').textContent = (p.currentPost || '').substring(0, 25) || '--';
+
+  // Progress
+  const target = p.highTarget || 100;
+  const percent = Math.min(100, (high.length / target) * 100);
+  document.getElementById('progressFill').style.width = percent + '%';
+  document.getElementById('progressLabel').textContent = `${high.length} / ${target} 🔥 高意向`;
+
+  document.getElementById('highBadge').textContent = high.length;
+  document.getElementById('mediumBadge').textContent = medium.length;
+  document.getElementById('possibleBadge').textContent = possible.length;
+
+  // Distribution chart
+  distChart.data.datasets[0].data = [high.length, medium.length, possible.length];
+  distChart.update();
+
+  // Score chart: top 12 users
+  const all = [...high, ...medium, ...low].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 12);
+  scoreChart.data.labels = all.map(u => '@' + (u.nickname || '?').substring(0, 8));
+  scoreChart.data.datasets[0].data = all.map(u => u.score || 0);
+  scoreChart.data.datasets[0].backgroundColor = all.map(u => getColor(u.score || 0));
+  scoreChart.update();
+
+  // Tables
+  renderTable('highContainer', high, true);
+  renderTable('mediumContainer', medium, false);
+  renderPossibleTable('possibleContainer', possible);
+
+  // Logs
+  const logEl = document.getElementById('logList');
+  logEl.innerHTML = logs.slice(-30).reverse().map(l => {
+    const m = l.match(/^\[([^\]]+)\]\s*(.*)/);
+    const t = m ? m[1] : '';
+    const msg = m ? m[2] : l;
+    return `<div class="entry"><span class="time">${t}</span>${msg}</div>`;
+  }).join('') || '<div class="entry"><span class="time">--</span>无</div>';
+}
+
+function renderTable(containerId, users, isHigh) {
+  const el = document.getElementById(containerId);
+  if (!users.length) {
+    el.innerHTML = '<div class="empty-state">暂无数据</div>';
+    return;
+  }
+
+  const sorted = [...users].sort((a, b) => (b.score || 0) - (a.score || 0));
+  let html = `<table><thead><tr>
+    <th style="width:30px">#</th>
+    <th style="width:80px">用户</th>
+    <th style="width:90px">小红书号</th>
+    <th style="width:50px">评分</th>
+    ${isHigh ? '<th style="width:40px">命中</th>' : ''}
+    <th>评论内容</th>
+    <th style="width:130px">时间</th>
+    <th>来源帖子</th>
+  </tr></thead><tbody>`;
+
+  sorted.forEach((u, i) => {
+    const s = u.score || 0;
+    const cls = isHigh ? 'high' : 'medium';
+    const matched = Array.isArray(u.matched) ? u.matched.join(',') : '';
+    const rid = u.red_id || '';
+    html += `<tr>
+      <td style="color:#484f58">${i + 1}</td>
+      <td><span class="nick">@${u.nickname || '?'}</span></td>
+      <td style="color:#d2a8ff;font-size:11px">${rid}</td>
+      <td><span class="level-tag ${cls}">${s}%</span></td>
+      ${isHigh ? `<td class="content-cell" title="${matched}">${matched.substring(0, 12)}</td>` : ''}
+      <td class="content-cell" title="${(u.content || '').replace(/"/g,'&quot;')}">${(u.content || '').substring(0, 40)}</td>
+      <td class="time-cell">${fmtTime(u.time)}</td>
+      <td style="text-align:center;font-size:10px;">${platTag(u.source_platform)}</td>
+      <td class="content-cell">${u.source_post || ''}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+function renderPossibleTable(containerId, users) {
+  const el = document.getElementById(containerId);
+  if (!users.length) {
+    el.innerHTML = '<div class="empty-state">暂无数据</div>';
+    return;
+  }
+
+  const sorted = [...users].sort((a, b) => (b.score || 0) - (a.score || 0));
+  let html = `<table><thead><tr>
+    <th style="width:30px">#</th>
+    <th style="width:100px">用户</th>
+    <th style="width:110px">小红书号</th>
+    <th style="width:50px">评分</th>
+    <th style="width:50px">原等级</th>
+    <th>评论内容</th>
+    <th style="width:130px">时间</th>
+    <th>来源帖子</th>
+  </tr></thead><tbody>`;
+
+  sorted.forEach((u, i) => {
+    const s = u.score || 0;
+    const ori = u._ori_level === 'high' ? '🔥高' : '🟡中';
+    const t = fmtTime(u.time);
+    html += `<tr>
+      <td style="color:#484f58">${i + 1}</td>
+      <td><span class="nick">@${u.nickname || '?'}</span></td>
+      <td style="color:#8b949e;font-size:11px">${u.red_id || ''}</td>
+      <td><span class="level-tag" style="background:rgba(139,148,158,0.15);color:#8b949e">${s}%</span></td>
+      <td>${ori}</td>
+      <td class="content-cell" title="${(u.content || '').replace(/"/g,'&quot;')}">${(u.content || '').substring(0, 40)}</td>
+      <td class="time-cell">${t}</td>
+      <td class="content-cell">${u.source_post || ''}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+// ===== 导出 CSV =====
+
+// ══════════════════════════════════════════
+//  统一导出函数（与表格表头完全一致）
+// ══════════════════════════════════════════
+
+function _fmt(u) {
+  // 兼容 content/text 字段名
+  const c = u.content || u.text || '';
+  const display = u.user_display || '';
+  const uid = u.user_id || '';
+  const author = u.video_author || '';
+  const kw = u.search_keyword || '';
+  const t = u.time || '';
+  const title = u.video_title || '';
+  const score = u.score || 0;
+  return { display, uid, c, author, kw, t, title, score };
+}
+
+function _lvTag(lv) {
+  if (lv === 'high') return '🔥 高意向';
+  if (lv === 'medium') return '👀 中意向';
+  return '💬 低意向';
+}
+
+function _allData() {
+  const data = typeof _data === 'function' ? _data() : _data;
+  // single city
+  const src = data;
+  const high = (src.high||[]).map(u => ({...u, _lv:'high'}));
+  const medium = (src.medium||[]).map(u => ({...u, _lv:'medium'}));
+  const low = (src.low||[]).map(u => ({...u, _lv:'low'}));
+  const possible = (src.possible||[]).map(u => ({...u, _lv:'low'}));
+  return [...high, ...medium, ...low, ...possible];
+}
+
+function exportCSV() {
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return `"${f.display}","${f.uid}","${f.author}","${_lvTag(u._lv)}","${f.score}%","${c}","${f.t}","${f.kw}","${f.title}"`;
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download = '中央空调意向用户_' + todayStr() + '.csv'; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ CSV 已下载');
+}
+
+
+function _exportName() { return '中央空调'; }
+function exportExcelJS() {
+  // 直接导出 CSV（Excel 打开 CSV 正常显示）
+  const all = _allData();
+  if (!all.length) { showToast('暂无数据'); return; }
+  const header = '昵称,抖音号,视频作者,意向等级,评分,评论内容,评论时间,搜索关键词,视频标题\n';
+  const rows = all.map(u => {
+    const f = _fmt(u);
+    const c = f.c.replace(/"/g,'""');
+    return '"' + f.display + '","' + f.uid + '","' + f.author + '","' + _lvTag(u._lv) + '","' + f.score + '%","' + c + '","' + f.t + '","' + f.kw + '","' + f.title + '"';
+  }).join('\n');
+  const blob = new Blob(['\ufeff' + header + rows], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const fname = _exportName() + '意向用户_' + todayStr() + '.csv';
+  a.download = fname; a.click();
+  URL.revokeObjectURL(blob); showToast('✅ Excel (CSV) 已下载');
+}
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position: 'fixed', bottom: '30px', left: '50%', transform: 'translateX(-50%)',
+    background: '#238636', color: '#fff', padding: '10px 24px', borderRadius: '8px',
+    fontSize: '14px', fontWeight: '600', zIndex: '9999',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+    transition: 'opacity 0.3s',
+  });
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+// ===== Auto Refresh =====
+initCharts();
+refreshData();
+setInterval(refreshData, 5000);
+
+// Store last data for exports
+const _origFetch = window.fetch;
+const _self = this;
+setInterval(() => {
+  // RefreshData already stores it internally
+}, 100);
+</script>
+</body>
+</html>

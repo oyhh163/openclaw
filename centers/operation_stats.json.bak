@@ -1,0 +1,5179 @@
+{
+  "platforms": {
+    "xiaohongshu": {
+      "search_times": 1,
+      "page_views": 0,
+      "comments_posted": 0,
+      "likes": 0,
+      "collections": 0,
+      "content_generations": 2,
+      "risk_triggers": 0,
+      "last_risk_time": null,
+      "last_risk_code": null,
+      "operations_log": [
+        {
+          "type": "search_times",
+          "time": "2026-05-17 01:51:30",
+          "extra": {
+            "keyword": "西安社保"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:39",
+          "extra": {
+            "task_id": "xiaohongshu_20260517213239"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-21 22:15:05",
+          "extra": {
+            "task_id": "xiaohongshu_20260521221505"
+          }
+        },
+        {
+          "time": "2026-06-05T22:13:23.419764",
+          "type": "task_run_state",
+          "extra": {
+            "count": 1,
+            "task_id": "task_2dd19ba8",
+            "event": "run_state",
+            "run_state": "running",
+            "task_type": "reply_comment",
+            "task_name": "回复评论测试任务",
+            "status": "ok"
+          }
+        },
+        {
+          "time": "2026-06-05T22:19:01.680368",
+          "type": "reply_comment",
+          "extra": {
+            "count": 3,
+            "task_id": "task_2dd19ba8",
+            "status": "ok",
+            "replied": 3,
+            "cycle": 1,
+            "account_nickname": "xiaohongshu 默认号"
+          }
+        },
+        {
+          "time": "2026-06-05T22:19:39.651375",
+          "type": "task_run_state",
+          "extra": {
+            "count": 1,
+            "task_id": "task_2dd19ba8",
+            "event": "run_state",
+            "run_state": "paused",
+            "task_type": "reply_comment",
+            "task_name": "回复评论测试任务",
+            "status": "ok"
+          }
+        },
+        {
+          "time": "2026-06-07T19:02:15.803652",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T19:10:46.343686",
+          "type": "task_run_state",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "event": "run_state",
+            "run_state": "running",
+            "task_type": "acquisition",
+            "task_name": "意向采集 · 北京代记账意向用户",
+            "status": "ok"
+          }
+        },
+        {
+          "time": "2026-06-07T23:42:27.610065",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:42:33.798527",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:42:43.124202",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:42:49.314928",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:42:55.497943",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:01.668921",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:07.849122",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:14.035515",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:20.213547",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:26.409859",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:32.593738",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:38.772478",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:44.949310",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:50.434764",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:43:56.665952",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:44:30.376808",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:44:36.582082",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:44:42.768578",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:44:48.953131",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:44:55.137371",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:01.317517",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:07.495024",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:13.686588",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:19.882002",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:26.066666",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:32.248182",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:38.520117",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:44.721797",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:50.906353",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:45:57.088285",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:03.401440",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:09.722906",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:16.021009",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:22.345191",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:28.660750",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:34.966002",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:41.271395",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:47.566262",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:46:53.876621",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:00.171134",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:06.460826",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:12.894051",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:19.178381",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:25.477966",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:31.785274",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:38.093657",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:44.483203",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:50.807029",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:47:57.118220",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:03.522322",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:09.853337",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:16.058641",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:22.268878",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:28.474216",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:34.776692",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:41.039426",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:47.246084",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:53.450960",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:48:59.653407",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:05.865715",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:12.079340",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:18.281498",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:24.486168",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:30.699778",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:36.920294",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:43.123378",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:49.331636",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:49:55.531486",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:02.004395",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:08.360490",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:14.706803",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:21.049412",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:27.393059",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:33.701918",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:40.019737",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:46.333229",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:52.727406",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:50:59.045819",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:05.356755",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:11.745171",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:18.290315",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:24.621679",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:31.401011",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:37.782934",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:44.137420",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:50.474374",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:51:56.846782",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:03.223794",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:09.563679",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:15.944323",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:22.439861",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:28.810903",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:35.170842",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:41.568109",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:47.972383",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:52:54.358340",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-07T23:53:00.886672",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:00:44.634540",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:00:50.968341",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:00:57.260674",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:01:06.207520",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:02:17.632157",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:02:37.734258",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:02:44.051337",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:02:50.262151",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:02:56.483426",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:02.684146",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:08.902371",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:15.110371",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:21.312450",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:27.521932",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:33.974163",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:40.376036",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:46.763048",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:53.125368",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:03:59.496182",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:05.875177",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:12.292509",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:18.687559",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:25.112966",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:31.525758",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:37.904495",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:44.277152",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:50.792260",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:04:57.193333",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:03.741192",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:10.284348",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:16.700134",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:23.249824",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:29.643376",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:36.056895",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:42.456756",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:48.833859",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:05:55.218422",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:01.615653",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:08.003271",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:14.407857",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:20.796179",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:27.183912",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:33.639337",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:40.108107",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:46.531809",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:53.003113",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:06:59.434695",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:05.834197",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:12.239747",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:18.669044",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:25.071057",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:31.475977",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:37.889177",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:07:44.305751",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:13.052425",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:19.279127",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:25.515735",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:31.728503",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:37.956288",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:44.188653",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:50.397871",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:19:58.196996",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:12.366044",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:18.576011",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:24.784090",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:31.002622",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:37.224483",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:43.446330",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:49.672301",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:20:55.909560",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:02.330883",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:08.798038",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:15.204332",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:21.619253",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:28.039777",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:34.439396",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:40.895503",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:47.304947",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:21:53.729244",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:00.143589",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:06.633664",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:13.053250",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:19.485154",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:25.907716",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:35.491057",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:41.910728",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:48.341244",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:22:54.764213",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:01.189678",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:07.614258",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:14.038881",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:20.495920",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:27.020158",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:33.485491",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:39.953343",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:46.377393",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:52.866911",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:23:59.313933",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:05.731547",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:12.196522",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:18.621653",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:25.078492",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:31.512679",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:37.938427",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:24:44.164322",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:21.837265",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:28.052337",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:34.285395",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:40.510684",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:46.761909",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:52.983945",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:31:59.203695",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:05.460554",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:11.684637",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:17.918303",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:24.151470",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:30.368967",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:36.601700",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:42.835243",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:49.058308",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:32:55.284373",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:01.521105",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:07.757305",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:13.979241",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:20.201121",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:26.426684",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:32.661757",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:39.059314",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:45.336743",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:33:57.768088",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:04.221711",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:10.678351",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:17.204105",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:23.754679",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:30.204287",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:36.653943",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:43.103706",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:49.553444",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:34:56.087244",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:02.543047",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:09.100858",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:21.603061",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:28.080864",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:34.538283",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:41.007617",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:47.479071",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:54.004416",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T00:35:58.414441",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T05:12:59.746802",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "ok",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T10:20:30.663416",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "ok",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:40:36.383627",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:40:42.685836",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:40:48.922469",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:40:55.244880",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:01.527279",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:07.785339",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:14.045445",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:20.311400",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:26.568249",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:32.912921",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:39.153978",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:45.483005",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:51.725013",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:41:57.992233",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:04.250999",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:10.518552",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:16.798665",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:23.054293",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:29.320681",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:35.580556",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:41.842167",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:48.073623",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:42:54.428463",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:00.679652",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:06.932937",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:13.187764",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:19.447644",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:25.736483",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:32.068053",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:38.351981",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:44.689574",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:50.951910",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:43:57.207368",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:03.458179",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:09.703179",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:15.994234",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:22.245477",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:28.502309",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:34.732603",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:40.979112",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:47.229512",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:53.464172",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:44:59.701934",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:05.933127",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:12.186784",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:18.430788",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:24.680179",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:30.932681",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        },
+        {
+          "time": "2026-06-08T13:45:37.181271",
+          "type": "acquisition",
+          "extra": {
+            "count": 1,
+            "task_id": "task_f6f4af93",
+            "status": "failed",
+            "runtime": "local"
+          }
+        }
+      ]
+    },
+    "douyin": {
+      "search_times": 50,
+      "page_views": 0,
+      "comments_posted": 0,
+      "likes": 0,
+      "content_generations": 1,
+      "risk_triggers": 0,
+      "last_risk_time": null,
+      "last_risk_code": null,
+      "operations_log": [
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 报价"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 家用中央空调 费用"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 大金 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 日立 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 美的 中央空调 一拖四"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 品牌 对比"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 避坑"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 11:40:32",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 三菱 电机"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 报价"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 家用中央空调 费用"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 大金 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 日立 中央空调"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 美的 中央空调 一拖四"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 品牌 对比"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 避坑"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 三菱 电机"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 一拖四 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 选购 攻略"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 预算"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 风管机 区别"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 一拖三 价格"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 中央空调 哪个牌子好"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:11:04",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 装修 中央空调 怎么选"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "http_error",
+            "label": "HTTP 请求异常",
+            "level": "mild",
+            "detail": "CDP Runtime.evaluate HTTP 404"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保代缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保托管"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代缴社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 个人交社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公司社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 企业社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 离职社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保断缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代记账"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 代理记账"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公司注册"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 注册公司 多少钱"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 营业执照 代办"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 人力资源外包"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 劳务派遣"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保开户"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 公积金代缴"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 企业服务"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 小微企业 社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 创业 注册公司"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保缴费基数"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 社保怎么交"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 自己交社保"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "captcha",
+            "label": "滑块验证码拦截",
+            "level": "mid",
+            "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid"
+          }
+        },
+        {
+          "type": "risk_trigger",
+          "time": "2026-05-17 12:13:02",
+          "extra": {
+            "code": "page_empty",
+            "label": "页面加载为空",
+            "level": "mild",
+            "detail": "搜索导航失败: 西安 无工作 社保"
+          }
+        },
+        {
+          "type": "risk_log",
+          "time": "2026-05-17 12:13:08",
+          "extra": {
+            "risk_log": [
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "http_error",
+                "label": "HTTP 请求异常",
+                "level": "mild",
+                "detail": "CDP Runtime.evaluate HTTP 404",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保代缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保托管",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代缴社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 个人交社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公司社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 企业社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 离职社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保断缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代记账",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 代理记账",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公司注册",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 注册公司 多少钱",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 营业执照 代办",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 人力资源外包",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 劳务派遣",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保开户",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 公积金代缴",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 企业服务",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 小微企业 社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 创业 注册公司",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保缴费基数",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 社保怎么交",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 自己交社保",
+                "url": ""
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "captcha",
+                "label": "滑块验证码拦截",
+                "level": "mid",
+                "detail": "检测到验证码页面: https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid",
+                "url": "https://cdn-tos-cn.bytedance.net/obj/archi/rmc-nocaptcha/1.0.0.17/index.html?aid=6383&h5_check_version=4.0.22&bd_version=1.0.0.17&h5_sdk_version=undefined&fp=verify_mp97s6sh_OKb76iGW_Xzyv_4N4i_8Hmf_NQ"
+              },
+              {
+                "time": "2026-05-17 12:13:02",
+                "type": "page_empty",
+                "label": "页面加载为空",
+                "level": "mild",
+                "detail": "搜索导航失败: 西安 无工作 社保",
+                "url": ""
+              }
+            ]
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:22",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:35",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:35:47",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:00",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:16",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-17 18:36:31",
+          "extra": {
+            "keyword": "大金 中央空调"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:39",
+          "extra": {
+            "task_id": "douyin_20260517213239"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:36:59",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:09",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:19",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:37:30",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:01",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:10",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:21",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:31",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:38:41",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:00",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:11",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:19",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:39:29",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:40:33",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:03",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:14",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:24",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:41:36",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:15",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:25",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:42:35",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:43:01",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 13:43:55",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:20",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:31",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:41",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:09:52",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:13:44",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:13:55",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:14:06",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:14:17",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:37",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:47",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:17:57",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:07",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:17",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:26",
+          "extra": {
+            "keyword": "大金 中央空调"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:35",
+          "extra": {
+            "keyword": "日立 中央空调"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:18:44",
+          "extra": {
+            "keyword": "格力 中央空调 价格"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:00",
+          "extra": {
+            "keyword": "中央空调 多少钱"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:10",
+          "extra": {
+            "keyword": "中央空调 报价"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:22",
+          "extra": {
+            "keyword": "中央空调 怎么选"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:33",
+          "extra": {
+            "keyword": "家用中央空调 费用"
+          }
+        },
+        {
+          "type": "search_times",
+          "time": "2026-05-18 21:22:43",
+          "extra": {
+            "keyword": "中央空调 安装 价格"
+          }
+        },
+        {
+          "time": "2026-06-06T19:10:05.269647",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」未登录抖音，截图返回空"
+          }
+        },
+        {
+          "time": "2026-06-06T19:25:20.782152",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」抖音扫码登录超时（5分钟），请重新开启任务。"
+          }
+        },
+        {
+          "time": "2026-06-06T20:21:54.773317",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」抖音扫码登录超时（5分钟），请重新开启任务。"
+          }
+        },
+        {
+          "time": "2026-06-06T20:40:32.128153",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」抖音扫码登录超时（5分钟），请重新开启任务。"
+          }
+        },
+        {
+          "time": "2026-06-06T21:01:35.457749",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」抖音扫码登录超时（5分钟），请重新开启任务。"
+          }
+        },
+        {
+          "time": "2026-06-06T21:26:29.843606",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "账号「bobo」抖音扫码登录超时（5分钟），请重新开启任务。"
+          }
+        },
+        {
+          "time": "2026-06-06T21:37:37.990935",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "error": "EOL while scanning string literal (ops.py, line 215)",
+            "account_nickname": "bobo"
+          }
+        },
+        {
+          "time": "2026-06-06T22:30:27.227994",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "failed",
+            "error": "EOL while scanning string literal (ops.py, line 228)",
+            "account_nickname": "bobo"
+          }
+        },
+        {
+          "time": "2026-06-07T19:00:02.560165",
+          "type": "publish",
+          "extra": {
+            "count": 1,
+            "task_id": "task_673987fd",
+            "status": "ok",
+            "project_id": "content-creation",
+            "project_name": "观徼科技推广内容创作",
+            "sub_task_id": "copywriting",
+            "sub_task_name": "文案自动编辑",
+            "account_nickname": "bobo",
+            "message": "【观徼科技推广内容创作 · 文案自动编辑】抖音发布完成: ** 你敢赌社保断缴吗？（bobo）"
+          }
+        }
+      ]
+    },
+    "pengyouquan": {
+      "content_generations": 2,
+      "risk_triggers": 0,
+      "operations_log": [
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 10:50:20",
+          "extra": {
+            "task_id": "pengyouquan_20260517105020"
+          }
+        },
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:40",
+          "extra": {
+            "task_id": "pengyouquan_20260517213240"
+          }
+        }
+      ]
+    },
+    "gongzhonghao": {
+      "content_generations": 1,
+      "risk_triggers": 0,
+      "operations_log": [
+        {
+          "type": "content_generations",
+          "time": "2026-05-17 21:32:41",
+          "extra": {
+            "task_id": "gongzhonghao_20260517213241"
+          }
+        }
+      ]
+    }
+  },
+  "total": {
+    "search_times": 51,
+    "page_views": 0,
+    "comments_posted": 0,
+    "content_generations": 6,
+    "risk_triggers": 0,
+    "risk_trigger": 113,
+    "risk_log": 1,
+    "task_run_state": 3,
+    "reply_comment": 3,
+    "publish": 9,
+    "acquisition": 297
+  },
+  "last_update": "2026-06-08 13:45:37",
+  "risk": {
+    "douyin": {
+      "total": 4,
+      "by_type": {
+        "page_empty": 4
+      },
+      "recent": [
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 多少钱」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:06",
+          "timestamp": 1779110526.477608
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 报价」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:16",
+          "timestamp": 1779110536.805203
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「中央空调 怎么选」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:28",
+          "timestamp": 1779110548.937436
+        },
+        {
+          "type": "page_empty",
+          "label": "页面加载为空",
+          "level": "mild",
+          "detail": "搜索「家用中央空调 费用」JS 提取结果为空",
+          "url": "",
+          "time": "2026-05-18 21:22:39",
+          "timestamp": 1779110559.697187
+        }
+      ],
+      "updateTime": "2026-05-18T21:22:39.699062"
+    }
+  }
+}

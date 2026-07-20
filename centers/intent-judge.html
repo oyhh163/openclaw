@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>鹰眼 · 智能意向追踪系统 · V2.3</title>
+<style>
+:root {
+  --c-tier-s: #ff4d4f;
+  --c-tier-a: #fa8c16;
+  --c-tier-b: #fadb14;
+  --c-tier-c: #52c41a;
+  --c-tier-d1: #8c8c8c;
+  --c-tier-d2: #bfbfbf;
+  --c-primary: #1890ff;
+  --c-primary-d: #096dd9;
+  --c-primary-l: #e6f7ff;
+  --c-success: #52c41a;
+  --c-warning: #faad14;
+  --c-danger: #ff4d4f;
+  --c-text: #1f1f1f;
+  --c-text-2: #595959;
+  --c-text-3: #8c8c8c;
+  --c-bg: #f0f2f5;
+  --c-bg-2: #fafbfc;
+  --c-border: #e4e7ed;
+  --c-border-2: #f0f0f0;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.06);
+  --shadow-lg: 0 6px 20px rgba(0,0,0,.08);
+  --sp-xs: 4px; --sp-sm: 8px; --sp-md: 16px; --sp-lg: 24px; --sp-xl: 32px;
+  --radius-sm: 4px; --radius: 6px; --radius-lg: 10px;
+  --header-h: 140px;
+  --tabs-h: 44px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  background: var(--c-bg); color: var(--c-text); font-size: 14px;
+  min-height: 100vh;
+  padding-bottom: var(--tabs-h);
+}
+
+/* ============== 顶栏 (sticky, 不 fixed) ============== */
+.header {
+  position: sticky; top: 0;
+  background: #fff;
+  border-bottom: 1px solid var(--c-border);
+  display: flex; align-items: center;
+  padding: 10px var(--sp-md);
+  gap: 8px;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  min-height: 56px;
+}
+.header h1 {
+  margin: 0; font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.header h1 .ver {
+  font-size: 11px; color: var(--c-primary);
+  background: var(--c-primary-l);
+  padding: 2px 6px; border-radius: 3px;
+  font-weight: 600;
+}
+.header .campaign-selector {
+  padding: 7px 12px; border: 1px solid var(--c-border); border-radius: var(--radius);
+  background: #fff; font-size: 13px; min-width: 200px; max-width: 280px;
+  transition: all .15s;
+  cursor: pointer;
+}
+.header .campaign-selector:hover { border-color: var(--c-primary); }
+.header .campaign-selector:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-l); }
+.header .campaign-display {
+  display: inline-flex; align-items: center; gap: 6px; justify-content: flex-start;
+  padding: 7px 14px; border: 1px solid var(--c-border); border-radius: var(--radius);
+  background: var(--c-primary-l, #e6f4ff); font-size: 13px; min-width: 120px; max-width: 360px;
+  color: var(--c-primary-d, #1677ff);
+  font-weight: 500;
+}
+.header .campaign-display .arrow {
+  margin-left: auto; opacity: 0.5; font-size: 11px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 16px; border: 1px solid var(--c-primary);
+  background: var(--c-primary); color: #fff;
+  border-radius: var(--radius); cursor: pointer; font-size: 13px;
+  transition: all .15s; white-space: nowrap;
+  font-weight: 500;
+}
+.btn:hover { background: var(--c-primary-d); border-color: var(--c-primary-d); }
+.btn.secondary { background: #fff; color: var(--c-primary); }
+.btn.secondary:hover { background: var(--c-primary-l); }
+.btn.ghost { background: transparent; border-color: var(--c-border); color: var(--c-text-2); }
+.btn.ghost:hover { background: var(--c-bg-2); color: var(--c-text); border-color: var(--c-text-3); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.success { background: var(--c-success); border-color: var(--c-success); }
+.btn.success:hover { background: #389e0d; border-color: #389e0d; }
+
+.stats-bar {
+  display: flex; gap: 4px; margin-left: auto; flex-wrap: nowrap;
+  font-size: 11px;
+  overflow-x: auto;
+  max-width: 45vw;
+  align-self: flex-end;
+  padding-bottom: 4px;
+}
+.stats-bar::-webkit-scrollbar { height: 3px; }
+.stats-bar::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 2px; }
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 8px; background: var(--c-bg-2); border-radius: 10px;
+  border: 1px solid var(--c-border-2);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.stat-pill .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.stat-pill .num { font-weight: 600; color: var(--c-text); }
+
+/* ============== Tab 导航 (固定在底部) ============== */
+.tabs {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--tabs-h);
+  display: flex; background: #fff; border-top: 1px solid var(--c-border);
+  padding: 0 var(--sp-lg);
+  z-index: 100;
+  box-shadow: 0 -1px 4px rgba(0,0,0,.04);
+}
+.tab {
+  padding: 0 var(--sp-lg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  border-top: 2px solid transparent;
+  color: var(--c-text-2);
+  user-select: none; transition: all 0.15s;
+  font-size: 13px; font-weight: 500;
+  margin-top: -1px;
+  position: relative;
+}
+.tab:hover { color: var(--c-primary); }
+.tab.active {
+  color: var(--c-primary); border-top-color: var(--c-primary);
+}
+.tab .badge {
+  display: inline-block; margin-left: 4px;
+  background: var(--c-bg); color: var(--c-text-2);
+  padding: 1px 6px; border-radius: 8px;
+  font-size: 11px; font-weight: 600;
+}
+.tab.active .badge { background: var(--c-primary-l); color: var(--c-primary); }
+
+.tab-content { padding: var(--sp-lg); }
+
+/* ============== 卡片 / 容器 ============== */
+.container { max-width: 1600px; margin: 0 auto; }
+
+.toolbar {
+  display: flex; align-items: center; gap: var(--sp-sm);
+  background: #fff; padding: var(--sp-md); border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  margin-bottom: var(--sp-md);
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.toolbar .left { display: flex; align-items: center; gap: var(--sp-sm); flex: 1; flex-wrap: wrap; }
+.toolbar .right { display: flex; align-items: center; gap: var(--sp-sm); }
+.toolbar label { color: var(--c-text-2); font-size: 12px; }
+.toolbar select, .toolbar input {
+  padding: 6px 10px; border: 1px solid var(--c-border); border-radius: var(--radius);
+  font-size: 13px; background: #fff; transition: all .15s;
+}
+.toolbar select:hover, .toolbar input:hover { border-color: var(--c-primary); }
+.toolbar select:focus, .toolbar input:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-l); }
+.toolbar .count {
+  color: var(--c-text-3); font-size: 12px;
+  margin-left: auto;
+}
+
+/* ============== 多维筛选条 ============== */
+.filter-bar {
+  display: flex; align-items: center; gap: var(--sp-md);
+  background: #fff; padding: 12px 16px; border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  margin-bottom: var(--sp-md);
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.filter-group {
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap;
+}
+.filter-group > label {
+  color: var(--c-text-2); font-size: 12px; font-weight: 500;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 10px; border-radius: 14px;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--c-border);
+  background: #fff;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+  user-select: none;
+}
+.filter-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.filter-chip.active { font-weight: 600; }
+.filter-group .count {
+  color: var(--c-text-3); font-size: 12px;
+  background: var(--c-bg-2);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+
+/* ============== 数据卡片 (新主视图) ============== */
+.lead-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: var(--sp-md);
+}
+.lead-card {
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-md);
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+  display: flex; flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+.lead-card:hover {
+  border-color: var(--c-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.lead-card .top {
+  display: flex; align-items: center; gap: var(--sp-sm);
+  margin-bottom: var(--sp-sm);
+}
+.lead-card .top .id {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px; color: var(--c-text-3);
+  background: var(--c-bg);
+  padding: 2px 6px; border-radius: 3px;
+}
+.lead-card .top .id:hover { color: var(--c-primary); background: var(--c-primary-l); }
+.lead-card .top .platform {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 3px;
+  font-size: 11px; font-weight: 500;
+  background: var(--c-bg-2); color: var(--c-text-2);
+  border: 1px solid var(--c-border-2);
+}
+.lead-card .top .spacer { flex: 1; }
+
+.lead-card .who {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--c-text);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.lead-card .who a { color: var(--c-primary); text-decoration: none; }
+.lead-card .who a:hover { text-decoration: underline; }
+.lead-card .who .uid { color: var(--c-text-3); font-weight: 400; font-size: 11px; }
+
+.lead-card .content {
+  background: var(--c-bg-2);
+  border-left: 3px solid var(--c-primary);
+  padding: var(--sp-sm) var(--sp-md);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 13px; line-height: 1.6;
+  color: var(--c-text);
+  margin: var(--sp-sm) 0;
+  max-height: 80px;
+  overflow: hidden;
+  position: relative;
+}
+.lead-card .content::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 20px;
+  background: linear-gradient(to bottom, transparent, var(--c-bg-2));
+}
+
+.lead-card .meta {
+  display: flex; gap: var(--sp-sm); flex-wrap: wrap;
+  font-size: 11px; color: var(--c-text-3);
+  margin-bottom: var(--sp-sm);
+}
+.lead-card .meta .item {
+  display: inline-flex; align-items: center; gap: 3px;
+}
+
+.lead-card .tags {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  margin-bottom: var(--sp-sm);
+  min-height: 22px;
+}
+.lead-card .tags .tag {
+  display: inline-block; padding: 1px 7px;
+  background: var(--c-primary-l); color: var(--c-primary);
+  border-radius: 3px;
+  font-size: 11px; font-weight: 500;
+}
+
+.lead-card .summary {
+  font-size: 12px; color: var(--c-text-2);
+  padding: var(--sp-sm);
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: var(--radius);
+  margin-bottom: var(--sp-sm);
+  line-height: 1.5;
+}
+.lead-card .summary .label {
+  font-weight: 600; color: #ad6800;
+  font-size: 11px;
+  display: block; margin-bottom: 2px;
+}
+
+.lead-card .scores {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  font-size: 11px;
+  margin-bottom: var(--sp-sm);
+}
+.lead-card .scores .score {
+  background: var(--c-bg-2);
+  padding: 4px 6px;
+  border-radius: 3px;
+  text-align: center;
+}
+.lead-card .scores .score .v {
+  display: block;
+  font-size: 13px; font-weight: 700;
+  color: var(--c-text);
+  margin-top: 1px;
+}
+.lead-card .scores .score.danger .v { color: var(--c-danger); }
+.lead-card .scores .score.success .v { color: var(--c-success); }
+.lead-card .scores .score.warning .v { color: var(--c-warning); }
+
+.lead-card .actions {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  padding-top: var(--sp-sm);
+  border-top: 1px solid var(--c-border-2);
+  margin-top: auto;
+}
+.lead-card .actions .fb-btn {
+  padding: 4px 10px; font-size: 11px;
+  border: 1px solid var(--c-border);
+  background: #fff; border-radius: 3px;
+  cursor: pointer; transition: all .15s;
+  color: var(--c-text-2);
+}
+.lead-card .actions .fb-btn:hover {
+  background: var(--c-primary); color: #fff; border-color: var(--c-primary);
+}
+.lead-card .actions .fb-btn.success {
+  background: var(--c-success); color: #fff; border-color: var(--c-success);
+}
+
+/* V2.7: Tier 徽章改为 inline 显示在卡片首行 (与 id 并列), 避免覆盖反馈状态 */
+.tier-corner {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 8px;
+  font-size: 12px; font-weight: 700; color: #fff;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+  min-width: 26px;
+  text-align: center;
+}
+/* tier-S/A/B/C/D1/D2: 给 tier-corner 和 tier-badge 共用 (背景色 + 文字色) */
+.tier-S  { background: var(--c-tier-s); }
+.tier-A  { background: var(--c-tier-a); }
+.tier-B  { background: var(--c-tier-b); color: #333; }
+.tier-C  { background: var(--c-tier-c); }
+.tier-D1 { background: var(--c-tier-d1); }
+.tier-D2 { background: var(--c-tier-d2); color: #333; }
+
+.tier-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; color: #fff;
+}
+
+.real-result {
+  display: inline-block; padding: 2px 7px;
+  border-radius: 3px; font-size: 11px; font-weight: 600;
+}
+.real-result.deal { background: #f6ffed; color: var(--c-success); border: 1px solid #b7eb8f; }
+.real-result.lost { background: #fff1f0; color: var(--c-danger); border: 1px solid #ffa39e; }
+
+/* ============== 表格 (次要视图, 精判日志用) ============== */
+.data-table {
+  width: 100%; border-collapse: collapse; background: #fff;
+  border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+}
+.data-table th, .data-table td {
+  padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--c-border-2);
+}
+.data-table th {
+  background: var(--c-bg-2); font-weight: 600; color: var(--c-text-2);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.data-table tbody tr { transition: background .1s; cursor: pointer; }
+.data-table tbody tr:hover { background: var(--c-bg-2); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+.empty {
+  padding: 60px 20px; text-align: center; color: var(--c-text-3);
+  background: #fff; border-radius: var(--radius-lg);
+  border: 1px dashed var(--c-border);
+}
+.empty .icon { font-size: 36px; margin-bottom: var(--sp-sm); opacity: 0.5; }
+
+/* ============== 统计卡片 ============== */
+.cards-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-md); margin-bottom: var(--sp-md);
+}
+.stat-card {
+  background: #fff; padding: var(--sp-md); border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-sm);
+  transition: all .15s;
+}
+.stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.stat-card h3 { margin: 0 0 var(--sp-sm); font-size: 12px; color: var(--c-text-3); font-weight: 500; }
+.stat-card .big { font-size: 28px; font-weight: 700; color: var(--c-text); line-height: 1.1; }
+.stat-card .sub { font-size: 11px; color: var(--c-text-3); margin-top: 4px; }
+
+.acc-bar { display: flex; height: 6px; background: var(--c-bg); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.acc-bar-fill { background: var(--c-success); transition: width .3s; }
+
+.hint-box {
+  background: var(--c-primary-l);
+  border: 1px solid #91d5ff;
+  padding: var(--sp-sm) var(--sp-md);
+  border-radius: var(--radius);
+  font-size: 12px; color: var(--c-primary-d);
+  margin-bottom: var(--sp-md);
+}
+
+/* ============== Toast ============== */
+.toast {
+  position: fixed; top: 80px; right: 20px;
+  padding: 10px 18px; background: #fff;
+  border: 1px solid var(--c-border);
+  border-left: 4px solid var(--c-success);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  animation: slideIn 0.2s ease;
+  font-size: 13px;
+}
+.toast.success { border-left-color: var(--c-success); color: var(--c-text); }
+.toast.error { border-left-color: var(--c-danger); color: var(--c-danger); }
+.toast.warn { border-left-color: var(--c-warning); color: var(--c-warning); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ============== 加载中 ============== */
+.loading {
+  display: flex; align-items: center; justify-content: center;
+  padding: 60px 20px; color: var(--c-text-3);
+  background: #fff; border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  gap: var(--sp-sm);
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--c-border);
+  border-top-color: var(--c-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============== 顶部精判进度条 (V2.7) ============== */
+#judge-top-strip { animation: slideDown 0.25s ease; }
+@keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ============== 原始数据 tab (V2.7) ============== */
+.raw-toolbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px;
+  background: #fafbfc;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.raw-stats { font-size: 12px; color: #666; }
+.raw-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+}
+.raw-table thead th {
+  background: #fafafa;
+  padding: 10px 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #555;
+  font-size: 12px;
+  border-bottom: 1px solid #e8e8e8;
+  white-space: nowrap;
+}
+.raw-table tbody td {
+  padding: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+.raw-table tbody tr:hover { background: #f5f9ff; }
+.raw-table tbody tr:last-child td { border-bottom: none; }
+.tier-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ============== 内联筛选模块 (V2.7, 全部塞进 header 一行) ============== */
+.inline-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;  /* 顶到 header 右侧, 让 logo / 活动名 / 意向追踪 优先占左侧 */
+  padding-left: 12px;
+  border-left: 1px solid #eee;
+}
+.inline-filter-bar .ifb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.inline-filter-bar .ifb-label {
+  font-size: 11px;
+  color: #999;
+  flex-shrink: 0;
+}
+.inline-filter-bar .ifb-divider {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: #e8e8e8;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.filter-chips-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.filter-chip-inline {
+  padding: 3px 8px;
+  border: 1px solid var(--c-border);
+  background: #fff;
+  border-radius: 12px;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s;
+  user-select: none;
+  white-space: nowrap;
+}
+.filter-chip-inline:hover { border-color: var(--c-primary); }
+.filter-chip-inline.active {
+  background: var(--c-primary);
+  color: #fff;
+  border-color: var(--c-primary);
+}
+.filter-chip-inline .count {
+  font-size: 10px;
+  opacity: 0.7;
+  padding: 0 2px;
+}
+
+/* ============== 筛选抽屉 (V2.4, 已废弃, 保留 CSS 兼容) ============== */
+.filter-drawer-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); z-index: 1000;
+  display: none; opacity: 0; transition: opacity 0.2s;
+}
+.filter-drawer-overlay.open { display: block; opacity: 1; }
+.filter-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 420px; max-width: 90vw;
+  background: #fff; z-index: 1001;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+  display: none; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.25s;
+}
+.filter-drawer.open { display: flex; transform: translateX(0); }
+.filter-drawer-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--c-border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fafbfc;
+}
+.filter-drawer-header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.filter-drawer-close {
+  background: none; border: none; font-size: 22px; cursor: pointer; color: #999;
+  padding: 0; line-height: 1; width: 28px; height: 28px;
+}
+.filter-drawer-close:hover { color: #333; }
+.filter-drawer-body {
+  flex: 1; overflow-y: auto; padding: 16px 20px;
+}
+.filter-section {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 16px;
+}
+.filter-section:last-child { border-bottom: none; }
+.filter-section-title {
+  font-size: 12px; font-weight: 600; color: #999;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+}
+.filter-section-title .clear-section {
+  font-size: 11px; color: var(--c-primary); cursor: pointer; font-weight: 400;
+  text-transform: none; letter-spacing: 0;
+}
+.filter-section-title .clear-section:hover { text-decoration: underline; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chip-modern {
+  padding: 5px 10px; border: 1px solid var(--c-border); background: #fff;
+  border-radius: 16px; font-size: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: all 0.15s; user-select: none;
+}
+.filter-chip-modern:hover { border-color: var(--c-primary); }
+.filter-chip-modern.active {
+  background: var(--c-primary); color: #fff; border-color: var(--c-primary);
+}
+.filter-chip-modern .count {
+  font-size: 10px; opacity: 0.7; padding: 0 2px;
+}
+.filter-drawer-footer {
+  padding: 12px 20px; border-top: 1px solid var(--c-border);
+  display: flex; gap: 8px; justify-content: flex-end; background: #fafbfc;
+}
+.filter-drawer-footer .btn { padding: 8px 18px; font-size: 13px; }
+.campaign-select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--c-border);
+  border-radius: 6px; font-size: 13px; background: #fff;
+}
+
+/* ============== 移动端适配 ============== */
+@media (max-width: 768px) {
+  .header { padding: 0 var(--sp-md); gap: var(--sp-sm); flex-wrap: wrap; height: auto; min-height: var(--header-h); padding-top: var(--sp-sm); padding-bottom: var(--sp-sm); }
+  body { padding-top: 100px; }
+  .header h1 { font-size: 16px; }
+  .stats-bar { width: 100%; }
+  .lead-grid { grid-template-columns: 1fr; }
+  .tab-content { padding: var(--sp-md); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button id="btn-back" onclick="history.length > 1 ? history.back() : (location.href='/intent-center.html')" style="padding:6px 12px;background:#fff;color:#475569;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s;" onmouseover="this.style.background='#f1f5f9';this.style.borderColor='#94a3b8';" onmouseout="this.style.background='#fff';this.style.borderColor='#cbd5e1';" title="返回上一级 (从哪来回哪去)">← 返回意向明细</button>
+  <h1>🦅 鹰眼 · 智能意向追踪系统 <span class="ver">V2.7</span></h1>
+  <span id="campaign-display" class="campaign-display">加载中…</span>
+  <div style="display:flex;gap:4px;margin-left:12px;">
+    <a id="nav-rules-link" href="/intent-rules.html" style="padding:6px 14px;background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 100%);color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 2px 6px rgba(124,58,237,0.3);transition:all .2s;" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 10px rgba(124,58,237,0.45)';" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 6px rgba(124,58,237,0.3)';">📐 判断规则</a>
+  </div>
+  <button class="btn success" id="btn-run">⚡ 意向追踪</button>
+  <!-- 评审工单入口已隐藏 -->
+  <!-- V2.7: 单行内联筛选栏 (4 维度 + 清除 + 条数, 全在一行) -->
+  <div class="inline-filter-bar" id="inline-filter-bar">
+    <span class="ifb-group">
+      <span class="ifb-label">🏙️</span>
+      <span class="filter-chips-row" id="filter-cities-row"><span style="color:#bbb;font-size:12px;">(加载中…)</span></span>
+    </span>
+    <span class="ifb-divider"></span>
+    <span class="ifb-group">
+      <span class="ifb-label">📡</span>
+      <span class="filter-chips-row" id="filter-platforms-row"><span style="color:#bbb;font-size:12px;">(加载中…)</span></span>
+    </span>
+    <span class="ifb-divider"></span>
+    <span class="ifb-group">
+      <span class="ifb-label">🎯</span>
+      <span class="filter-chips-row" id="filter-tiers-row"><span style="color:#bbb;font-size:12px;">(加载中…)</span></span>
+    </span>
+    <span class="ifb-divider"></span>
+    <span class="ifb-group">
+      <span class="ifb-label">🧠</span>
+      <span class="filter-chips-row" id="filter-summary-row"><span style="color:#bbb;font-size:12px;">(加载中…)</span></span>
+    </span>
+    <button class="btn ghost inline-clear" onclick="clearAllFiltersInline()" style="padding:3px 8px;font-size:11px;margin-left:auto;">清除筛选</button>
+  </div>
+</div>
+
+<nav class="tabs" id="tab-nav"></nav>
+<main class="tab-content" id="tab-content">
+  <div class="container">
+    <div class="loading"><div class="spinner"></div>加载中…</div>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+
+// =====================================================================
+// 1. API 抽象层
+// =====================================================================
+const API = {
+  base: '/api/centers/intent',
+  async _req(method, path, body) {
+    const token = localStorage.getItem('openclaw_token') || '';
+    const opts = {
+      method,
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(this.base + path, opts);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  },
+  runJudge(campaignId, limit = 200, leadIds) {
+    const body = { campaign_id: campaignId, limit };
+    if (Array.isArray(leadIds) && leadIds.length) body.lead_ids = leadIds;
+    return this._req('POST', '/judge/run', body);
+  },
+  runJudgeLeads(campaignId, scope = 'unjudged', leadIds) {
+    const body = { campaign_id: campaignId, scope };
+    if (Array.isArray(leadIds) && leadIds.length) body.lead_ids = leadIds;
+    return this._req('POST', '/judge/run-leads', body);
+  },
+  getJudgeProgress(runId) {
+    return this._req('GET', '/judge/run-progress?run_id=' + encodeURIComponent(runId));
+  },
+  listLeads(campaignId, opts = {}) {
+    const p = new URLSearchParams();
+    if (campaignId) p.set('campaign_id', campaignId);
+    if (opts.tier) p.set('tier', opts.tier);
+    if (opts.page) p.set('page', opts.page);
+    if (opts.page_size) p.set('page_size', opts.page_size);
+    if (opts.source_id) p.set('source_id', opts.source_id);
+    if (opts.include_all) p.set('include_all', '1');
+    return this._req('GET', '/judge/leads?' + p.toString());
+  },
+  listCampaigns() { return this._req('GET', '/campaigns'); },
+  submitFeedback(payload) { return this._req('POST', '/feedback/submit', payload); },
+  getFeedbackStats(campaignId) {
+    const p = campaignId ? '?campaign_id=' + encodeURIComponent(campaignId) : '';
+    return this._req('GET', '/feedback/stats' + p);
+  },
+};
+
+const State = {
+  campaignId: '',
+  currentTab: 'upgrade',  // V2.7: 默认显示「🎯 意向追踪」tab (精判后)
+  filters: { tier: '', source_id: '', summary: '' },  // summary: 'ok' (真实 AI 摘要) / 'degraded' (降级/占位)
+  leads: [],
+  allLeads: [],  // 该活动全量 leads (用于 chip 计数, 不受 tier 过滤影响)
+  rawLeads: [],  // 「原始数据」tab 用, 包含未分析 + low 级别的 lead (server 端 include_all=1)
+  upgradeLeads: [],  // 「🎯 意向追踪」tab 用, 只含已精判 lead (S+A+B+C+D1+D2)
+  stats: null,
+  showCity: true,  // 全数据集 city 是否需要展示 (单一 city 时隐藏)
+  pagination: { page: 1, pageSize: 24 },  // 翻页 + 每页大小
+};
+
+const TIER_COLORS = { S: 'tier-S', A: 'tier-A', B: 'tier-B', C: 'tier-C', D1: 'tier-D1', D2: 'tier-D2' };
+const TIER_ACTIONS = { S: '1h 内电话', A: '当天重点', B: '3天培育', C: '14天 nurture', D1: '永久删除', D2: '180天冷库' };
+const TIER_ORDER = ['S', 'A', 'B', 'C', 'D1', 'D2'];
+
+// 数据源/平台映射 (后端 intent_runs 没有 source_platform 列, fallback 用 source_id)
+const SOURCE_MAP = {
+  bj: { name: '北京', emoji: '🏛️', color: '#c41e3a' },
+  xa: { name: '西安', emoji: '🏯', color: '#8b4513' },
+  sh: { name: '上海', emoji: '🌆', color: '#1e90ff' },
+  gz: { name: '广州', emoji: '🌸', color: '#ff69b4' },
+  sz: { name: '深圳', emoji: '🌴', color: '#2e8b57' },
+  cd: { name: '成都', emoji: '🐼', color: '#daa520' },
+  hz: { name: '杭州', emoji: '🍵', color: '#20b2aa' },
+  nj: { name: '南京', emoji: '🏛️', color: '#9370db' },
+  tj: { name: '天津', emoji: '🎡', color: '#4682b4' },
+  cq: { name: '重庆', emoji: '🌶️', color: '#dc143c' },
+  wh: { name: '武汉', emoji: '🌊', color: '#4169e1' },
+  jn: { name: '济南', emoji: '⛰️', color: '#2f4f4f' },
+  zz: { name: '郑州', emoji: '🚂', color: '#ff8c00' },
+  cs: { name: '长沙', emoji: '🌟', color: '#ff4500' },
+};
+const PLATFORM_MAP = {
+  xiaohongshu: { name: '小红书', emoji: '📕', color: '#ff2442' },
+  douyin:      { name: '抖音',   emoji: '🎵', color: '#000000' },
+  kuaishou:    { name: '快手',   emoji: '⚡', color: '#fe2c55' },
+};
+
+function inferSource(s) {
+  if (!s) return null;
+  const k = String(s).toLowerCase();
+  return SOURCE_MAP[k] || { name: k.toUpperCase(), emoji: '📍', color: '#999' };
+}
+
+function inferPlatform(s) {
+  if (!s) return null;
+  const k = String(s).toLowerCase();
+  return PLATFORM_MAP[k] || { name: k, emoji: '🌐', color: '#999' };
+}
+
+// AI 摘要质量分类: 'ok' (真实摘要) / 'degraded' (降级/占位) / 'empty' (无摘要, 如 C/D1 未精判)
+function summaryCat(l) {
+  if (!l) return 'empty';
+  const raw = l.judge_summary;
+  // 兼容服务端可能返回 summary / judge_summary / null
+  const s = (raw !== undefined && raw !== null) ? String(raw).trim() : '';
+  if (!s) return 'empty';
+  // 占位文案: 含 "降级" / "LLM" / "漏返回" / "LLM 关闭" 等
+  if (/降级|LLM\s*关闭|漏返回|跳过|fallback|placeholder/i.test(s)) return 'degraded';
+  // 真实摘要至少 10 个字符
+  if (s.length < 10) return 'degraded';
+  return 'ok';
+}
+
+function buildPostLink(l) {
+  if (!l.note_id) return null;
+  const id = String(l.note_id);
+  if (id.startsWith('http')) return id;
+  // 优先用 source_id 推断
+  const src = String(l.source_id || '').toLowerCase();
+  // 注: 真实场景需要更精确的 platform 字段, 此处先按 source_id 猜主流平台
+  return `https://www.douyin.com/search/${encodeURIComponent(id)}`;
+}
+
+function buildUserProfileLink(l) {
+  if (!l.user_id) return null;
+  const uid = encodeURIComponent(l.user_id);
+  const src = String(l.source_id || '').toLowerCase();
+  return `https://www.douyin.com/user/${uid}`;
+}
+
+function sourceBadge(sourceId) {
+  const s = inferSource(sourceId);
+  if (!s) return '';
+  return `<span class="platform" style="background:${s.color}15;color:${s.color};border-color:${s.color}30;">${s.emoji} ${s.name}</span>`;
+}
+
+function platformBadge(platform) {
+  const s = inferPlatform(platform);
+  if (!s) return '';
+  return `<span class="platform" style="background:${s.color}15;color:${s.color};border-color:${s.color}30;">${s.emoji} ${s.name}</span>`;
+}
+
+// =====================================================================
+// 2. 工具函数
+// =====================================================================
+function el(html) { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, kind = 'success') {
+  const t = el(`<div class="toast ${kind}">${esc(msg)}</div>`);
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .2s'; setTimeout(() => t.remove(), 200); }, 2500);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('已复制'); }
+  catch (e) { toast('复制失败', 'error'); }
+}
+
+// =====================================================================
+// 3. 评审工单跳转 (完整 lead 信息 → URL 参数)
+// =====================================================================
+function goReviewTicket(lead) {
+  const params = new URLSearchParams();
+  params.set('lead_id', lead.id);
+  if (lead.campaign_id) params.set('campaign_id', lead.campaign_id);
+  if (lead.source_id) params.set('source_id', lead.source_id);
+  if (lead.user_id) params.set('user_id', lead.user_id);
+  if (lead.nickname) params.set('nickname', lead.nickname);
+  if (lead.content) params.set('content', lead.content);
+  if (lead.note_id) params.set('note_id', lead.note_id);
+  if (lead.source_post) params.set('source_post', lead.source_post);
+  if (lead.search_keyword) params.set('search_keyword', lead.search_keyword);
+  if (lead.time_text) params.set('time_text', lead.time_text);
+  if (lead.likes != null) params.set('likes', lead.likes);
+  if (lead.score != null) params.set('score', lead.score);
+  if (lead.judge_tier) params.set('tier', lead.judge_tier);
+  if (lead.real_result) params.set('real_result', lead.real_result);
+  window.open('/review-ticket.html?' + params.toString(), '_blank');
+}
+
+// data-lead 序列化 (放 tr 上, 方便点击跳转)
+function leadToAttr(lead) {
+  return JSON.stringify({
+    id: lead.id, campaign_id: lead.campaign_id, source_id: lead.source_id,
+    city: lead.city, platform: lead.platform,
+    user_id: lead.user_id, nickname: lead.nickname,
+    content: lead.content, note_id: lead.note_id, source_post: lead.source_post,
+    search_keyword: lead.search_keyword, time_text: lead.time_text, likes: lead.likes,
+    score: lead.score, judge_tier: lead.judge_tier, real_result: lead.real_result,
+  });
+}
+
+function goReviewTicketByCard(cardEl) {
+  const raw = cardEl.dataset.lead;
+  if (!raw) return;
+  try { goReviewTicket(JSON.parse(raw)); } catch (e) { toast('解析失败', 'error'); }
+}
+
+// =====================================================================
+// 4. Tab 注册
+// =====================================================================
+// V2.7: 新增「📋 原始数据」tab — 显示活动所有 lead 原始字段, 方便快速浏览 + 批量意向追踪
+// V2.7: 新增「🎯 意向追踪」tab — 显示所有已精判 lead (S+A+B+C+D1+D2), 方便看追踪结果
+// 删了 list-all/list-high/list-low 三个 leads 列表 tab (用顶部内联筛选栏统一管)
+const TABS = [
+  { id: 'upgrade',   name: '🎯 意向追踪',   render: renderUpgradeLeads },
+  { id: 'raw',       name: '📋 原始数据',   render: renderRawLeads },
+  { id: 'stats',     name: '📊 反馈统计',   render: renderStats },
+  { id: 'feedback',  name: '✏️ 快速反馈',   render: renderFeedback },
+  { id: 'logs',      name: '📋 精判日志',   render: renderLogs },
+];
+
+// =====================================================================
+// 5. 渲染层 - 卡片视图 (主)
+// =====================================================================
+function renderLeadCard(l) {
+  // 城市: city 字段 (bj/xa/...) → 城市 emoji
+  // 平台: platform 字段 (douyin/xiaohongshu/...) → 平台 emoji
+  const cityInfo = inferSource(l.city || l.source_id);
+  const platInfo = inferPlatform(l.platform);
+  const cityBadge = (State.showCity !== false) ? sourceBadge(l.city || l.source_id) : '';
+  const platBadge = platformBadge(l.platform);
+  const profileLink = buildUserProfileLink(l);
+  const postLink = buildPostLink(l);
+  const tierClass = TIER_COLORS[l.judge_tier] || '';
+  // V2.7.1: 显示完整 24 位 user_id (接口数据正确, 不再截断到 12 位)
+  const userIdFull = l.user_id ? String(l.user_id) : '';
+
+  const userHtml = profileLink
+    ? `<a href="${profileLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(l.nickname || '匿名')}</a>`
+    : esc(l.nickname || '匿名');
+  const uidHtml = userIdFull ? `<span class="uid">· ${esc(userIdFull)}</span>` : '';
+
+  const time = l.time_text || l.judge_at || '';
+  const kw = l.search_keyword ? `#${esc(l.search_keyword)}` : '';
+  const likes = l.likes != null ? `❤️ ${l.likes}` : '';
+  const postHtml = postLink
+    ? `<a href="${postLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原帖 ↗</a>`
+    : (l.source_post ? `<span title="${esc(l.source_post)}">${esc(l.source_post.slice(0, 16))}</span>` : '');
+
+  const tags = (l.judge_tags || []);
+  const summary = l.judge_summary || '';
+  const realResHtml = l.real_result
+    ? `<span class="real-result ${l.real_result === '成交' ? 'deal' : 'lost'}">${esc(l.real_result)}</span>`
+    : '';
+
+  // 评分 4 维度
+  const scoreDemand = l.judge_demand || '-';
+  const scoreUrgency = l.judge_urgency || '-';
+  const scoreConfidence = (l.judge_confidence || 0).toFixed(2);
+  const scoreContact = l.judge_contact_openness || '-';
+
+  return `<div class="lead-card" data-lead='${esc(leadToAttr(l))}'>
+    <div class="top">
+      <span class="id" title="点击复制 lead ID" onclick="event.stopPropagation();copy('${l.id}')">#${l.id}</span>
+      ${l.judge_tier ? `<span class="tier-corner ${tierClass}" title="等级 · ${l.judge_tier}">${l.judge_tier}</span>` : ''}
+      ${cityBadge}
+      ${platBadge}
+      <span class="spacer"></span>
+      ${realResHtml}
+    </div>
+    <div class="who">${userHtml}${uidHtml}</div>
+    <div class="content">${esc(l.content || '(无内容)')}</div>
+    <div class="meta">
+      ${time ? `<span class="item">🕐 ${esc(time)}</span>` : ''}
+      ${kw ? `<span class="item">${kw}</span>` : ''}
+      ${likes ? `<span class="item">${likes}</span>` : ''}
+      ${postHtml ? `<span class="item">${postHtml}</span>` : ''}
+    </div>
+    ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '<div class="tags"></div>'}
+    ${summary ? `<div class="summary"><span class="label">💡 AI 摘要</span>${esc(summary)}</div>` : ''}
+    <div class="scores">
+      <div class="score"><span>需求</span><span class="v">${scoreDemand}</span></div>
+      <div class="score warning"><span>紧迫</span><span class="v">${scoreUrgency}</span></div>
+      <div class="score success"><span>联系</span><span class="v">${scoreContact}</span></div>
+      <div class="score"><span>把握</span><span class="v">${scoreConfidence}</span></div>
+    </div>
+    <div class="actions" onclick="event.stopPropagation()">
+      ${['成交', '未成交', '失联', '已找竞品', '价格太高', '暂无需求', '信息错误'].map(r =>
+        `<button class="fb-btn ${l.real_result === r ? 'success' : ''}" onclick="submitFb(${l.id},'${r}')">${r}</button>`
+      ).join('')}
+      <!-- 评审工单入口已隐藏 -->
+    </div>
+  </div>`;
+}
+
+function renderLeadsGrid(leads) {
+  if (!leads || !leads.length) {
+    // 智能提示: API 返回 0 条, 让用户知道该活动没数据
+    const campName = State._currentCampaignName || '(当前活动)';
+    const tips = State.allLeads && State.allLeads.length === 0
+      ? `<div style="font-size:13px;margin-top:12px;color:#666;line-height:1.6;">
+           <div>📭 当前活动 <b>${esc(campName)}</b> 暂无 leads 数据</div>
+           <div style="margin-top:8px;color:#999;">• 请到「<b>意向数据明细</b>」页确认数据是否已拉取</div>
+           <div style="color:#999;">• 或检查该活动的 source_id 是否有效</div>
+         </div>`
+      : `<div style="font-size:12px;margin-top:8px;color:#999;">试试切换活动, 或先意向追踪</div>`;
+    return `<div class="empty"><div class="icon">📭</div><div>暂无数据</div>${tips}</div>`;
+  }
+  // 翻页: 按 State.pagination 切片
+  const { page, pageSize } = State.pagination;
+  const totalPages = Math.max(1, Math.ceil(leads.length / pageSize));
+  if (page > totalPages) State.pagination.page = totalPages;
+  const p = State.pagination.page;
+  const start = (p - 1) * pageSize;
+  const slice = leads.slice(start, start + pageSize);
+  const grid = `<div class="lead-grid">${slice.map(renderLeadCard).join('')}</div>`;
+  const pager = renderPagination(leads.length, p, pageSize);
+  return grid + pager;
+}
+
+// 翻页控件 + 每页大小
+function renderPagination(total, page, pageSize) {
+  if (total === 0) return '';
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  // 页码按钮 (最多 7 个)
+  const btn = (label, p, opts = {}) => {
+    const disabled = opts.disabled ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : '';
+    return `<button class="page-btn" ${disabled} onclick="gotoPage(${p})" style="padding:4px 10px;border:1px solid var(--c-border);background:#fff;border-radius:4px;cursor:pointer;font-size:12px;min-width:32px;">${label}</button>`;
+  };
+  let pageBtns = '';
+  // 简单分页: 首页 + 上一页 + 当前页 + 邻居 + 下一页 + 尾页
+  const maxBtns = 7;
+  let startP = Math.max(1, page - Math.floor(maxBtns / 2));
+  let endP = Math.min(totalPages, startP + maxBtns - 1);
+  if (endP - startP + 1 < maxBtns) startP = Math.max(1, endP - maxBtns + 1);
+  if (startP > 1) pageBtns += btn('«', 1) + '<span style="color:#999;font-size:12px;">…</span>';
+  for (let i = startP; i <= endP; i++) {
+    const isCur = i === page;
+    pageBtns += `<button class="page-btn" onclick="gotoPage(${i})" style="padding:4px 10px;border:1px solid ${isCur ? 'var(--c-primary)' : 'var(--c-border)'};background:${isCur ? 'var(--c-primary)' : '#fff'};color:${isCur ? '#fff' : 'var(--c-text)'};border-radius:4px;cursor:pointer;font-size:12px;min-width:32px;font-weight:${isCur ? 600 : 400};">${i}</button>`;
+  }
+  if (endP < totalPages) pageBtns += '<span style="color:#999;font-size:12px;">…</span>' + btn('»', totalPages);
+
+  const sizeOpts = [12, 24, 48, 96];
+  const sizeSel = `<select onchange="setPageSize(parseInt(this.value))" style="padding:4px 8px;border:1px solid var(--c-border);border-radius:4px;font-size:12px;background:#fff;">
+    ${sizeOpts.map(s => `<option value="${s}" ${s === pageSize ? 'selected' : ''}>${s} / 页</option>`).join('')}
+  </select>`;
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:12px 4px;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        ${btn('‹ 上一页', page - 1, { disabled: page <= 1 })}
+        ${pageBtns}
+        ${btn('下一页 ›', page + 1, { disabled: page >= totalPages })}
+        <span style="color:#666;font-size:12px;margin-left:8px;">共 ${total} 条 · 第 ${page}/${totalPages} 页</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="color:#666;font-size:12px;">每页</span>
+        ${sizeSel}
+      </div>
+    </div>
+  `;
+}
+
+function gotoPage(p) {
+  if (!p || p < 1) return;
+  State.pagination.page = p;
+  refreshTab();
+  // 滚到 grid 顶部
+  document.getElementById('leads-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setPageSize(s) {
+  State.pagination.pageSize = s;
+  State.pagination.page = 1;  // 切换每页大小回到首页
+  refreshTab();
+}
+
+// 多维度筛选条 (城市 + 平台)
+// 注意: chip 列表基于 State.allLeads (全量) 计算, 计数稳定不因 tier 切换而变
+// 当前 leads 用于: (1) 决定 chip 高亮 active; (2) 显示 "X 条" 当前条数
+// V2.4: 老的 filter bar 已删除, 改为统一在「筛选抽屉」里管理
+function renderFilterBar(leads, mode) {
+  return '';
+  // 1. 收集全量 leads 里的 city + platform + AI 摘要质量 计数 (跨 tier/city/platform 不变)
+  const baseLeads = (State.allLeads && State.allLeads.length) ? State.allLeads : leads;
+  const cityCount = {};
+  const platformCount = {};
+  const summaryCount = { ok: 0, degraded: 0, empty: 0 };
+  baseLeads.forEach(l => {
+    const city = l.city || l.source_id;
+    const plat = l.platform;
+    if (city) cityCount[city] = (cityCount[city] || 0) + 1;
+    if (plat) platformCount[plat] = (platformCount[plat] || 0) + 1;
+    summaryCount[summaryCat(l)]++;
+  });
+  const cityList = Object.keys(cityCount).sort((a, b) => cityCount[b] - cityCount[a]);
+  const platList = Object.keys(platformCount).sort((a, b) => platformCount[b] - platformCount[a]);
+
+  // 2. 计算当前筛选状态
+  const activeCities = State.filters.cities || [];
+  const activePlatforms = State.filters.platforms || [];
+  const activeSummary = State.filters.summary || '';
+
+  // 3. 渲染 chip 列表
+  const cityChips = cityList.length === 0
+    ? '<span style="color:var(--c-text-3);font-size:12px;">无数据</span>'
+    : cityList.map(sid => {
+        const s = inferSource(sid);
+        const isActive = activeCities.length === 0 || activeCities.includes(sid);
+        return `<span class="filter-chip ${isActive ? 'active' : ''}" onclick="toggleCity('${esc(sid)}')" style="${isActive ? `background:${s.color};color:#fff;border-color:transparent;` : `color:${s.color};border-color:${s.color}40;`}">
+          ${s.emoji} ${s.name} <span style="opacity:0.7;margin-left:4px;">${cityCount[sid]}</span>
+        </span>`;
+      }).join('');
+
+  const platformChips = platList.length === 0
+    ? '<span style="color:var(--c-text-3);font-size:12px;">无数据</span>'
+    : platList.map(sid => {
+        const s = inferPlatform(sid);
+        const isActive = activePlatforms.length === 0 || activePlatforms.includes(sid);
+        return `<span class="filter-chip ${isActive ? 'active' : ''}" onclick="togglePlatform('${esc(sid)}')" style="${isActive ? `background:${s.color};color:#fff;border-color:transparent;` : `color:${s.color};border-color:${s.color}40;`}">
+          ${s.emoji} ${s.name} <span style="opacity:0.7;margin-left:4px;">${platformCount[sid]}</span>
+        </span>`;
+      }).join('');
+
+  // AI 摘要 chip: 已识别 / 降级 两个 chip (空摘要 - 通常是 C/D1 未精判 - 不展示)
+  const SUM_CHIP = {
+    ok:        { name: '已识别', emoji: '✨', color: '#52c41a' },
+    degraded:  { name: '降级',   emoji: '⚠️', color: '#fa8c16' },
+  };
+  const summaryChips = (summaryCount.ok + summaryCount.degraded) === 0
+    ? '<span style="color:var(--c-text-3);font-size:12px;">无数据</span>'
+    : ['ok', 'degraded'].filter(k => summaryCount[k] > 0).map(k => {
+        const s = SUM_CHIP[k];
+        const isActive = activeSummary === k;
+        return `<span class="filter-chip ${isActive ? 'active' : ''}" onclick="toggleSummary('${k}')" style="${isActive ? `background:${s.color};color:#fff;border-color:transparent;` : `color:${s.color};border-color:${s.color}40;`}">
+          ${s.emoji} ${s.name} <span style="opacity:0.7;margin-left:4px;">${summaryCount[k]}</span>
+        </span>`;
+      }).join('');
+
+  const hasFilter = (State.filters.cities && State.filters.cities.length > 0) || (State.filters.platforms && State.filters.platforms.length > 0) || (State.filters.summary);
+
+  // 城市 chip: 仅当 ≥2 个不同城市时才显示 (单一城市没筛选意义)
+  const showCityGroup = cityList.length >= 2;
+  return `<div class="filter-bar">
+    ${showCityGroup ? `<div class="filter-group">
+      <label>🏙️ 城市:</label>
+      ${cityChips}
+    </div>` : ''}
+    <div class="filter-group">
+      <label>📱 平台:</label>
+      ${platformChips}
+    </div>
+    <div class="filter-group">
+      <label>🧠 AI 摘要:</label>
+      ${summaryChips}
+    </div>
+    <div class="filter-group" style="margin-left:auto;">
+      ${hasFilter ? `<button class="btn ghost" style="padding:2px 10px;font-size:11px;" onclick="clearAllFilters()">清除筛选</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function toggleCity(sid) {
+  // V2.4: 已废弃, 改用 openFilterDrawer
+  console.warn('toggleCity 已废弃, 请用筛选抽屉');
+}
+
+function togglePlatform(sid) {
+  console.warn('togglePlatform 已废弃, 请用筛选抽屉');
+}
+
+function toggleSummary(cat) {
+  console.warn('toggleSummary 已废弃, 请用筛选抽屉');
+}
+
+function clearAllFilters() {
+  // V2.4: 改用抽屉的 clearAllDrawerFilters
+  State.filters.cities = [];
+  State.filters.platforms = [];
+  State.filters.tier = '';
+  State.filters.source_id = '';
+  State.filters.summary = '';
+  refreshStats();
+  refreshTab();
+  toast('已清除所有筛选', 'success');
+}
+
+function applyCityPlatformFilter(leads) {
+  const cities = State.filters.cities || [];
+  const platforms = State.filters.platforms || [];
+  const summaryFilter = State.filters.summary || '';
+  return leads.filter(l => {
+    const city = l.city || l.source_id;
+    if (cities.length > 0 && !cities.includes(city)) return false;
+    if (platforms.length > 0 && !platforms.includes(String(l.platform || '').toLowerCase())) return false;
+    if (summaryFilter && summaryCat(l) !== summaryFilter) return false;
+    return true;
+  });
+}
+
+// =====================================================================
+// 6. 渲染层 - 各 tab
+// =====================================================================
+// 默认: 展示该活动所有 leads (S+A+B+C+D1+D2 全展示), 用 stats bar 的 tier pill 客户端筛选
+// forceReload=true → 重新拉全量 (初次进入 / 活动切换 / 意向追踪后)
+// forceReload=false → 复用 State.allLeads 客户端重过滤 (切 tier / 点 chip), 保留 filter-bar 不闪烁
+async function renderListAll(forceReload = false) {
+  const container = document.getElementById('tab-content');
+  // 初次加载或强制刷新: 显示 loading
+  if (forceReload || !State.allLeads || !State.allLeads.length) {
+    container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载全部 leads…</div></div>`;
+  } else {
+    // 二次过滤: 在 grid 区域加 loading, filter-bar 保留
+    const gridEl = document.getElementById('leads-grid');
+    if (gridEl) gridEl.innerHTML = `<div class="loading" style="grid-column:1/-1;"><div class="spinner"></div>筛选中…</div>`;
+  }
+  try {
+    if (forceReload || !State.allLeads || !State.allLeads.length) {
+      const r = await API.listLeads(State.campaignId, { page_size: 500, include_all: 1 });
+      State.allLeads = r.leads || [];
+    }
+    const baseLeads = State.allLeads;
+    const tierArr = Array.isArray(State.filters.tier) ? State.filters.tier : (State.filters.tier ? [State.filters.tier] : []);
+    let leads = baseLeads.filter(l => {
+      if (tierArr.length > 0) return tierArr.includes(l.judge_tier);
+      return true;  // 默认: 全 tier 都显示
+    });
+    leads = applyCityPlatformFilter(leads);
+    if (tierArr.length === 0) {
+      leads.sort((a, b) => TIER_ORDER.indexOf(a.judge_tier) - TIER_ORDER.indexOf(b.judge_tier));
+    }
+    State.leads = leads;
+    // 计算全数据集的 city 唯一值, 决定是否展示 city badge / city filter
+    const allCities = new Set(baseLeads.map(l => l.city || l.source_id));
+    State.showCity = allCities.size >= 2;
+    container.innerHTML = `<div class="container">
+      <div id="leads-grid">${renderLeadsGrid(leads)}</div>
+    </div>`;
+    // 同步刷新顶部内联筛选模块 (chip 计数 + 当前条数)
+    if (typeof renderFilterModule === 'function') renderFilterModule();
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+async function renderListHigh(forceReload = false) {
+  const container = document.getElementById('tab-content');
+  if (forceReload || !State.allLeads || !State.allLeads.length) {
+    container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载意向数据…</div></div>`;
+  } else {
+    const gridEl = document.getElementById('leads-grid');
+    if (gridEl) gridEl.innerHTML = `<div class="loading" style="grid-column:1/-1;"><div class="spinner"></div>筛选中…</div>`;
+  }
+  try {
+    if (forceReload || !State.allLeads || !State.allLeads.length) {
+      const r = await API.listLeads(State.campaignId, { page_size: 500, include_all: 1 });
+      State.allLeads = r.leads || [];
+    }
+    const baseLeads = State.allLeads;
+    const tierArr = Array.isArray(State.filters.tier) ? State.filters.tier : (State.filters.tier ? [State.filters.tier] : []);
+    let leads = baseLeads.filter(l => {
+      if (tierArr.length > 0) return tierArr.includes(l.judge_tier);
+      return ['S', 'A', 'B'].includes(l.judge_tier);
+    });
+    leads = applyCityPlatformFilter(leads);
+    if (tierArr.length === 0) {
+      leads.sort((a, b) => TIER_ORDER.indexOf(a.judge_tier) - TIER_ORDER.indexOf(b.judge_tier));
+    }
+    State.leads = leads;
+    const allCities = new Set(baseLeads.map(l => l.city || l.source_id));
+    State.showCity = allCities.size >= 2;
+    container.innerHTML = `<div class="container">
+      
+      <div id="leads-grid">${renderLeadsGrid(leads)}</div>
+    </div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+// V2.7: 「🎯 意向追踪」tab — 卡片模式 (用 renderLeadsGrid 复用主列表卡片 UI)
+//       只显示已精判 lead (S+A+B+C+D1+D2)
+async function renderUpgradeLeads(forceReload = false) {
+  const container = document.getElementById('tab-content');
+  if (forceReload || !State.upgradeLeads || !State.upgradeLeads.length) {
+    container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载意向追踪数据…</div></div>`;
+  } else {
+    container.innerHTML = `<div class="container"><div class="loading" style="grid-column:1/-1;"><div class="spinner"></div>筛选中…</div></div>`;
+  }
+  try {
+    if (forceReload || !State.upgradeLeads || !State.upgradeLeads.length) {
+      // 拉已精判 (status=ok/ok_repaired) — 注意: 这是 V2.6 默认行为, 不用 include_all
+      const r = await API.listLeads(State.campaignId, { page_size: 2000 });
+      State.upgradeLeads = r.leads || [];
+      // V2.7: 同步到 State.allLeads, 让顶部 city/platform chip 有数据
+      State.allLeads = r.leads || [];
+      if (typeof renderFilterModule === 'function') renderFilterModule();
+    }
+    const baseLeads = State.upgradeLeads;
+    // 空状态
+    if (!baseLeads || baseLeads.length === 0) {
+      const campName = State._currentCampaignName || State.campaignId || '(当前活动)';
+      container.innerHTML = `
+        <div class="container">
+          <div class="empty" style="padding:40px 20px;">
+            <div class="icon" style="font-size:48px;">🔥</div>
+            <div style="font-size:16px;color:#333;margin-top:8px;"><b>${esc(campName)}</b> 暂无精判后数据</div>
+            <div style="font-size:13px;margin-top:16px;color:#666;line-height:1.8;text-align:left;max-width:560px;margin-left:auto;margin-right:auto;">
+              <div>📌 <b>说明:</b>本 tab 只显示 LLM 精判过的 lead (含 S/A/B/C/D1/D2 所有等级)</div>
+              <div style="margin:8px 0;color:#888;">当前还没有任何 lead 跑过精判模型, 请先到「<b>📋 原始数据</b>」tab 选 lead 意向追踪</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    // V2.7: 应用顶部 chip 筛选 (city/platform/tier/summary)
+    const filtered = applyCityPlatformFilter(baseLeads);
+    // 额外按 tier 过滤 (chip 切换)
+    const tierArr = Array.isArray(State.filters.tier) ? State.filters.tier : (State.filters.tier ? [State.filters.tier] : []);
+    const leads = tierArr.length > 0 ? filtered.filter(l => tierArr.includes(l.judge_tier)) : filtered;
+    // V2.7.1: 计算全数据集的 city 唯一值, 决定是否展示 city badge (单一 city 时隐藏)
+    const allCities = new Set(leads.map(l => l.city || l.source_id));
+    State.showCity = allCities.size >= 2;
+    // 翻页: 升级 tab 复用 State.pagination (跟主列表共用, 切 tab 时记住)
+    // V2.7: 升级 tab 用 State.pagination, 切换 tab 时由 initCampaignSelector 重置
+    const gridHtml = renderLeadsGrid(leads);
+    container.innerHTML = `<div class="container">${gridHtml}</div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+function reloadUpgradeLeads() {
+  renderUpgradeLeads(true);
+}
+
+// V2.7: 「📋 原始数据」tab — 表格样式列出所有 lead 原始字段
+// 用途: 1) 快速浏览活动所有 lead (含未分析的 + low 级别)
+//       2) 批量选中 → 意向追踪 ("意向追踪")
+async function renderRawLeads(forceReload = false) {
+  const container = document.getElementById('tab-content');
+  if (forceReload || !State.rawLeads || !State.rawLeads.length) {
+    container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载原始数据…</div></div>`;
+  } else {
+    container.innerHTML = `<div class="container"><div class="loading" style="grid-column:1/-1;"><div class="spinner"></div>筛选中…</div></div>`;
+  }
+  try {
+    if (forceReload || !State.rawLeads || !State.rawLeads.length) {
+      const r = await API.listLeads(State.campaignId, { page_size: 2000, include_all: 1 });
+      State.rawLeads = r.leads || [];
+    }
+    const baseLeads = State.rawLeads;
+    // V2.7: 0 条数据时显示明确空状态
+    if (!baseLeads || baseLeads.length === 0) {
+      const campName = State._currentCampaignName || State.campaignId || '(当前活动)';
+      container.innerHTML = `
+        <div class="container">
+          <div class="empty" style="padding:40px 20px;">
+            <div class="icon" style="font-size:48px;">📦</div>
+            <div style="font-size:16px;color:#333;margin-top:8px;"><b>${esc(campName)}</b> 暂无原始数据</div>
+            <div style="font-size:13px;margin-top:16px;color:#666;line-height:1.8;text-align:left;max-width:560px;margin-left:auto;margin-right:auto;">
+              <div>📌 <b>可能原因:</b></div>
+              <div style="margin:6px 0 6px 18px;color:#888;">
+                • 数据源 json 文件 <b>还没拉取</b> (来源: <code style="background:#f5f5f5;padding:1px 5px;border-radius:3px;">/企业/实时数据.json</code>)<br>
+                • 或 source_id 配错 (当前 source_id: <code style="background:#f5f5f5;padding:1px 5px;border-radius:3px;">${esc(State.sourceId || '(未选)')}</code>)<br>
+                • 或活动根本没启动数据采集
+              </div>
+              <div>💡 <b>建议操作:</b></div>
+              <div style="margin:6px 0 0 18px;color:#888;">
+                • 切换到 <b>📊 反馈统计</b> 确认采集情况<br>
+                • 回到「<b>活动管理</b>」配置正确的 <b>source_id</b> 和 <b>data_url</b><br>
+                • 在「<b>采集中心</b>」启动该活动的数据采集任务<br>
+                • 或切换到有数据的活动 (例 <code style="background:#f5f5f5;padding:1px 5px;border-radius:3px;">社保意向用户</code> 有 509 条)
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    // 顶部操作栏: 全选/反选, 批量意向追踪, 计数
+    const tableHtml = `
+      <div class="raw-toolbar">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="raw-select-all" onchange="toggleSelectAllRaw(this.checked)">
+          <span style="font-size:12px;color:#666;">全选</span>
+        </label>
+        <button class="btn success" onclick="batchRejudgeSelectedRaw()" id="raw-batch-btn" disabled>
+          ⚡ 批量意向追踪 (意向追踪) <span id="raw-selected-count" style="opacity:0.7;margin-left:4px;">0</span>
+        </button>
+        <span class="raw-stats">
+          共 <b id="raw-total-count">${baseLeads.length}</b> 条 ·
+          已分析 <b id="raw-analyzed-count" style="color:#52c41a;">${baseLeads.filter(l => l.judge_tier && (l.judge_tier === 'S' || l.judge_tier === 'A' || l.judge_tier === 'B' || l.judge_tier === 'C' || l.judge_tier === 'D1' || l.judge_tier === 'D2')).length}</b> ·
+          未分析 <b id="raw-pending-count" style="color:#ff7a45;">${baseLeads.filter(l => !l.judge_tier).length}</b>
+        </span>
+        <span style="margin-left:auto;font-size:11px;color:#999;">💡 提示: 勾选后点击「批量意向追踪」可对所选 lead 重新跑 AI 评级</span>
+      </div>
+      <table class="raw-table">
+        <thead>
+          <tr>
+            <th style="width:32px;"></th>
+            <th style="width:60px;">ID</th>
+            <th style="width:90px;">城市/源</th>
+            <th style="width:90px;">平台</th>
+            <th style="width:100px;">等级</th>
+            <th style="width:90px;">状态</th>
+            <th>用户</th>
+            <th>内容</th>
+            <th style="width:140px;">时间</th>
+            <th style="width:120px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${baseLeads.map(l => {
+            const tier = l.judge_tier || '';
+            const tierClass = TIER_COLORS[tier] || '';
+            // V2.7: 状态判断 — 优先用 judge_tier (tier 存在=已分析), 配合 judge_status
+            let stInfo;
+            if (tier) {
+              stInfo = { c: '#52c41a', t: '✓ 已分析' };
+            } else if (l.judge_status === 'skipped') {
+              stInfo = { c: '#faad14', t: '⊘ 跳过' };
+            } else if (l.judge_status === 'failed') {
+              stInfo = { c: '#ff4d4f', t: '✗ 失败' };
+            } else {
+              stInfo = { c: '#bfbfbf', t: '— 未分析' };
+            }
+            return `<tr data-lead-id="${l.id}">
+              <td><input type="checkbox" class="raw-row-cb" value="${l.id}" onchange="onRawRowChange()"></td>
+              <td>#${l.id}</td>
+              <td>${esc(l.city || l.source_id || '-')}</td>
+              <td>${(() => { const s = inferPlatform(l.platform); return s.emoji + ' ' + esc(s.name); })()}</td>
+              <td>${tier ? `<span class="tier-badge ${tierClass}" title="已分析 · ${tier} 级">${tier}</span>` : '<span style="color:#bfbfbf;" title="未分析">—</span>'}</td>
+              <td><span style="color:${stInfo.c};font-size:12px;">${stInfo.t}</span></td>
+              <td>${esc(l.nickname || '-')}</td>
+              <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(l.content)}">${esc(l.content || '-')}</td>
+              <td style="font-size:11px;color:#999;">${esc(l.time_text || l.judge_at || '-')}</td>
+              <td>
+                <button class="fb-btn" style="padding:2px 6px;font-size:10px;" onclick="singleRejudgeRaw(${l.id})" title="重新意向追踪">⚡ 重判</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+    container.innerHTML = `<div class="container">${tableHtml}</div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+// 全选/反选
+function toggleSelectAllRaw(checked) {
+  document.querySelectorAll('.raw-row-cb').forEach(cb => cb.checked = checked);
+  onRawRowChange();
+}
+
+// 单选变化时, 重新算选中数, 启用/禁用批量按钮
+function onRawRowChange() {
+  const checked = document.querySelectorAll('.raw-row-cb:checked').length;
+  document.getElementById('raw-selected-count').textContent = checked;
+  const btn = document.getElementById('raw-batch-btn');
+  if (btn) btn.disabled = checked === 0;
+}
+
+// 单个重判
+function singleRejudgeRaw(lid) {
+  if (!confirm(`确定对 lead #${lid} 重新意向追踪?`)) return;
+  // V2.7: 复用 openJudgeRunModal 的 scope='explicit'
+  if (typeof openJudgeRunModal === 'function') {
+    openJudgeRunModal();
+    setTimeout(() => {
+      // 模拟选 explicit 模式
+      const explicitRadio = document.querySelector('input[name="jmodal-scope"][value="explicit"]');
+      if (explicitRadio) {
+        explicitRadio.checked = true;
+        explicitRadio.dispatchEvent(new Event('change'));
+      }
+      // 写入 lead id
+      const idsInput = document.getElementById('jmodal-lead-ids');
+      if (idsInput) {
+        idsInput.value = String(lid);
+        idsInput.dispatchEvent(new Event('input'));
+      }
+    }, 100);
+  } else {
+    toast('意向追踪 modal 未初始化', 'error');
+  }
+}
+
+// 批量意向追踪 (用现有的 modal + scope=explicit)
+function batchRejudgeSelectedRaw() {
+  const ids = Array.from(document.querySelectorAll('.raw-row-cb:checked')).map(cb => parseInt(cb.value));
+  if (ids.length === 0) { toast('请先勾选 lead', 'warn'); return; }
+  if (ids.length > 200) { toast(`一次最多 200 条, 当前选了 ${ids.length}`, 'warn'); return; }
+  if (!confirm(`将对 ${ids.length} 条 lead 意向追踪, 预计耗时 ${Math.ceil(ids.length * 1.5)}s, 继续?`)) return;
+  if (typeof openJudgeRunModal === 'function') {
+    openJudgeRunModal();
+    setTimeout(() => {
+      const explicitRadio = document.querySelector('input[name="jmodal-scope"][value="explicit"]');
+      if (explicitRadio) {
+        explicitRadio.checked = true;
+        explicitRadio.dispatchEvent(new Event('change'));
+      }
+      const idsInput = document.getElementById('jmodal-lead-ids');
+      if (idsInput) {
+        idsInput.value = ids.join(',');
+        idsInput.dispatchEvent(new Event('input'));
+      }
+    }, 100);
+  } else {
+    toast('意向追踪 modal 未初始化', 'error');
+  }
+}
+
+async function renderListLow(forceReload = false) {
+  const container = document.getElementById('tab-content');
+  if (forceReload || !State.allLeads || !State.allLeads.length) {
+    container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载低意向 leads…</div></div>`;
+  } else {
+    const gridEl = document.getElementById('leads-grid');
+    if (gridEl) gridEl.innerHTML = `<div class="loading" style="grid-column:1/-1;"><div class="spinner"></div>筛选中…</div>`;
+  }
+  try {
+    if (forceReload || !State.allLeads || !State.allLeads.length) {
+      const r = await API.listLeads(State.campaignId, { page_size: 500, include_all: 1 });
+      State.allLeads = r.leads || [];
+    }
+    const baseLeads = State.allLeads;
+    const tierArr = Array.isArray(State.filters.tier) ? State.filters.tier : (State.filters.tier ? [State.filters.tier] : []);
+    let leads = baseLeads.filter(l => {
+      if (tierArr.length > 0) return tierArr.includes(l.judge_tier);
+      return ['C', 'D1', 'D2'].includes(l.judge_tier);
+    });
+    leads = applyCityPlatformFilter(leads);
+    const allCities = new Set(baseLeads.map(l => l.city || l.source_id));
+    State.showCity = allCities.size >= 2;
+    if (leads.length === 0) {
+      container.innerHTML = `<div class="container">
+        
+        <div class="empty" style="text-align:left;padding:40px 48px;">
+          <div class="icon">🌱</div>
+          <div style="font-size:18px;font-weight:600;margin:12px 0;color:var(--c-text-2);">低意向 / 过滤区暂无数据</div>
+          <div style="color:var(--c-text-3);font-size:14px;line-height:1.8;max-width:600px;">
+            V2.3 精判流水线对 C/D1/D2 lead <b>不入库</b> (level=high/medium 才入库).
+            <br><br>
+            <b>业务逻辑</b>:
+            <ul style="margin:8px 0;padding-left:24px;">
+              <li><b>C 级 (弱意向)</b> - 14天 nurture 培育池, 后续再触发再入库</li>
+              <li><b>D1 (黑名单)</b> - 永久删除, 永不接触</li>
+              <li><b>D2 (已购)</b> - 180天冷库, 暂不打扰</li>
+            </ul>
+            <br>
+            <b>如需查看</b>: 切换到「<a href="javascript:void(0)" onclick="document.querySelector('[data-id=logs]').click()" style="color:var(--c-primary);">精判日志</a>」tab, 看被踢的 leads (含 skipped/D1)
+            <br><br>
+            💡 <b>提示</b>: 想看具体某个 tier, 直接点右上角 <span class="tier-badge tier-C">C</span> <span class="tier-badge tier-D1">D1</span> <span class="tier-badge tier-D2">D2</span> 即可
+          </div>
+        </div>
+      </div>`;
+      return;
+    }
+    container.innerHTML = `<div class="container">
+      
+      <div id="leads-grid">${renderLeadsGrid(leads)}</div>
+    </div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+async function renderStats() {
+  const container = document.getElementById('tab-content');
+  container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载统计…</div></div>`;
+  try {
+    const stats = await API.getFeedbackStats(State.campaignId);
+    State.stats = stats;
+    const tierDist = stats.tier_distribution || {};
+    const resultDist = stats.result_distribution || {};
+    const acc = stats.tier_accuracy || {};
+    const totalT = Object.values(tierDist).reduce((a, b) => a + b, 0);
+    container.innerHTML = `<div class="container">
+      ${stats.hint ? `<div class="hint-box">${esc(stats.hint)}</div>` : ''}
+      <div class="cards-row">
+        <div class="stat-card"><h3>总精判数</h3><div class="big">${totalT}</div><div class="sub">已 AI 评级的 leads</div></div>
+        ${TIER_ORDER.map(t => `
+          <div class="stat-card">
+            <h3><span class="tier-badge ${TIER_COLORS[t]}">${t}</span> ${TIER_ACTIONS[t]}</h3>
+            <div class="big">${tierDist[t] || 0}</div>
+            <div class="sub">${(totalT > 0 ? ((tierDist[t] || 0) / totalT * 100).toFixed(1) : 0)}%</div>
+          </div>
+        `).join('')}
+        <div class="stat-card"><h3>已反馈样本</h3><div class="big">${stats.sample_size || 0}</div><div class="sub">销售实际反馈</div></div>
+      </div>
+      <div class="cards-row" style="grid-template-columns: 1fr 1fr;">
+        <div class="stat-card">
+          <h3>📊 反馈结果分布</h3>
+          ${Object.keys(resultDist).length ? Object.entries(resultDist).map(([k, v]) =>
+            `<div style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;"><span>${esc(k)}</span><b style="color:var(--c-primary);">${v}</b></div>`
+          ).join('') : '<div style="color:var(--c-text-3);font-size:12px;padding:20px 0;text-align:center;">暂无反馈</div>'}
+        </div>
+        <div class="stat-card">
+          <h3>🎯 Tier 准确率 (成交率)</h3>
+          ${Object.keys(acc).length ? Object.entries(acc).map(([t, b]) => `
+            <div style="margin:8px 0;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span><span class="tier-badge ${TIER_COLORS[t]}">${t}</span> 成交 ${b.成交 || 0} / ${b.total}</span>
+                <b style="color:var(--c-success);">${b.rate === null ? '-' : b.rate + '%'}</b>
+              </div>
+              <div class="acc-bar"><div class="acc-bar-fill" style="width:${b.rate || 0}%;"></div></div>
+            </div>
+          `).join('') : '<div style="color:var(--c-text-3);font-size:12px;padding:20px 0;text-align:center;">样本不足, 暂不展示</div>'}
+        </div>
+      </div>
+    </div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+async function renderFeedback() {
+  const container = document.getElementById('tab-content');
+  container.innerHTML = `<div class="container">
+    <div class="stat-card" style="max-width:800px;">
+      <h3>✏️ 快速反馈 (在「🎯 意向追踪」tab 卡片底部按钮更快)</h3>
+      <p style="color:var(--c-text-3);font-size:12px;margin:8px 0;">7 选 1: 成交 / 未成交 / 失联 / 已找竞品 / 价格太高 / 暂无需求 / 信息错误</p>
+      <div style="margin-top:16px;display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;">
+        <label>Lead ID:</label>
+        <input id="fb-lead-id" type="number" placeholder="如 13" style="padding:8px 12px;border:1px solid var(--c-border);border-radius:var(--radius);width:140px;font-size:13px;">
+        <label>结果:
+          <select id="fb-result" style="padding:8px 12px;border:1px solid var(--c-border);border-radius:var(--radius);font-size:13px;margin-left:6px;">
+            ${['成交', '未成交', '失联', '已找竞品', '价格太高', '暂无需求', '信息错误'].map(r => `<option>${r}</option>`).join('')}
+          </select>
+        </label>
+        <button class="btn success" onclick="submitFbFromForm()">提交反馈</button>
+      </div>
+      <div style="margin-top:12px;">
+        <label>备注: <input id="fb-note" type="text" placeholder="可选 - 补充信息" style="padding:8px 12px;border:1px solid var(--c-border);border-radius:var(--radius);width:380px;font-size:13px;margin-left:6px;"></label>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function renderLogs() {
+  const container = document.getElementById('tab-content');
+  container.innerHTML = `<div class="container"><div class="loading"><div class="spinner"></div>加载日志…</div></div>`;
+  try {
+    const r = await API.listLeads(State.campaignId, { page_size: 500, include_all: 1 });
+    const failed = (r.leads || []).filter(l => l.judge_status === 'failed' || l.judge_status === 'skipped');
+    container.innerHTML = `<div class="container">
+      <div class="toolbar">
+        <div class="left">
+          <label style="color:var(--c-text-3);">失败/被踢 leads (failed + skipped)</label>
+        </div>
+        <div class="right">
+          <span class="count">共 ${failed.length} 条</span>
+        </div>
+      </div>
+      ${failed.length ? `<table class="data-table">
+        <thead><tr><th>ID</th><th>状态</th><th>等级</th><th>用户</th><th>内容</th><th>时间</th></tr></thead>
+        <tbody>${failed.map(l => `
+          <tr>
+            <td><b>#${l.id}</b></td>
+            <td><span class="tier-badge tier-D1">${esc(l.judge_status)}</span></td>
+            <td>${l.judge_tier || '-'}</td>
+            <td>${esc(l.nickname)}</td>
+            <td style="max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(l.content)}">${esc(l.content)}</td>
+            <td>${esc(l.judge_at) || '-'}</td>
+          </tr>
+        `).join('')}</tbody>
+      </table>` : '<div class="empty"><div class="icon">✅</div><div>无失败记录</div><div style="font-size:12px;margin-top:8px;">所有 lead 已成功精判</div></div>'}
+    </div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="container"><div class="empty"><div class="icon">❌</div>加载失败: ${esc(e.message)}</div></div>`;
+  }
+}
+
+// =====================================================================
+// 7. 全局动作
+// =====================================================================
+async function submitFb(leadId, result) {
+  try {
+    const r = await API.submitFeedback({ lead_id: leadId, real_result: result, note: '从 V2.3 页面提交' });
+    if (r.success) { toast(`已提交: lead ${leadId} → ${result}`); refreshTab(); refreshStats(); }
+    else toast(r.error || '提交失败', 'error');
+  } catch (e) { toast('提交失败: ' + e.message, 'error'); }
+}
+async function submitFbFromForm() {
+  const lid = parseInt(document.getElementById('fb-lead-id').value || '0');
+  if (!lid) { toast('请输入 Lead ID', 'error'); return; }
+  const r = document.getElementById('fb-result').value;
+  await submitFb(lid, r);
+}
+
+async function refreshTab() {
+  const tab = TABS.find(t => t.id === State.currentTab);
+  if (tab) {
+    // 复用 State.allLeads 客户端重过滤 (forceReload=false), 切 tab 时也保留
+    await tab.render(false);
+  } else if (typeof renderListAll === 'function') {
+    // V2.7: 默认显示 leads 列表 (因为 V2.7 删了 list-all tab, 但保留函数)
+    await renderListAll(false);
+  }
+}
+
+// V2.4: refreshStats 只更新 header 筛选按钮的 badge 数 (所有激活的筛选条件数)
+// V2.6: refreshStats 只拉 tier_distribution (给内联筛选 chip 计数用)
+async function refreshStats() {
+  try {
+    const r = await API.getFeedbackStats(State.campaignId);
+    State.stats = r;
+  } catch (e) { /* 静默 */ }
+}
+
+function filterByTier(tier) {
+  // V2.4: 已废弃, 改用 openFilterDrawer
+  console.warn('filterByTier 已废弃, 请用筛选抽屉');
+}
+
+// =====================================================================
+// 8. 初始化
+// =====================================================================
+function initTabs() {
+  const nav = document.getElementById('tab-nav');
+  nav.innerHTML = TABS.map(t => `<div class="tab" data-id="${t.id}">${t.name}</div>`).join('');
+  nav.querySelectorAll('.tab').forEach(node => {
+    node.addEventListener('click', () => {
+      nav.querySelectorAll('.tab').forEach(n => n.classList.remove('active'));
+      node.classList.add('active');
+      State.currentTab = node.dataset.id;
+      refreshTab();
+    });
+  });
+  nav.querySelector('.tab').classList.add('active');
+}
+
+// 活动从 URL ?campaign_id=xxx&source_id=yyy 带入; 顶部只展示活动名, 无下拉
+function initCampaignSelector() {
+  const disp = document.getElementById('campaign-display');
+  const urlCid = new URLSearchParams(location.search).get('campaign_id');
+  const urlSid = new URLSearchParams(location.search).get('source_id') || '';
+
+  if (!urlCid) {
+    // 无 URL 参数 → 提示从数据明细页进入
+    disp.innerHTML = '⚠️ 请从「意向数据明细」页进入';
+    return;
+  }
+
+  State.campaignId = urlCid;
+  // 重置所有 filter, 默认显示全量 leads (无任何条件)
+  State.filters = { tier: '', source_id: '', summary: '', cities: [], platforms: [] };
+  State.pagination = { page: 1, pageSize: 24 };
+  // 注意: 不自动把 source_id 写入 State.filters.source_id, 默认展示该活动所有 leads
+  // source_id 只作为 toast 提示用户的 context 信息
+
+  // 拉活动名显示 (只显示名字, 不带 ID), 同时缓存到 _allCampaigns 给内联 select
+  API.listCampaigns().then(cR => {
+    _allCampaigns = cR.campaigns || [];
+    const campById = new Map();
+    _allCampaigns.forEach(c => { if (c && c.id) campById.set(c.id, c); });
+    const c = campById.get(urlCid);
+    const emoji = c && c.emoji ? c.emoji + ' ' : '🎯 ';
+    const name = c && c.name ? c.name : '(未命名活动)';
+    State._currentCampaignName = name;  // V2.7: 存到 State 供空状态提示用
+    disp.innerHTML = `<span>${esc(emoji)}${esc(name)}</span>`;
+    // V2.7.1: 更新「📐 判断规则」链接的 href, 带 campaign_id
+    const _navRules = document.getElementById("nav-rules-link");
+    if (_navRules) {
+      _navRules.href = "/intent-rules.html?campaign_id=" + encodeURIComponent(urlCid);
+    }
+    // 同步刷新内联筛选模块的活动下拉 (延迟一帧, 确保 renderFilterModule 已定义)
+    setTimeout(() => { if (typeof renderFilterModule === 'function') renderFilterModule(); }, 0);
+  }).catch(() => {
+    State._currentCampaignName = urlCid;
+    disp.innerHTML = `🎯 ${esc(urlCid)}`;
+  });
+
+  // 同步触发首次 render, 立刻清掉 stats bar 上的 C 高亮
+  refreshStats();
+  refreshTab();
+}
+
+// =====================================================================
+// 9. 内联筛选模块 (V2.5) — 永久展开, 直接显示在页面上
+// =====================================================================
+let _allCampaigns = [];  // 活动列表
+
+// 渲染内联筛选栏 (4 维度, 全部放一行, 在 header 内)
+function renderFilterModule() {
+  const baseLeads = State.allLeads || [];
+  const cityCount = {}, platCount = {}, summaryCount = { ok: 0, degraded: 0, empty: 0 };
+  baseLeads.forEach(l => {
+    const c = l.city || l.source_id;
+    if (c) cityCount[c] = (cityCount[c] || 0) + 1;
+    const p = l.platform;
+    if (p) platCount[p] = (platCount[p] || 0) + 1;
+    summaryCount[summaryCat(l)]++;
+  });
+  const f = State.filters;
+  const activeCities = f.cities || [];
+  const activePlatforms = f.platforms || [];
+  const activeTiers = Array.isArray(f.tier) ? f.tier : (f.tier ? [f.tier] : []);
+  const activeSummary = f.summary || '';
+  const td = (State.stats && State.stats.tier_distribution) || {};
+  // 城市 (V2.7: 动态显示, 数据里有什么显示什么, 没有 city 数据就隐藏)
+  const cityRow = document.getElementById('filter-cities-row');
+  if (cityRow) {
+    const entries = Object.entries(cityCount).sort((a,b) => b[1]-a[1]);
+    cityRow.innerHTML = entries.length ? entries.map(([c, n]) => {
+      const s = inferSource(c);
+      const on = activeCities.includes(c);
+      return `<span class="filter-chip-inline ${on ? 'active' : ''}" onclick="toggleInlineFilter('cities', '${esc(c)}')">${s.emoji} ${esc(c)}</span>`;
+    }).join('') : '';
+    // 动态隐藏整个 ifb-group (含 emoji + chips) + 后面的 divider
+    // V2.7.1: 跟平台一致, 单一 city 时不显示 (1 个城市无筛选意义)
+    const cityGroup = cityRow.closest('.ifb-group');
+    if (cityGroup) cityGroup.style.display = entries.length <= 1 ? 'none' : '';
+    const cityDivider = cityGroup?.nextElementSibling;
+    if (cityDivider && cityDivider.classList.contains('ifb-divider')) {
+      cityDivider.style.display = entries.length <= 1 ? 'none' : '';
+    }
+  }
+  // 平台 (V2.7: 只 1 个平台时不显示, 让筛选项更紧凑)
+  const platRow = document.getElementById('filter-platforms-row');
+  if (platRow) {
+    const entries = Object.entries(platCount).sort((a,b) => b[1]-a[1]);
+    platRow.innerHTML = entries.length ? entries.map(([p, n]) => {
+      const s = inferPlatform(p);
+      const on = activePlatforms.includes(p);
+      return `<span class="filter-chip-inline ${on ? 'active' : ''}" onclick="toggleInlineFilter('platforms', '${esc(p)}')">${s.emoji} ${esc(s.name)}</span>`;
+    }).join('') : '';
+    // 只 1 个平台时, 隐藏整个 ifb-group + divider
+    const platGroup = platRow.closest('.ifb-group');
+    if (platGroup) platGroup.style.display = entries.length <= 1 ? 'none' : '';
+    const platDivider = platGroup?.nextElementSibling;
+    if (platDivider && platDivider.classList.contains('ifb-divider')) {
+      platDivider.style.display = entries.length <= 1 ? 'none' : '';
+    }
+  }
+  // 等级
+  const tierRow = document.getElementById('filter-tiers-row');
+  if (tierRow) {
+    tierRow.innerHTML = TIER_ORDER.map(t => {
+      const on = activeTiers.includes(t);
+      return `<span class="filter-chip-inline ${on ? 'active' : ''}" onclick="toggleInlineFilter('tier', '${t}')" style="${on ? '' : `border-color:var(--c-tier-${t.toLowerCase()});color:var(--c-tier-${t.toLowerCase()});`}">${t}</span>`;
+    }).join('');
+  }
+  // AI 摘要
+  const sumRow = document.getElementById('filter-summary-row');
+  if (sumRow) {
+    sumRow.innerHTML = [
+      { v: 'ok', label: '✨ 已识别' },
+      { v: 'degraded', label: '⚠️ 降级' },
+    ].map(s => {
+      const on = activeSummary === s.v;
+      return `<span class="filter-chip-inline ${on ? 'active' : ''}" onclick="toggleInlineFilter('summary', '${s.v}')">${s.label}</span>`;
+    }).join('');
+  }
+  // V2.7: 顶部条数已移除 (用户不要统计)
+}
+
+function toggleInlineFilter(type, val) {
+  const f = State.filters;
+  if (type === 'cities') {
+    if (!f.cities) f.cities = [];
+    const i = f.cities.indexOf(val);
+    if (i >= 0) f.cities.splice(i, 1); else f.cities.push(val);
+  } else if (type === 'platforms') {
+    if (!f.platforms) f.platforms = [];
+    const i = f.platforms.indexOf(val);
+    if (i >= 0) f.platforms.splice(i, 1); else f.platforms.push(val);
+  } else if (type === 'tier') {
+    if (!Array.isArray(f.tier)) f.tier = f.tier ? [f.tier] : [];
+    const i = f.tier.indexOf(val);
+    if (i >= 0) f.tier.splice(i, 1); else f.tier.push(val);
+  } else if (type === 'summary') {
+    f.summary = f.summary === val ? '' : val;
+  }
+  // 重置翻页 + 重渲染
+  State.pagination.page = 1;
+  refreshTab();
+  // 同步内联 chip 视觉
+  renderFilterModule();
+}
+
+function clearAllFiltersInline() {
+  State.filters.cities = [];
+  State.filters.platforms = [];
+  State.filters.tier = '';
+  State.filters.source_id = '';
+  State.filters.summary = '';
+  State.pagination = { page: 1, pageSize: 24 };
+  refreshStats();
+  refreshTab();
+  renderFilterModule();
+}
+
+// V2.6: 活动名已固定在 header 显示 (由 initCampaignSelector 设置), 不再提供切换
+
+// V2.6 兼容 (旧的抽屉/活动切换 API noop, 防止遗留引用报错)
+function openFilterDrawer() { renderFilterModule(); }
+function closeFilterDrawer() {}
+function showFilterDrawer() { renderFilterModule(); }
+function toggleDrawerFilter(type, val) { toggleInlineFilter(type, val); }
+function clearDrawerSection(type) {
+  if (type === 'cities') State.filters.cities = [];
+  else if (type === 'platforms') State.filters.platforms = [];
+  else if (type === 'tier') State.filters.tier = '';
+  else if (type === 'summary') State.filters.summary = '';
+  renderFilterModule();
+  refreshTab();
+}
+function clearAllDrawerFilters() { clearAllFiltersInline(); }
+function applyFilterDrawer() { refreshTab(); }
+function switchCampaignFromDrawer(cid) {}  // V2.6: 活动名已固定在 header, 不再提供切换
+function switchCampaignInline(cid) {}
+function loadCampaignsForInline() {}
+
+function initHeader() {
+  document.getElementById('btn-run').addEventListener('click', () => {
+    openJudgeRunModal();
+  });
+  // 评审工单入口已隐藏, 按钮已不存在
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initHeader();
+  initTabs();
+  initCampaignSelector();
+  refreshStats();
+  refreshTab();
+  // V2.7.1: 恢复之前未完成的精判 run (页面刷新后进度条继续显示)
+  setTimeout(restoreJudgeRunProgress, 800);
+});
+
+// V2.7.1: 恢复之前未完成的精判 run
+// 1) 读 localStorage 的 run_id
+// 2) 调后端 getJudgeProgress, 验证还在跑
+// 3) 如果在跑: 重启 poll + 显示顶部 progress strip
+// 4) 如果完成/不存在: 清掉 localStorage
+async function restoreJudgeRunProgress() {
+  let savedRunId = null;
+  try { savedRunId = localStorage.getItem('intent_judge_run_id'); } catch (e) { return; }
+  if (!savedRunId) return;
+  console.log('[judge-run] 检测到未完成 run:', savedRunId, ', 尝试恢复...');
+  try {
+    const p = await API.getJudgeProgress(savedRunId);
+    if (!p || !p.run_id) {
+      // 后端已无此 run, 清掉
+      try { localStorage.removeItem('intent_judge_run_id'); } catch (e) {}
+      return;
+    }
+    if (p.status === 'done' || p.status === 'error') {
+      // 已完成, 清掉
+      try { localStorage.removeItem('intent_judge_run_id'); } catch (e) {}
+      // 短暂显示完成态
+      const errCnt = Object.values(p.leads || {}).filter(l => l.state === 'error').length;
+      const sec = Math.round((Date.now() / 1000) - (p.started_at || (Date.now() / 1000)));
+      showTopProgressDone(p, errCnt, sec);
+      return;
+    }
+    // 还在跑, 恢复
+    _judgeRun.runId = savedRunId;
+    _judgeRun.startedAt = (p.started_at || Date.now() / 1000) * 1000;
+    _judgeRun.pollTimer = setInterval(() => pollJudgeRun(), 1500);
+    pollJudgeRun();
+    toast('🔄 检测到后台精判任务, 已恢复进度显示', 'info');
+  } catch (e) {
+    console.warn('[judge-run] 恢复失败:', e);
+    // 后端没这个 run, 清掉
+    try { localStorage.removeItem('intent_judge_run_id'); } catch (e2) {}
+  }
+}
+
+// =====================================================================
+// 7. 意向追踪 Modal (流式任务列表)
+// =====================================================================
+let _judgeRun = { runId: null, pollTimer: null, autoScroll: true };
+
+function openJudgeRunModal() {
+  // 关闭已有 Modal
+  const old = document.getElementById('judge-run-modal');
+  if (old) old.remove();
+  // 注入样式 (一次性) - V2.7 美化版
+  if (!document.getElementById('judge-modal-style')) {
+    const style = document.createElement('style');
+    style.id = 'judge-modal-style';
+    style.textContent = `
+      /* ===== V2.7 美化弹层 ===== */
+      @keyframes jmodalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes jmodalSlideUp { from { transform: translateY(20px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+      .jmodal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center; animation: jmodalFadeIn 0.18s ease; backdrop-filter: blur(2px); }
+      .jmodal-box { background: #fff; border-radius: 16px; width: 760px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.04); animation: jmodalSlideUp 0.22s cubic-bezier(0.21, 0.66, 0.32, 1); overflow: hidden; }
+      /* 顶部: 渐变 header, 大 icon, 活动名 */
+      .jmodal-head { padding: 22px 26px 18px; background: linear-gradient(135deg, #1677ff 0%, #4096ff 50%, #69b1ff 100%); color: #fff; display: flex; align-items: center; gap: 14px; position: relative; }
+      .jmodal-head-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; }
+      .jmodal-head-text { flex: 1; min-width: 0; }
+      .jmodal-head h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.3px; }
+      .jmodal-head .sub { font-size: 12px; opacity: 0.85; margin-top: 3px; }
+      .jmodal-head .camp-emoji { display: inline-block; }
+      .jmodal-head .close { position: absolute; top: 16px; right: 18px; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.15); color: #fff; border: none; padding: 0; font-size: 16px; transition: all .15s; display: flex; align-items: center; justify-content: center; }
+      .jmodal-head .close:hover { background: rgba(255,255,255,0.3); transform: rotate(90deg); }
+      .jmodal-body { padding: 20px 26px 8px; overflow: auto; flex: 1; }
+      .jmodal-foot { padding: 14px 26px 18px; border-top: 1px solid #f0f0f0; display: flex; align-items: center; gap: 12px; background: #fafbfc; }
+      .jmodal-foot .hint { flex: 1; font-size: 12px; color: #999; }
+      /* 统计 panel */
+      .jmodal-stats { display: flex; gap: 10px; margin-bottom: 16px; }
+      .jmodal-stat { flex: 1; padding: 10px 12px; background: #f5f9ff; border: 1px solid #e6f0ff; border-radius: 8px; text-align: center; }
+      .jmodal-stat .v { font-size: 18px; font-weight: 700; color: #1677ff; line-height: 1.2; }
+      .jmodal-stat .l { font-size: 11px; color: #888; margin-top: 2px; }
+      .jmodal-stat.gray .v { color: #52c41a; }
+      .jmodal-stat.orange .v { color: #fa8c16; }
+      /* scope 选项: 大 icon + 标题 + 描述 */
+      .scope-row { margin: 4px 0 14px; display: flex; flex-direction: column; gap: 8px; }
+      .scope-row label { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid #e8e8e8; border-radius: 10px; cursor: pointer; font-size: 13px; transition: all .15s; background: #fff; }
+      /* V2.7.1: 禁用态 (例如 未精判数=0 时) */
+      .scope-row label.disabled { cursor: not-allowed; opacity: 0.45; background: #fafafa; border-color: #f0f0f0; }
+      .scope-row label.disabled:hover { border-color: #f0f0f0; background: #fafafa; }
+      .scope-row label.disabled .icon { background: #f0f0f0; }
+      .scope-row label.disabled input[type="radio"]:checked + .icon { background: #f0f0f0; }
+      .scope-row label:hover { border-color: #91caff; background: #fafcff; }
+      .scope-row label.active { border-color: #1677ff; background: linear-gradient(135deg, #e6f4ff 0%, #f0f8ff 100%); box-shadow: 0 2px 8px rgba(22,119,255,0.12); }
+      .scope-row label .icon { font-size: 22px; width: 36px; height: 36px; border-radius: 8px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+      .scope-row label.active .icon { background: linear-gradient(135deg, #1677ff, #69b1ff); }
+      .scope-row label .text { flex: 1; }
+      .scope-row label .text .t { font-size: 14px; font-weight: 600; color: #262626; line-height: 1.4; }
+      .scope-row label .text .d { font-size: 11px; color: #999; margin-top: 2px; line-height: 1.4; }
+      .scope-row label.active .text .t { color: #1677ff; }
+      .scope-row label .badge { font-size: 10px; padding: 2px 6px; border-radius: 8px; background: #fff7e6; color: #fa8c16; font-weight: 600; }
+      .scope-row label.active .badge { background: #fff; color: #fa8c16; }
+      .scope-row input[type=radio] { display: none; }
+      /* explicit textarea */
+      .explicit-area { background: #fafbfc; border: 1.5px dashed #d9d9d9; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+      .explicit-area textarea { width: 100%; min-height: 80px; padding: 8px 10px; border: 1px solid #d9d9d9; border-radius: 6px; font-family: 'SF Mono', Consolas, monospace; font-size: 12px; resize: vertical; box-sizing: border-box; }
+      .explicit-area textarea:focus { outline: none; border-color: #1677ff; box-shadow: 0 0 0 2px rgba(22,119,255,0.1); }
+      .explicit-area .hint { font-size: 11px; color: #999; margin-top: 6px; }
+      /* 进度区 */
+      .progress-bar { width: 100%; height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden; margin: 8px 0 6px; }
+      .progress-bar > div { height: 100%; background: linear-gradient(90deg, #1677ff 0%, #69b1ff 50%, #95de64 100%); transition: width .4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 5px; }
+      .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-bottom: 10px; }
+      .progress-info .pct { font-size: 14px; font-weight: 700; color: #1677ff; }
+      .lead-task-list { max-height: 45vh; overflow-y: auto; border: 1px solid #f0f0f0; border-radius: 8px; background: #fafbfc; }
+      .lead-task { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; font-size: 13px; line-height: 1.5; transition: background .15s; }
+      .lead-task:last-child { border-bottom: none; }
+      .lead-task .meta { display: flex; gap: 8px; align-items: center; }
+      .lead-task .state-icon { width: 20px; display: inline-block; text-align: center; flex-shrink: 0; }
+      .lead-task .lead-id { color: #1677ff; font-weight: 600; }
+      .lead-task .nick { color: #333; font-weight: 500; }
+      .lead-task .content { color: #888; font-size: 12px; margin-top: 2px; }
+      .lead-task .summary { color: #262626; font-size: 12px; margin-top: 6px; padding: 6px 10px; background: #e6f7ec; border-left: 3px solid #52c41a; border-radius: 3px; }
+      .lead-task .err { color: #cf1322; font-size: 12px; margin-top: 6px; padding: 6px 10px; background: #fff1f0; border-left: 3px solid #cf1322; border-radius: 3px; }
+      .lead-task.state-done { background: #f6ffed; }
+      .lead-task.state-running { background: linear-gradient(90deg, #e6f4ff 0%, #f0f8ff 100%); }
+      .lead-task.state-error { background: #fff1f0; }
+      .lead-task.state-pending { color: #999; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .spin { display: inline-block; animation: spin 1s linear infinite; }
+      /* footer button */
+      .jmodal-btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
+      .jmodal-btn.primary { background: linear-gradient(135deg, #1677ff 0%, #4096ff 100%); color: #fff; box-shadow: 0 2px 6px rgba(22,119,255,0.25); }
+      .jmodal-btn.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(22,119,255,0.35); }
+      .jmodal-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+      .jmodal-btn.ghost { background: #fff; color: #666; border: 1px solid #d9d9d9; }
+      .jmodal-btn.ghost:hover { border-color: #1677ff; color: #1677ff; }
+    `;
+    document.head.appendChild(style);
+  }
+  // Modal 容器 - V2.7 美化版
+  const modal = document.createElement('div');
+  modal.id = 'judge-run-modal';
+  modal.className = 'jmodal-backdrop';
+  // 活动信息 (用于 header 展示)
+  const _allCamps = _allCampaigns || [];
+  const _curCamp = _allCamps.find(c => c.id === State.campaignId);
+  const _campEmoji = _curCamp?.emoji || '🎯';
+  const _campName = _curCamp?.name || State.campaignId || '';
+  // 统计: 候选 lead 数 (V2.7.2: 优先取 rawLeads, 因为原始数据 tab 含未分析的 lead, 是用户最常点精判的入口)
+  const _allLeads = State.rawLeads || State.allLeads || State.upgradeLeads || [];
+  const _totalLeads = _allLeads.length;
+  const _unjudgedCount = _allLeads.filter(l => !l.judge_status || l.judge_status === 'pending' || l.judge_status === 'failed' || l.judge_status === 'skipped').length;
+  const _judgedCount = _allLeads.filter(l => l.judge_status === 'ok' || l.judge_status === 'ok_repaired').length;
+  // 预计耗时: ~1.5s/lead
+  const _etaSec = Math.ceil(_unjudgedCount * 1.5);
+  modal.innerHTML = `
+    <div class="jmodal-box">
+      <div class="jmodal-head">
+        <div class="jmodal-head-icon">⚡</div>
+        <div class="jmodal-head-text">
+          <h3>意向追踪</h3>
+          <div class="sub"><span class="camp-emoji">${_campEmoji}</span> ${esc(_campName)}</div>
+        </div>
+        <button class="close" id="jmodal-close" title="关闭">✕</button>
+      </div>
+      <div class="jmodal-body">
+        <div class="jmodal-stats">
+          <div class="jmodal-stat"><div class="v">${_totalLeads}</div><div class="l">📊 总 lead</div></div>
+          <div class="jmodal-stat orange"><div class="v">${_unjudgedCount}</div><div class="l">⏳ 待精判</div></div>
+          <div class="jmodal-stat gray"><div class="v">${_judgedCount}</div><div class="l">✅ 已精判</div></div>
+        </div>
+        <div style="font-size:12px;color:#999;margin-bottom:10px;">📋 请选择精判范围:</div>
+        <div class="scope-row">
+          <label class="${_unjudgedCount === 0 ? '' : 'active'}${_unjudgedCount === 0 ? ' disabled' : ''}" data-scope="unjudged" id="jmodal-unjudged-label">
+            <input type="radio" name="jmodal-scope" value="unjudged" id="jmodal-unjudged-radio" ${_unjudgedCount === 0 ? 'disabled' : 'checked'}>
+            <div class="icon">⏳</div>
+            <div class="text">
+              <div class="t">未精判 lead <span class="badge">${_unjudgedCount === 0 ? '已全部完成' : '推荐'}</span></div>
+              <div class="d">${_unjudgedCount === 0 ? '没有未分析的 lead, 此选项不可选' : `仅跑未分析的 (${_unjudgedCount} 条), 跳过已完成的, 预计 ${_etaSec} 秒`}</div>
+            </div>
+          </label>
+          <label data-scope="filtered" class="${_unjudgedCount === 0 ? 'active' : ''}">
+            <input type="radio" name="jmodal-scope" value="filtered" ${_unjudgedCount === 0 ? 'checked' : ''}>
+            <div class="icon">🔍</div>
+            <div class="text">
+              <div class="t">当前筛选结果</div>
+              <div class="d">按顶部 chip 过滤后的 lead, 最多 1000 条</div>
+            </div>
+          </label>
+          <label data-scope="explicit">
+            <input type="radio" name="jmodal-scope" value="explicit">
+            <div class="icon">📝</div>
+            <div class="text">
+              <div class="t">指定 lead id</div>
+              <div class="d">手动输入 lead id 列表, 用逗号或空格分隔</div>
+            </div>
+          </label>
+        </div>
+        <div id="jmodal-explicit-area" class="explicit-area" style="display:none;">
+          <textarea id="jmodal-lead-ids" placeholder="例如: 12345, 12346, 12347"></textarea>
+          <div class="hint">💡 支持单行/多行, 用逗号/空格/换行分隔 id</div>
+        </div>
+        <div id="jmodal-progress-area" style="display:none;">
+          <div class="progress-info">
+            <span id="jmodal-prog-text">已完成 0 / 0</span>
+            <span class="pct" id="jmodal-prog-pct">0%</span>
+            <span id="jmodal-prog-elapsed">⏱ 00:00</span>
+          </div>
+          <div class="progress-bar"><div id="jmodal-prog-bar" style="width:0%"></div></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button class="jmodal-btn ghost" id="jmodal-toggle-scroll" style="padding:4px 12px;font-size:11px;">📌 自动滚动: 开</button>
+          </div>
+          <div class="lead-task-list" id="jmodal-task-list"></div>
+        </div>
+      </div>
+      <div class="jmodal-foot">
+        <div class="hint">💡 关闭后精判会在后台继续跑, 顶部进度条可重新打开此窗口</div>
+        <button class="jmodal-btn ghost" id="jmodal-cancel">取消</button>
+        <button class="jmodal-btn primary" id="jmodal-start">⚡ 开始精判</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  // 关闭逻辑
+  document.getElementById('jmodal-close').onclick = closeJudgeRunModal;
+  document.getElementById('jmodal-cancel').onclick = closeJudgeRunModal;
+  modal.onclick = (e) => { if (e.target === modal) closeJudgeRunModal(); };
+  // scope 切换
+  modal.querySelectorAll('label[data-scope]').forEach(lab => {
+    lab.onclick = () => {
+      modal.querySelectorAll('label[data-scope]').forEach(x => x.classList.remove('active'));
+      lab.classList.add('active');
+      lab.querySelector('input').checked = true;
+      // 显示/隐藏 explicit 输入框
+      const explicitArea = document.getElementById('jmodal-explicit-area');
+      if (explicitArea) {
+        explicitArea.style.display = lab.dataset.scope === 'explicit' ? 'block' : 'none';
+      }
+    };
+  });
+  // 自动滚动开关
+  const scrollBtn = document.getElementById('jmodal-toggle-scroll');
+  scrollBtn.onclick = () => {
+    _judgeRun.autoScroll = !_judgeRun.autoScroll;
+    scrollBtn.textContent = '📌 自动滚动: ' + (_judgeRun.autoScroll ? '开' : '关');
+  };
+  // 开始
+  document.getElementById('jmodal-start').onclick = () => {
+    const scope = modal.querySelector('input[name=jmodal-scope]:checked').value;
+    startJudgeRun(scope);
+  };
+}
+
+function closeJudgeRunModal() {
+  const m = document.getElementById('judge-run-modal');
+  if (m) m.remove();
+  // V2.7: 后台 poll 不停 (daemon thread 继续跑), 进度显示在顶部 progress strip
+  // 用户可点击顶部进度条重新打开 modal
+}
+
+async function startJudgeRun(scope) {
+  const startBtn = document.getElementById('jmodal-start');
+  const cancelBtn = document.getElementById('jmodal-cancel');
+  startBtn.disabled = true;
+  startBtn.textContent = '⏳ 启动中…';
+  cancelBtn.disabled = true;
+  // 进度区显示
+  document.getElementById('jmodal-progress-area').style.display = 'block';
+  try {
+    let leadIds = null;
+    if (scope === "filtered") {
+      // 当前筛选结果 (city+platform+summary 全部应用, 含降级)
+      const baseLeads = State.allLeads || State.leads || [];
+      const cityPlatFiltered = applyCityPlatformFilter(baseLeads);
+      const tierArr = Array.isArray(State.filters.tier) ? State.filters.tier : (State.filters.tier ? [State.filters.tier] : []);
+      const filtered = tierArr.length > 0 ? cityPlatFiltered.filter(l => tierArr.includes(l.judge_tier)) : cityPlatFiltered;
+      leadIds = filtered.map(l => l.id);
+      // V2.7.1 fix: 后端 scope=filtered 会忽略 lead_ids 拉全量 (后端 SQL: LIMIT 1000)
+      // 改成 explicit 模式 + 传 leadIds, 后端才会按 id 跑
+      scope = "explicit";
+      if (leadIds.length === 0) { toast("当前筛选结果为空, 请先调整筛选", "warn"); throw new Error("no filtered leads"); }
+    } else if (scope === 'explicit') {
+      // V2.7: 从表单读 lead_ids (用逗号或空格分隔)
+      const raw = (document.getElementById('jmodal-lead-ids')?.value || '').trim();
+      if (!raw) { toast('请输入 lead id 列表', 'warn'); throw new Error('no lead_ids'); }
+      leadIds = raw.split(/[,\s]+/).map(s => parseInt(s)).filter(n => n > 0);
+      if (leadIds.length === 0) { toast('lead id 格式错误', 'warn'); throw new Error('bad lead_ids'); }
+    }
+    const r = await API.runJudgeLeads(State.campaignId, scope, leadIds);
+    if (!r.success) throw new Error('启动失败');
+    _judgeRun.runId = r.run_id;
+    _judgeRun.startedAt = Date.now();
+    // V2.7.1: 持久化到 localStorage, 刷新页面后能恢复进度
+    try { localStorage.setItem('intent_judge_run_id', r.run_id); } catch (e) {}
+    // 渲染 lead 元信息
+    renderTaskList(r.leads);
+    startBtn.textContent = '✓ 已启动 (后台运行)';
+    startBtn.disabled = true;
+    // 启动轮询
+    _judgeRun.pollTimer = setInterval(() => pollJudgeRun(), 1500);
+    pollJudgeRun();
+  } catch (e) {
+    toast('启动失败: ' + e.message, 'error');
+    startBtn.textContent = '⚡ 开始精判';
+    startBtn.disabled = false;
+    cancelBtn.disabled = false;
+  }
+}
+
+async function pollJudgeRun() {
+  if (!_judgeRun.runId) return;
+  try {
+    const p = await API.getJudgeProgress(_judgeRun.runId);
+    // 更新进度条 (modal + 顶部 progress strip, 找不到不报错)
+    const pct = p.total > 0 ? Math.round(p.done / p.total * 100) : 0;
+    const sec = Math.round((Date.now() - _judgeRun.startedAt) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    const elapsedStr = '⏱ ' + mm + ':' + ss;
+    const textStr = '已完成 ' + p.done + ' / ' + p.total;
+    // modal 内元素
+    const mt = document.getElementById('jmodal-prog-text'); if (mt) mt.textContent = textStr;
+    const mp = document.getElementById('jmodal-prog-pct');  if (mp) mp.textContent = pct + '%';
+    const mb = document.getElementById('jmodal-prog-bar');  if (mb) mb.style.width = pct + '%';
+    const me = document.getElementById('jmodal-prog-elapsed'); if (me) me.textContent = elapsedStr;
+    // 顶部 progress strip (在原始数据 tab 顶部)
+    renderTopProgressStrip(p, pct, elapsedStr, textStr);
+    // 更新任务列表
+    renderTaskList(Object.values(p.leads || {}));
+    // 完成/失败处理
+    if (p.status === 'done' || p.status === 'error') {
+      clearInterval(_judgeRun.pollTimer);
+      _judgeRun.pollTimer = null;
+      const finalRunId = _judgeRun.runId;
+      _judgeRun.runId = null;
+      // V2.7.1: 任务完成, 清除 localStorage
+      try { localStorage.removeItem('intent_judge_run_id'); } catch (e) {}
+      const errCnt = Object.values(p.leads).filter(l => l.state === 'error').length;
+      toast(`✅ 精判完成: ${p.done - errCnt} 成功, ${errCnt} 失败, 耗时 ${sec}s`, p.status === 'done' ? 'success' : 'error');
+      // V2.7: 顶部进度条转成"完成"态, 5s 后自动隐藏
+      showTopProgressDone(p, errCnt, sec);
+      refreshTab(true);
+      refreshStats();
+      const startBtn = document.getElementById('jmodal-start');
+      if (startBtn) { startBtn.textContent = '🔄 重新打开'; startBtn.disabled = false; startBtn.onclick = () => openJudgeRunModal(); }
+      const cancelBtn = document.getElementById('jmodal-cancel');
+      if (cancelBtn) { cancelBtn.textContent = '关闭'; cancelBtn.disabled = false; cancelBtn.onclick = closeJudgeRunModal; }
+    }
+  } catch (e) {
+    console.warn('pollJudgeRun failed:', e);
+  }
+}
+
+// V2.7: 顶部 progress strip (精判进行中, 在原始数据/意向追踪 tab 顶部)
+// 关闭 modal 后, 进度状态不会丢, 用户可点击重新打开 modal 看实时进度
+function renderTopProgressStrip(p, pct, elapsedStr, textStr) {
+  const errCnt = Object.values(p.leads || {}).filter(l => l.state === 'error').length;
+  const okCnt = p.done - errCnt;
+  let bgGradient = 'linear-gradient(90deg, #1677ff 0%, #69b1ff 100%)';
+  if (errCnt > 0 && p.done > 0) bgGradient = 'linear-gradient(90deg, #fa8c16 0%, #ffc53d 100%)';
+  if (p.status === 'error') bgGradient = 'linear-gradient(90deg, #ff4d4f 0%, #ff7875 100%)';
+  const html = `
+    <div id="judge-top-strip" onclick="reopenJudgeRunModal()" style="
+      cursor: pointer; margin-bottom: 12px; padding: 12px 16px;
+      background: #fff; border: 1px solid #e8e8e8; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(22,119,255,0.08);
+      transition: all .15s;
+    " onmouseover="this.style.boxShadow='0 4px 12px rgba(22,119,255,0.15)';this.style.borderColor='#91caff'"
+       onmouseout="this.style.boxShadow='0 2px 8px rgba(22,119,255,0.08)';this.style.borderColor='#e8e8e8'">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+        <span style="font-size:18px;">⚡</span>
+        <span style="font-size:14px;color:#1677ff;font-weight:600;">精判进行中</span>
+        <span style="font-size:12px;color:#666;">${textStr} · <b style="color:#1677ff;">${pct}%</b> · 成功 <b style="color:#52c41a;">${okCnt}</b>${errCnt > 0 ? ' · 失败 <b style="color:#ff4d4f;">'+errCnt+'</b>' : ''}</span>
+        <span style="margin-left:auto;font-size:12px;color:#999;">${elapsedStr}</span>
+        <span style="font-size:12px;color:#1677ff;">📋 点击查看进度详情 →</span>
+      </div>
+      <div style="width:100%;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${bgGradient};transition:width .3s;"></div>
+      </div>
+    </div>
+  `;
+  let strip = document.getElementById('judge-top-strip');
+  const tabContent = document.getElementById('tab-content');
+  if (!strip) {
+    if (tabContent) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      strip = div.firstElementChild;
+      if (tabContent.firstChild) {
+        tabContent.insertBefore(strip, tabContent.firstChild);
+      } else {
+        tabContent.appendChild(strip);
+      }
+    }
+  } else {
+    // V2.7: 复用现有 strip, 只更新内部 text (避免 outerHTML 丢失引用)
+    const headRow = strip.querySelector('div:first-child');
+    if (headRow) {
+      headRow.children[1].textContent = '精判进行中';
+      headRow.children[2].innerHTML = `${textStr} · <b style="color:#1677ff;">${pct}%</b> · 成功 <b style="color:#52c41a;">${okCnt}</b>${errCnt > 0 ? ' · 失败 <b style="color:#ff4d4f;">'+errCnt+'</b>' : ''}`;
+      headRow.children[3].textContent = elapsedStr;
+    }
+    const bar = strip.querySelector('div:last-child > div');
+    if (bar) {
+      bar.style.width = pct + '%';
+      bar.style.background = bgGradient;
+    }
+  }
+}
+
+function showTopProgressDone(p, errCnt, sec) {
+  const okCnt = p.done - errCnt;
+  const status = p.status === 'done' ? '✅ 精判完成' : '❌ 精判异常';
+  const color = p.status === 'done' ? '#52c41a' : '#ff4d4f';
+  const bg = p.status === 'done' ? '#f6ffed' : '#fff1f0';
+  const border = p.status === 'done' ? '#b7eb8f' : '#ffa39e';
+  const html = `
+    <div id="judge-top-strip" onclick="hideTopProgressStrip()" style="
+      cursor: pointer; margin-bottom: 12px; padding: 10px 16px;
+      background: ${bg}; border: 1px solid ${border};
+      border-radius: 8px;
+      display:flex;align-items:center;gap:10px;
+    ">
+      <span style="font-size:16px;">${p.status === 'done' ? '✅' : '❌'}</span>
+      <span style="font-size:13px;color:${color};font-weight:600;">${status}: 成功 <b>${okCnt}</b>${errCnt > 0 ? ' · 失败 <b>'+errCnt+'</b>' : ''} · 耗时 ${sec}s</span>
+      <span style="margin-left:auto;font-size:12px;color:#999;">点击关闭</span>
+    </div>
+  `;
+  const strip = document.getElementById('judge-top-strip');
+  if (strip) {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    strip.replaceWith(div.firstElementChild);
+  } else {
+    const tabContent = document.getElementById('tab-content');
+    if (tabContent) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      const el = div.firstElementChild;
+      if (tabContent.firstChild) tabContent.insertBefore(el, tabContent.firstChild);
+      else tabContent.appendChild(el);
+    }
+  }
+  setTimeout(() => hideTopProgressStrip(), 8000);
+}
+
+function hideTopProgressStrip() {
+  const strip = document.getElementById('judge-top-strip');
+  if (strip) strip.remove();
+}
+
+// 点击顶部进度条 → 重新打开 modal, 恢复进度
+function reopenJudgeRunModal() {
+  if (!_judgeRun.runId) {
+    // 已经完成, 直接打开新 modal
+    openJudgeRunModal();
+    return;
+  }
+  openJudgeRunModal();
+  // 自动恢复: 显示进度区
+  const progArea = document.getElementById('jmodal-progress-area');
+  if (progArea) {
+    progArea.style.display = 'block';
+    // 启动按钮禁用
+    const startBtn = document.getElementById('jmodal-start');
+    if (startBtn) { startBtn.textContent = '✓ 已启动 (后台运行)'; startBtn.disabled = true; }
+    const cancelBtn = document.getElementById('jmodal-cancel');
+    if (cancelBtn) { cancelBtn.textContent = '隐藏进度'; cancelBtn.disabled = false; }
+  }
+  // 立即拉一次
+  pollJudgeRun();
+}
+
+// V2.7: 实时更新页面里某个 lead 卡片的精判状态 (tier + summary)
+// 精判完成时, 把未分析 (-) 改为已分析 (S/A/B/...)
+function updateLeadCardInPage(leadData) {
+  if (!leadData || !leadData.id) return;
+  const lid = leadData.id;
+  const newTier = leadData.tier || '';
+  const newStatus = leadData.state === 'done' ? 'ok' : (leadData.state === 'error' ? 'failed' : 'skipped');
+  // 1) 更新 State 里的 lead 数据 (3 个 State 数组都更新)
+  const stateLeads = [State.allLeads, State.upgradeLeads, State.rawLeads];
+  stateLeads.forEach(arr => {
+    if (!arr) return;
+    const found = arr.find(x => x.id === lid);
+    if (found && newTier) {
+      found.judge_tier = newTier;
+      found.judge_status = newStatus;
+      if (leadData.summary) found.judge_summary = leadData.summary;
+      found.judge_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    }
+  });
+  // 2) 更新页面 DOM 里的 lead 卡片 (lead-grid 模式)
+  document.querySelectorAll('.lead-card').forEach(card => {
+    try {
+      const data = JSON.parse(card.getAttribute('data-lead') || '{}');
+      if (data.id === lid && newTier) {
+        data.judge_tier = newTier;
+        data.judge_status = newStatus;
+        if (leadData.summary) data.judge_summary = leadData.summary;
+        card.setAttribute('data-lead', JSON.stringify(data));
+        // 替换 tier-corner
+        const corner = card.querySelector('.tier-corner');
+        if (corner) {
+          corner.className = 'tier-corner tier-' + newTier;
+          corner.textContent = newTier;
+        }
+        // 替换 AI 摘要
+        if (leadData.summary) {
+          let summaryEl = card.querySelector('.summary');
+          if (!summaryEl) {
+            summaryEl = document.createElement('div');
+            summaryEl.className = 'summary';
+            const tagsEl = card.querySelector('.tags');
+            if (tagsEl) tagsEl.after(summaryEl);
+            else card.querySelector('.meta')?.after(summaryEl);
+          }
+          summaryEl.innerHTML = `<span class="label">💡 AI 摘要</span>${esc(leadData.summary)}`;
+        }
+        // 整个卡片增加 updated 动画
+        card.style.transition = 'all .3s';
+        card.style.boxShadow = '0 0 0 2px #52c41a';
+        setTimeout(() => { card.style.boxShadow = ''; }, 1500);
+      }
+    } catch (e) { /* 静默 */ }
+  });
+  // 3) 更新原始数据表格行 (renderRawLeads 渲染, tr[data-lead-id])
+  const tr = document.querySelector(`tr[data-lead-id="${lid}"]`);
+  if (tr && newTier) {
+    // 替换 tier 徽章 (第 5 列, index 4)
+    const tierCell = tr.children[4];
+    if (tierCell) {
+      tierCell.innerHTML = `<span class="tier-badge tier-${newTier}" title="已分析 · ${newTier} 级">${newTier}</span>`;
+    }
+    // 替换状态列 (第 6 列, index 5)
+    const statusCell = tr.children[5];
+    if (statusCell) {
+      statusCell.innerHTML = `<span style="color:#52c41a;font-size:12px;">✓ 已分析</span>`;
+    }
+    // 取消勾选 (因为已分析不需要再选)
+    const cb = tr.querySelector('.raw-row-cb');
+    if (cb && cb.checked) {
+      cb.checked = false;
+      if (typeof onRawRowChange === 'function') onRawRowChange();
+    }
+    // 高亮一下
+    tr.style.transition = 'background .3s';
+    tr.style.background = '#f6ffed';
+    setTimeout(() => { tr.style.background = ''; }, 2000);
+    // 更新顶部统计 (已分析 N + 未分析 N)
+    updateRawCounts();
+  }
+}
+
+// V2.7: 实时更新原始数据 tab 顶部统计 (共 X / 已分析 N / 未分析 M)
+function updateRawCounts() {
+  const arr = State.rawLeads || [];
+  const total = arr.length;
+  const analyzed = arr.filter(l => l.judge_tier && (l.judge_tier === 'S' || l.judge_tier === 'A' || l.judge_tier === 'B' || l.judge_tier === 'C' || l.judge_tier === 'D1' || l.judge_tier === 'D2')).length;
+  const pending = total - analyzed;
+  const tEl = document.getElementById('raw-total-count');
+  const aEl = document.getElementById('raw-analyzed-count');
+  const pEl = document.getElementById('raw-pending-count');
+  if (tEl) tEl.textContent = total;
+  if (aEl) aEl.textContent = analyzed;
+  if (pEl) pEl.textContent = pending;
+}
+
+function renderTaskList(leads) {
+  const list = document.getElementById('jmodal-task-list');
+  if (!list || !leads || !leads.length) return;
+  // V2.7: 每条 done 的 lead, 实时同步到页面卡片
+  leads.forEach(l => {
+    if (l.state === 'done' && l.tier) {
+      // 用 lead_id 而不是 id (server 返回的字段名是 lead_id)
+      const lid = l.lead_id || l.id;
+      if (lid) updateLeadCardInPage({ ...l, id: lid });
+    }
+  });
+  // 按 id 升序
+  leads.sort((a, b) => (a.lead_id || a.id) - (b.lead_id || b.id));
+  const html = leads.map(l => {
+    const stateIcon = l.state === 'done' ? '✅'
+      : l.state === 'running' ? '<span class="spin">⟳</span>'
+      : l.state === 'error' ? '❌'
+      : '⏸';
+    const tierBefore = l.tier_before ? `<span class="tier-badge tier-${l.tier_before}" style="font-size:10px;padding:0 4px;">${l.tier_before}</span>` : '';
+    const tierNow = l.tier && l.state === 'done' ? `<span class="tier-badge tier-${l.tier}" style="font-size:10px;padding:0 4px;margin-left:4px;">→${l.tier}</span>` : '';
+    const summaryHtml = l.summary ? `<div class="summary">💡 ${esc(l.summary)}</div>` : '';
+    const errHtml = l.error ? `<div class="err">⚠️ ${esc(l.error)}</div>` : '';
+    const elapsed = l.elapsed_ms ? `<span style="color:#999;font-size:11px;margin-left:auto;">${(l.elapsed_ms / 1000).toFixed(1)}s</span>` : '';
+    return `<div class="lead-task state-${l.state}">
+      <div class="meta">
+        <span class="state-icon">${stateIcon}</span>
+        <span class="lead-id">#${l.id}</span>
+        ${tierBefore}${tierNow}
+        <span class="nick">${esc(l.nickname || '匿名')}</span>
+        <span style="color:#999;font-size:11px;">${esc((l.content || '').slice(0, 40))}</span>
+        ${elapsed}
+      </div>
+      ${summaryHtml}
+      ${errHtml}
+    </div>`;
+  }).join('');
+  const atBottom = (list.scrollHeight - list.scrollTop - list.clientHeight) < 30;
+  list.innerHTML = html;
+  if (_judgeRun.autoScroll && atBottom) {
+    list.scrollTop = list.scrollHeight;
+  }
+}
+</script>
+
+</body>
+</html>

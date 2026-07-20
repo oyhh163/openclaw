@@ -1,0 +1,161 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>运营模块中心</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f1f5f9;
+    --fg: #172033;
+    --muted: #5b6475;
+    --border: #94a3b8;
+    --tab: #e2e8f0;
+    --tab-active: #fff;
+    --accent: #6366f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e5e7eb;
+      --muted: #94a3b8;
+      --border: #475569;
+      --tab: #1e293b;
+      --tab-active: #1e293b;
+      --accent: #818cf8;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    flex-shrink: 0;
+    padding: 8px 12px 0;
+    border-bottom: 2px solid var(--border);
+  }
+  .header-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  h1 {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sub {
+    display: none;
+  }
+  .tab-bar {
+    display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px 6px 0 0;
+    background: var(--tab);
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--fg);
+    white-space: nowrap;
+    border-bottom: none;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { filter: brightness(1.05); }
+  .tab-btn.active {
+    background: var(--tab-active);
+    font-weight: 600;
+    color: var(--accent);
+    border-bottom: 2px solid var(--tab-active);
+  }
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    background: var(--bg);
+  }
+</style>
+<body>
+  <header>
+    <div class="header-row">
+      <h1>运营模块中心</h1>
+      <nav class="tab-bar" id="tabs"></nav>
+    </div>
+    <p class="sub">全部看板与中心页面 · 端口 8898 · 在龙虾「运营中心」Tab 内嵌显示</p>
+  </header>
+  <main>
+    <iframe id="frame" title="运营中心页面"></iframe>
+  </main>
+  <script>
+    const MODULES = [
+      { id: "dashboard", label: "📊 综合看板", path: "/看板.html" },
+      { id: "arch", label: "🏛 系统架构", path: "/arch.html" },
+      { id: "content", label: "🎨 内容生产", path: "/内容生产.html" },
+      { id: "risk", label: "🛡️ 风控中心", path: "/风控中心.html" },
+      { id: "ac", label: "❄️ 中央空调", path: "/中央空调/看板.html" },
+      { id: "social", label: "🏥 社保", path: "/社保/看板.html" },
+      { id: "enterprise", label: "🏢 企业服务", path: "/企业/看板.html" },
+      { id: "lobster", label: "🦐 龙虾", path: "/龙虾/文件结构.html?v=tree3" },
+    ];
+
+    const base = location.origin;
+    const tabsEl = document.getElementById("tabs");
+    const frame = document.getElementById("frame");
+    const storageKey = "openclaw.modules.active";
+
+    function loadModule(mod) {
+      const url = mod.path.startsWith("/龙虾/文件结构")
+        ? base + mod.path.split("?")[0] + "?v=" + (Date.now())
+        : base + mod.path;
+      frame.src = url;
+      for (const btn of tabsEl.querySelectorAll(".tab-btn")) {
+        btn.classList.toggle("active", btn.dataset.id === mod.id);
+      }
+      try { localStorage.setItem(storageKey, mod.id); } catch (_) {}
+    }
+
+    for (const mod of MODULES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab-btn";
+      btn.dataset.id = mod.id;
+      btn.textContent = mod.label;
+      btn.addEventListener("click", () => loadModule(mod));
+      tabsEl.appendChild(btn);
+    }
+
+    let initial = MODULES[0];
+    try {
+      const saved = localStorage.getItem(storageKey);
+      const found = MODULES.find((m) => m.id === saved);
+      if (found) initial = found;
+    } catch (_) {}
+    loadModule(initial);
+  </script>
+</body>

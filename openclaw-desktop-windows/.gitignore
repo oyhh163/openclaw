@@ -1,0 +1,8 @@
+staging/
+dist/
+build/
+releases/
+__pycache__/
+*.pyc
+*.zip
+*.spec

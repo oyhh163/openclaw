@@ -1,0 +1,23 @@
+{
+  "links": [
+    {
+      "content_gen_id": "xiaohongshu_test123",
+      "platform": "xiaohongshu",
+      "content_date": null,
+      "source_md": null,
+      "publish_tasks": [
+        {
+          "platform": "xiaohongshu",
+          "account_id": "acc1",
+          "task_id": "task_pub1",
+          "task_name": "task_pub1",
+          "account_name": "acc1",
+          "content_angle": "A",
+          "linked_at": "2026-05-30T13:52:18.425070"
+        }
+      ],
+      "updated_at": "2026-05-30T13:52:18.425070"
+    }
+  ],
+  "updated_at": "2026-05-30T13:52:18.425079"
+}

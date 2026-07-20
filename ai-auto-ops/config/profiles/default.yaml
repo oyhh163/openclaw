@@ -1,0 +1,33 @@
+# 小墨 · 默认配置
+# AI Auto Ops Platform — Default Profile
+
+env: development
+
+ai:
+  provider: openai
+  model: gpt-4o
+  temperature: 0.8
+  max_tokens: 2048
+
+database:
+  url: sqlite:///data/auto_ops.db
+  echo: false
+
+proxy:
+  enabled: false
+  pool_url: http://localhost:5010
+
+web:
+  host: 0.0.0.0
+  port: 8080
+  secret_key: change-me-to-a-random-string
+
+log:
+  level: INFO
+  file: logs/auto_ops.log
+
+# Platform configs
+platforms:
+  xiaohongshu:
+    max_accounts: 10
+    cookie_dir: ./data/cookies/xiaohongshu

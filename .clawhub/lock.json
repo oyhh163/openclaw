@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "skills": {
+    "openclaw-xiaohongshu-ops": {
+      "version": "0.1.0",
+      "installedAt": 1778513163913
+    },
+    "xiaohongshuskills": {
+      "version": "0.1.0",
+      "installedAt": 1778513301443
+    }
+  }
+}

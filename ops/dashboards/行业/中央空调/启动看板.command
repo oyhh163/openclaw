@@ -1,0 +1,10 @@
+#!/bin/bash
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$DIR"
+echo "============================================"
+echo "  中央空调意向用户 · 实时看板"
+echo "============================================"
+echo ""
+echo "📡 启动看板服务..."
+echo ""
+python3 "$HOME/.openclaw/workspace/skills/xiaohongshuskills/scripts/server.py"

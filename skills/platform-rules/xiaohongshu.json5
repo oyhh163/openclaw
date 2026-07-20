@@ -1,0 +1,531 @@
+# ============================================================
+# 小红书平台安全操作规范
+# Xiaohongshu Platform Rules
+# ============================================================
+# 本文件是平台操作的上层约束，所有涉及小红书的自动化操作（发布、
+# 搜索、评论、点赞、收藏等）必须先加载此配置，严格遵守限制。
+# ============================================================
+
+{
+  "platform": "xiaohongshu",
+  "version": "1.1",
+  "updated": "2026-05-14",
+
+  "general": {
+    "description": "小红书（RedNote/Xiaohongshu）通用规则",
+    "max_accounts": 3,
+    "min_account_age_days": {
+      "new": 7,
+      "safe": 30
+    }
+  },
+
+  # ============================================================
+  # 1. 发布限制（发笔记/发图文/发视频）
+  # ============================================================
+  "publish": {
+    "description": "在小红书发布图文/视频笔记的限制",
+
+    # 每日限制
+    "max_per_day": {
+      "new_account": 1,
+      "normal_account": 3,
+      "mature_account": 5
+    },
+    "max_per_hour": {
+      "new_account": 1,
+      "normal_account": 2
+    },
+
+    # 操作间隔
+    "interval_min_seconds": 180,
+    "interval_jitter_seconds": 60,
+
+    # 标题限制
+    "title_max_length": 38,
+    "title_length_rule": "中文/中文标点按2计，英文/英文标点/数字按1计",
+    "title_ban_words": [
+      "代缴",
+      "代购",
+      "微信",
+      "私信",
+      "加我",
+      "联系电话",
+      "二维码"
+    ],
+
+    # 正文限制
+    "content_max_length": 1000,
+    "content_min_length": 20,
+    "content_ban_words": [
+      "代缴",
+      "私信我",
+      "加微信",
+      "扫码"
+    ],
+    "content_terms_alias": {
+      "代缴公司": "社保托管机构",
+      "社保代缴": "社保不断缴方案",
+      "代缴": "帮忙交/找人交/找机构交",
+      "私信我": "评论区聊聊/主页看看"
+    },
+
+    # 图片限制
+    "image_min_count": 1,
+    "image_max_count": 18,
+    "image_watermark_forbidden": true,
+
+    # 发布时段
+    "allowed_hours": {
+      "start": 7,
+      "end": 22
+    },
+    "peak_hours": [12, 13, 18, 19, 20, 21],
+    "peak_hour_avoid_publish": false
+  },
+
+  # ============================================================
+  # 2. 搜索限制
+  # ============================================================
+  "search": {
+    "description": "搜索笔记的限制",
+
+    "max_per_hour": 12,
+    "max_per_day": 80,
+    "interval_min_seconds": 8,
+    "interval_jitter_seconds": 5,
+
+    "keyword_rotation": {
+      "description": "搜索关键词必须轮换，避免连续搜相同词",
+      "min_keywords_in_pool": 10,
+      "same_keyword_min_gap_minutes": 30,
+      "max_consecutive_near_zero": {
+        "description": "连续搜索同一关键词5次都返回0条，暂停该词24小时",
+        "threshold": 5,
+        "cooldown_hours": 24
+      },
+
+    "spa_context_building": {
+      "description": "小红书搜索是SPA页面搜索，需要先导航到search_result首页再通过CDP Page.navigate到带keyword的URL，两次navigate才能正确加载feed数据。单次navigate到带keyword的URL会导致feed为空",
+      "initial_navigate_url": "https://www.xiaohongshu.com/search_result",
+      "keyword_navigate_delay_seconds": 2,
+      "keyword_navigate_delay_jitter": 1
+    },
+
+    "feed_extraction": {
+      "description": "搜索结果从 __INITIAL_STATE__.feed 数组中提取，每个元素是{id, noteCard, xsecToken}。noteCard中包含displayTitle、user.nickName、interactInfo.commentCount等",
+      "source": "window.__INITIAL_STATE__.feed",
+      "filter_field": "noteCard.displayTitle",
+      "filter_keywords": ["空调", "中央空调", "挂机", "柜机", "风管机", "制冷", "冷气"]
+    }
+    },
+
+    "filter_rules": {
+      "include_location": ["西安", "陕西"],
+      "exclude_title_keywords": [
+        "灵活就业",
+        "失业金",
+        "退休",
+        "养老金"
+      ]
+    },
+
+    # 风控重定向处理
+    "redirect_protection": {
+      "description": "搜索时如果被重定向到验证码或首页，立即停止搜索并冷却",
+      "redirected_retry_count": 1,
+      "redirected_cooldown_minutes": 30
+    }
+  },
+
+  # ============================================================
+  # 3. 评论限制（最严格，最容易触发风控）
+  # ============================================================
+  "comment": {
+    "description": "给帖子发表评论的限制",
+
+    # 每日限制（核心）
+    "max_per_day": {
+      "new_account": 5,
+      "normal_account": 15,
+      "mature_account": 30
+    },
+    "max_per_hour": {
+      "new_account": 2,
+      "normal_account": 5,
+      "mature_account": 10
+    },
+    "max_per_session": 3,
+    "max_consecutive_per_session": 2,
+
+    # 操作间隔（评论之间）
+    "interval_min_seconds": 15,
+    "interval_jitter_seconds": 10,
+    "interval_min_after_error_seconds": 60,
+    "interval_jitter_after_error_seconds": 30,
+
+    # 评论内容
+    "content_max_length": 200,
+    "content_min_length": 10,
+    "template_pool_min_size": 15,
+    "template_rotation": {
+      "description": "评论模板必须轮换，同一模板使用间隔 ≥ 24小时",
+      "same_template_min_gap_hours": 24,
+      "min_variations_before_reuse": 5
+    },
+    "content_ban_words": [
+      "代缴",
+      "代缴社保",
+      "加微信",
+      "私聊",
+      "加我",
+      "扫码",
+      "联系电话",
+      "找我"
+    ],
+
+    "browser_based_comment_extraction": {
+      "description": "通过浏览器CDP提取帖子评论的规则。评论数据在详情页的 __INITIAL_STATE__.note.noteDetailMap[feedId].comments.list 数组中",
+      "extraction_source": "window.__INITIAL_STATE__.note.noteDetailMap[feedId].comments.list",
+      "user_fields": ["userInfo.userId", "userInfo.nickname"],
+      "content_field": "content",
+      "other_fields": ["id", "likeCount", "createTime", "ipLocation"],
+      "scroll_to_load_more": {
+        "enabled": true,
+        "max_scroll_rounds": 5,
+        "scroll_pixels_min": 400,
+        "scroll_pixels_max": 800,
+        "round_interval_seconds": 4,
+        "round_interval_jitter": 2
+      }
+    },
+    "content_must_include_location": {
+      "enabled": true,
+      "keywords": ["西安", "陕西"]
+    },
+
+    # 去重策略
+    "dedup": {
+      "description": "已评论过的帖子永不再评",
+      "storage": "persistent",
+      "global_dedup": true
+    },
+
+    # 风控响应
+    "on_redirect": {
+      "action": "stop_session",
+      "cooldown_minutes": 60,
+      "cooldown_increment": {
+        "description": "连续触发风控，冷却时间翻倍",
+        "per_incident_multiplier": 2
+      }
+    },
+    "on_comment_failed": {
+      "action": "skip_and_continue",
+      "max_consecutive_failures": 3,
+      "on_threshold": "stop_session_for_240min"
+    }
+  },
+
+  # ============================================================
+  # 4. 点赞限制
+  # ============================================================
+  "like": {
+    "description": "点赞操作的限制",
+
+    "max_per_hour": 20,
+    "max_per_day": 80,
+    "interval_min_seconds": 5,
+    "interval_jitter_seconds": 3,
+    "max_consecutive": 10
+  },
+
+  # ============================================================
+  # 5. 收藏限制
+  # ============================================================
+  "collect": {
+    "description": "收藏操作的限制",
+
+    "max_per_hour": 15,
+    "max_per_day": 50,
+    "interval_min_seconds": 5,
+    "interval_jitter_seconds": 3,
+    "max_consecutive": 8
+  },
+
+  # ============================================================
+  # 6. 关注/取关限制
+  # ============================================================
+  "follow": {
+    "description": "关注和取关操作的限制",
+
+    "max_follow_per_day": 30,
+    "max_unfollow_per_day": 20,
+    "interval_min_seconds": 10,
+    "interval_jitter_seconds": 5,
+    "follow_unfollow_ratio_min": 0.8
+  },
+
+  # ============================================================
+  # 7. 浏览器/CDP 操作限制
+  # ============================================================
+  "browser": {
+    "description": "Chrome CDP 自动化操作的限制",
+
+    "chrome_instance_limit": 1,
+    "restart_forbidden": true,
+    "temp_tab_cleanup": true,
+
+    "page_load_timeout_seconds": 15,
+    "navigation_interval_seconds": 3,
+    "navigation_jitter_seconds": 2,
+
+    "session_max_duration_minutes": 15,
+    "session_cooldown_minutes": 5,
+
+    "error_retry": {
+      "max_retries": 2,
+      "retry_interval_seconds": 5,
+      "retry_jitter_seconds": 3,
+      "on_cdp_timeout": "retry",
+      "on_websocket_close": "retry_once",
+      "on_navigation_failed": "skip"
+    },
+
+    # ========== 以下是通过实测发现的浏览器/SPA风控规则 ==========
+
+    "spa_navigation_rules": {
+      "description": "SPA页面导航的独特规则。小红书是SPA单页应用，导航方式和普通网页不同",
+
+      "search_navigation_protocol": {
+        "description": "搜索必须分两步走：1)先导航到search_result首页（无keyword），建立SPA搜索上下文 2)再导航到带keyword的搜索URL。两步缺一不可，单次跳转到keyword URL会导致feed为空",
+        "step1_url": "https://www.xiaohongshu.com/search_result",
+        "step1_to_step2_delay_seconds": [2, 4],
+        "method": "CDP Page.navigate（不可用window.location.href或location.replace，它们会被SPA拦截导致数据不加载）"
+      },
+
+      "detail_page_navigation": {
+        "description": "打开帖子详情页的URL格式以及对应规则",
+        "url_format": "https://www.xiaohongshu.com/explore/{feed_id}?xsec_token={xsec_token}&xsec_source=pc_feed",
+        "data_source": "__INITIAL_STATE__.note.noteDetailMap[feedId]",
+        "comments_field": "comments.list",
+
+        "session_level_ban": {
+          "description": "【关键发现】风控是会话级别的，不是帖子级别的。同一个标签页（或同一个CDP WebSocket连接）如果连续打开2个以上不同的帖子详情页，第2个起会被全部拦截（重定向到404或验s证码）。这是目前最严重的限制",
+          "max_detail_pages_per_session": 1,
+          "ban_duration_seconds": 600,
+          "ban_indicators": [
+            "URL包含 /404 或 sec_",
+            "__INITIAL_STATE__ 中无 note.noteDetailMap[feed_id] 数据",
+            "当前标签页所有后续导航到 explore/{id} 都被重定向"
+          ],
+          "recovery_method": "回到首页/搜索页后需要至少5分钟冷却，或用新的搜索重建SPA上下文"
+        },
+
+        "successive_navigation_trigger": {
+          "description": "【关键发现】CDP Page.navigate 连续2次以上到不同URL（同一个标签页）会触发风控。具体表现为：第1次navigate正常加载，第2次navigate后__INITIAL_STATE__数据不更新（残留上一页的数据）或被重定向",
+          "max_successive_navigations": 1,
+          "cooldown_after_each_navigate_seconds": [12, 20],
+          "recommended_approach": "搜索和详情页查看使用单独的标签页（Tab），不要在一个标签页内连续导航"
+        },
+
+        "return_to_explore_before_next": {
+          "description": "如果必须使用同一标签页，则在打开详情页后必须回到 explore 首页（不是搜索页），等待足够时间后再进行下一次搜索+详情操作",
+          "cooldown_on_home_seconds": [8, 15]
+        }
+      },
+
+      "browser_actions_that_trigger_ban": {
+        "description": "实测触发风控的操作列表",
+        "triggers": [
+          "在同一个标签页中用CDP Page.navigate连续打开2个不同的帖子详情页（即使中间回到搜索页也不行）",
+          "CDP Page.navigate 到 explore/{id} 后，#短时间内再次Page.navigate到另一个explore/{id}",
+          "使用 window.location.href = url（非CDP navigate）在一个页面中连续2次",
+          "搜索页中使用 location.replace 而不是CDP Page.navigate（SPA不触发路由）"
+        ],
+        "do_not_trigger_ban": [
+          "search_feeds 方法内部的两次CDP Page.navigate（先到search_result首页，再到keyword URL）正常工作",
+          "在新标签页（Tab）中打开详情页不会影响原标签页的会话"
+        ]
+      },
+
+      "tab_separation_rule": {
+        "description": "【推荐方案】搜索和详情查看分标签页。搜索标签页保持不动，每个详情页在新标签页中打开，读取评论后关闭新标签页",
+        "implementation_hints": [
+          "用 CDP Target.createTarget + Target.attachToTarget 在新标签页中导航",
+          "或用 HTTP PUT /json/new 创建标签页 + connect webSocket 读取数据",
+          "或用 window.open() 打开新标签页后通过HTTP API找到新标签页连接",
+          "读取完评论后必须关闭新标签页（Target.closeTarget）"
+        ],
+        "caution": "新标签页继承登录cookie（同一浏览器），但需要单独的WebSocket连接"
+      }
+    },
+
+    "cdp_method_compatibility": {
+      "description": "各种CDP方法与小红书SPA的兼容性",
+
+      "CDP_Page.navigate": {
+        "compatible": true,
+        "note": "发送load事件，SPA可以正确响应。但频繁使用会触发风控",
+        "max_consecutive": 2
+      },
+
+      "window.location.href": {
+        "compatible": "partial",
+        "note": "设置后加载新页面，但CDP端会检测到页面重载，__INITIAL_STATE__可能需要重新等待"
+      },
+
+      "window.location.replace": {
+        "compatible": false,
+        "note": "小红书SPA不响应location.replace。URL会变但SPA路由不触发，__INITIAL_STATE__数据不更新（残留旧数据）",
+        "abandoned": true
+      },
+
+      "history.pushState/hash": {
+        "compatible": false,
+        "note": "小红书不使用hash路由"
+      },
+
+      "Target.createTarget + navigate": {
+        "compatible": true,
+        "note": "可以创建新标签页并导航，但需要单独的WebSocket连接"
+      },
+
+      "window.open": {
+        "compatible": true,
+        "note": "新标签页继承cookie，可以正常加载详情页。但需要通过HTTP API获取新标签页的webSocketDebuggerUrl"
+      }
+    }
+  },
+
+  # ============================================================
+  # 8. 定时任务限制（cron 调用相关）
+  # ============================================================
+  "scheduled_task": {
+    "description": "自动定时任务（cron）的限制",
+
+    "enabled_hours": {
+      "start": 9,
+      "end": 23
+    },
+    "cron_min_interval_minutes": 60,
+
+    "task_rotation": {
+      "description": "每整点执行是统一节奏，容易被检测；建议每次间隔略有浮动",
+      "add_random_offset_seconds": true,
+      "offset_range_seconds": [0, 120]
+    },
+
+    "no_op_handling": {
+      "description": "如果定时任务运行时判定无操作可做（重复内容/空结果），不发送任何推送",
+      "suppress_empty_report": true,
+      "suppress_report_only_when_new_comments": true
+    }
+  },
+
+  # ============================================================
+  # 9. 账号安全等级
+  # ============================================================
+  "account_levels": {
+    "new_account": {
+      "description": "注册 < 7天 或 评论数 < 20",
+      "applies_below_days": 7,
+      "applies_below_comments": 20
+    },
+    "normal_account": {
+      "description": "注册 7-30天 且 评论数 20-100",
+      "applies_from_days": 7,
+      "applies_to_days": 30,
+      "applies_from_comments": 20,
+      "applies_to_comments": 100
+    },
+    "mature_account": {
+      "description": "注册 > 30天 且 评论数 > 100",
+      "applies_above_days": 30,
+      "applies_above_comments": 100
+    }
+  },
+
+  # ============================================================
+  # 10. 违规记录与冷却
+  # ============================================================
+  "violation": {
+    "description": "违规事件记录及自动冷却策略",
+
+    "storage_file": "~/.openclaw/workspace/skills/platform-rules/violations/xiaohongshu.json",
+
+    "violation_types": {
+      "comment_redirected": {
+        "severity": "high",
+        "auto_cooldown_minutes": 60
+      },
+      "search_redirected": {
+        "severity": "medium",
+        "auto_cooldown_minutes": 30
+      },
+      "publish_failed": {
+        "severity": "high",
+        "auto_cooldown_minutes": 120
+      },
+      "login_expired": {
+        "severity": "critical",
+        "auto_cooldown_minutes": 240
+      },
+      "rate_limited": {
+        "severity": "high",
+        "auto_cooldown_minutes": 60
+      },
+      "account_banned": {
+        "severity": "fatal",
+        "auto_cooldown_minutes": 10080
+      },
+      "session_level_banned_on_detail": {
+        "description": "同一标签页连续导航打开多个帖子详情页导致会话级风控，所有explore/{id}被重定向到404",
+        "severity": "high",
+        "auto_cooldown_minutes": 30,
+        "recovery_action": "关闭当前标签页或等待5分钟冷却后重新搜索"
+      },
+      "successive_cdp_navigate_banned": {
+        "description": "CDP Page.navigate 连续2次以上不同URL触发风控，__INITIAL_STATE__不更新或残留旧数据",
+        "severity": "medium",
+        "auto_cooldown_minutes": 15,
+        "preventive_action": "每次navigate间隔12-20秒，且不超过1次到详情页"
+      },
+      "search_feed_empty_missed_spa_setup": {
+        "description": "单次CDP navigate到带keyword搜索URL，SPA未建立上下文导致feed为空",
+        "severity": "low",
+        "auto_cooldown_minutes": 0
+      },
+      "location_replace_spa_not_supported": {
+        "description": "location.replace后SPA路由不触发，__INITIAL_STATE__残留旧数据",
+        "severity": "none",
+        "auto_cooldown_minutes": 0
+      }
+    },
+
+    "accumulation": {
+      "description": "违规累积达到阈值后升级冷却",
+      "escalation_threshold_per_hour": 3,
+      "escalation_cooldown_minutes": 360,
+      "daily_reset": true
+    }
+  },
+
+  # ============================================================
+  # 11. 强制执行检查项（操作前必须检查）
+  # ============================================================
+  "preflight_checks": {
+    "description": "执行任何操作前必须通过的检查",
+
+    "checks": [
+      "check_cooldown",
+      "check_daily_limit",
+      "check_hourly_limit",
+      "check_account_level",
+      "check_login_status",
+      "check_content_ban_words",
+      "check_dedup",
+      "check_browser_ready"
+    ]
+  }
+}

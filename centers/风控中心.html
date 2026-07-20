@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ 风控中心 · 龙虾看板</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f5f6fa; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  padding: 16px 20px;
+}
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.nav-bar h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.nav-bar h1 small { font-size: 12px; font-weight: 400; color: #888; }
+.nav-bar .back { font-size: 12px; color: #1a73e8; text-decoration: none; padding: 4px 10px; border: 1px solid #d2e3fc; border-radius: 4px; }
+.nav-bar .back:hover { background: #e8f0fe; }
+
+/* ===== 平台标签栏 ===== */
+.platform-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.platform-tab {
+  padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid #e0e0e0; background: #fff;
+  transition: all .15s; user-select: none;
+}
+.platform-tab:hover { border-color: #1a73e8; background: #f0f6ff; }
+.platform-tab.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.platform-tab .badge {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-left: 6px; vertical-align: middle;
+}
+.platform-tab .badge.healthy { background: #4caf50; }
+.platform-tab .badge.cooldown { background: #ff9800; }
+.platform-tab .badge.blocked { background: #e53935; }
+.platform-tab .badge.unknown { background: #bbb; }
+
+/* 统计卡片 */
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat-card {
+  background: #fff; border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 140px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.stat-card .label { font-size: 10px; color: #888; margin-bottom: 4px; }
+.stat-card .value { font-size: 22px; font-weight: 700; }
+.stat-card .sub { font-size: 10px; color: #999; margin-top: 2px; }
+
+/* 网格 */
+.row { display: flex; gap: 12px; margin-bottom: 12px; }
+.col { flex: 1; min-width: 0; }
+
+/* 面板 */
+.panel {
+  background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  margin-bottom: 12px; overflow: hidden;
+}
+.panel-header {
+  padding: 10px 14px; border-bottom: 1px solid #f0f2f5;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-header .title { font-size: 13px; font-weight: 600; }
+.panel-content { padding: 10px 14px; }
+
+/* 健康徽章 */
+.health-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+.health-badge.healthy { background: #e6f7e6; color: #2e7d32; }
+.health-badge.cooldown { background: #fff3e0; color: #e65100; }
+.health-badge.blocked { background: #ffebee; color: #c62828; }
+.health-badge.unknown { background: #f5f5f5; color: #888; }
+
+/* 规则表格 */
+.rules-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.rules-table th { background: #f5f6fa; text-align: left; padding: 6px 8px; font-weight: 600; color: #555; border-bottom: 1px solid #e0e0e0; }
+.rules-table td { padding: 5px 8px; border-bottom: 1px solid #f0f2f5; }
+.rules-table tr:hover td { background: #f8f9fb; }
+.severity-high { color: #e53935; font-weight: 500; }
+.severity-mid { color: #e65100; font-weight: 500; }
+.severity-low { color: #f9a825; font-weight: 500; }
+.severity-none { color: #999; }
+
+/* 配额进度条 */
+.quota-bar { height: 6px; border-radius: 3px; background: #e0e0e0; margin: 4px 0; overflow: hidden; }
+.quota-bar .fill { height: 100%; border-radius: 3px; transition: width .5s; }
+.quota-bar .fill.green { background: #4caf50; }
+.quota-bar .fill.yellow { background: #ff9800; }
+.quota-bar .fill.red { background: #e53935; }
+
+/* 风控事件时间线 */
+.timeline { position: relative; padding-left: 20px; max-height: 280px; overflow-y: auto; }
+.timeline::before { content: ''; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: #e0e0e0; }
+.timeline-item { position: relative; padding: 5px 0 5px 10px; font-size: 11px; }
+.timeline-item::before { content: ''; position: absolute; left: -16px; top: 9px; width: 8px; height: 8px; border-radius: 50%; }
+.timeline-item.risk::before { background: #e53935; }
+.timeline-item.normal::before { background: #4caf50; }
+.timeline-item.warning::before { background: #ff9800; }
+.timeline-item .time { color: #aaa; font-size: 10px; }
+.timeline-item .desc { margin-top: 1px; }
+
+/* 冷却条 */
+.cooldown-bar {
+  font-size: 11px; padding: 4px 8px; background: #fff3e0; border-radius: 6px;
+  margin: 2px 0; border-left: 3px solid #ff9800;
+}
+
+.refresh-btn {
+  font-size: 11px; color: #1a73e8; cursor: pointer; background: none; border: none;
+}
+.refresh-btn:hover { text-decoration: underline; }
+
+.empty { color: #aaa; font-size: 12px; text-align: center; padding: 20px; }
+.hidden { display: none !important; }
+
+@media (max-width: 800px) {
+  .row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <h1>🛡️ 风控中心 <small>多平台 · 冷却规则 · 实时状态</small></h1>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span style="font-size:11px;color:#888;" id="lastUpdate">-</span>
+    <a class="back" href="/看板.html">← 返回看板</a>
+    <button class="refresh-btn" onclick="loadAll()" style="padding:4px 10px;border:1px solid #d2e3fc;border-radius:4px;">🔄 刷新</button>
+  </div>
+</div>
+
+<!-- 平台标签页 -->
+<div class="platform-tabs" id="platformTabs"></div>
+
+<!-- 总览指标 -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- 当前平台：账号健康 + 配额 -->
+<div class="row">
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="title">📊 当前平台健康</span>
+        <span id="platHealthBadge"></span>
+      </div>
+      <div class="panel-content" id="platHealthContent"></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header"><span class="title">📈 API 配额用量</span></div>
+      <div class="panel-content" id="quotaContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 风控事件时间线 + 操作统计 -->
+<div class="row">
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header"><span class="title">⏱️ 风控事件时间线</span></div>
+      <div class="panel-content" id="timelineContent"></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header"><span class="title">🔍 操作统计明细</span></div>
+      <div class="panel-content" id="opsDetailContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 📋 风控冷却映射规则（独立 Tab 切换平台） -->
+<div class="panel">
+  <div class="panel-header">
+    <span class="title">📋 风控冷却映射规则</span>
+    <div style="display:flex;gap:4px;" id="rulesTabs"></div>
+  </div>
+  <div style="padding:0 14px 6px;border-bottom:1px solid #f0f2f5;">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#666;" id="rulesMetaBar"></div>
+  </div>
+  <div class="panel-content" id="rulesContent"></div>
+</div>
+
+<script>
+// ===== 工具函数 =====
+function $(id) { return document.getElementById(id); }
+
+async function fetchJSON(url) {
+  const resp = await fetch(url);
+  return resp.json();
+}
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  return iso.replace('T', ' ').slice(0, 19);
+}
+
+const PLAT_LABELS = {xiaohongshu:'📱 小红书',douyin:'🎬 抖音',pengyouquan:'📸 朋友圈',gongzhonghao:'📢 公众号'};
+const PLAT_ORDER = ['xiaohongshu','douyin','pengyouquan','gongzhonghao'];
+
+function badgeClass(h) {
+  const m = {healthy:'healthy',cooldown:'cooldown',blocked:'blocked',warning:'warning',disabled:'warning',banned:'blocked'};
+  return m[h] || 'unknown';
+}
+function healthText(h) {
+  const m = {healthy:'✅ 健康',cooldown:'⏳ 冷却中',blocked:'🔴 封禁/停用',warning:'⚠️ 异常',disabled:'⛔ 停用',banned:'⛔ 永久封禁'};
+  return m[h] || '❓ 未知';
+}
+
+function severityClass(level) {
+  const m = {'重度':'severity-high','中度':'severity-mid','轻度':'severity-low','轻度~中度':'severity-mid','中度~重度':'severity-high'};
+  return m[level] || 'severity-none';
+}
+
+// ===== 全局状态 =====
+let currentPlatform = 'xiaohongshu';
+let rulesPlatform = 'xiaohongshu';   // 冷却规则面板的独立平台
+let globalData = { account: {platforms:{}}, ops: {platforms:{}, total:{}} };
+
+// ===== 平台标签栏 =====
+function renderTabs() {
+  const platforms = globalData.account.platforms || {};
+  const ops = globalData.ops.platforms || {};
+  let html = '';
+  PLAT_ORDER.forEach(name => {
+    const pInfo = platforms[name] || {health:'unknown'};
+    const hc = badgeClass(pInfo.health);
+    const riskCount = (ops[name] && (ops[name].risk_triggers||0)) || 0;
+    const active = name === currentPlatform ? 'active' : '';
+    html += `<div class="platform-tab ${active}" data-platform="${name}" onclick="switchPlatform('${name}')">
+      ${PLAT_LABELS[name]||name}
+      <span class="badge ${hc}"></span>
+      ${riskCount > 0 ? `<span style="color:#e53935;font-size:10px;margin-left:3px;">🚨${riskCount}</span>` : ''}
+    </div>`;
+  });
+  $('platformTabs').innerHTML = html;
+}
+
+// ===== 切换平台（全局——控制账号健康/配额/时间线/操作统计） =====
+function switchPlatform(name) {
+  currentPlatform = name;
+  renderTabs();
+  renderPlatformView();
+}
+
+// ===== 总览指标条 =====
+function renderStatsBar() {
+  const platforms = globalData.account.platforms || {};
+  const ops_total = globalData.ops.total || {};
+  let healthyCount = 0, cooldownCount = 0, blockedCount = 0;
+  Object.values(platforms).forEach(p => {
+    const h = p.health_raw || 'unknown';
+    if (h === 'healthy') healthyCount++;
+    else if (h === 'cooling' || h === 'blocked') cooldownCount++;
+    else if (h === 'banned') blockedCount++;
+  });
+  const platCount = Object.keys(platforms).length;
+  const totalRisk = ops_total.risk_triggers || 0;
+  const totalGen = ops_total.content_generations || 0;
+  const totalSearch = ops_total.search_times || 0;
+  const totalComment = ops_total.comments_posted || 0;
+  const totalView = ops_total.page_views || 0;
+
+  $('statsBar').innerHTML = `
+    <div class="stat-card"><div class="label">🟢 健康平台</div><div class="value" style="color:#2e7d32;">${healthyCount}</div><div class="sub">/ ${platCount} 个平台</div></div>
+    <div class="stat-card"><div class="label">⏳ 冷却/封禁</div><div class="value" style="color:#e65100;">${cooldownCount}</div><div class="sub">含 ${blockedCount} 永久</div></div>
+    <div class="stat-card"><div class="label">🚨 风控触发</div><div class="value" style="color:#e53935;">${totalRisk}</div><div class="sub">累计次数</div></div>
+    <div class="stat-card"><div class="label">📝 生成内容</div><div class="value">${totalGen}</div><div class="sub">累计篇数</div></div>
+    <div class="stat-card"><div class="label">🔍 搜索/浏览/评论</div><div class="value" style="font-size:18px;">${totalSearch+totalView+totalComment}</div><div class="sub">搜索${totalSearch} · 浏览${totalView} · 评论${totalComment}</div></div>
+  `;
+}
+
+// ===== 平台健康详情 =====
+function renderPlatformView() {
+  const platforms = globalData.account.platforms || {};
+  const ops = globalData.ops.platforms || {};
+  const p = platforms[currentPlatform] || {health:'unknown',health_raw:'unknown',risk:{},cooldown:{},daily_stats:{},is_cooldown:false};
+  const o = ops[currentPlatform] || {};
+  const hc = badgeClass(p.health_raw);
+
+  // 状态徽章
+  $('platHealthBadge').innerHTML = `<span class="health-badge ${hc}">${healthText(p.health_raw)}</span>`;
+
+  const riskCode = (p.risk && p.risk.code) || '-';
+  const riskType = (p.risk && p.risk.type) || '-';
+  const riskSeverity = (p.risk && p.risk.severity) || '-';
+  const lastOp = p.last_operation ? fmtTime(p.last_operation) : '-';
+  const cdReason = (p.cooldown && p.cooldown.reason) || '-';
+  const cdUntil = (p.cooldown && p.cooldown.until) || '-';
+  const cdDisplay = (p.cooldown && p.cooldown.detail && p.cooldown.detail.display) || '';
+
+  let html = `
+    <div class="risk-item"><span class="lbl">平台</span><span class="val">${PLAT_LABELS[currentPlatform]||currentPlatform}</span></div>
+    <div class="risk-item"><span class="lbl">状态</span><span class="val">${healthText(p.health_raw)}</span></div>
+    <div class="risk-item"><span class="lbl">最后风控码</span><span class="val ${riskCode!=='-'?'danger':''}">${riskCode}</span></div>
+    <div class="risk-item"><span class="lbl">风控类型</span><span class="val">${riskType} (${riskSeverity})</span></div>
+    <div class="risk-item"><span class="lbl">最后操作</span><span class="val">${lastOp}</span></div>
+    <div class="risk-item"><span class="lbl">🚨 风控次数</span><span class="val ${(o.risk_triggers||0)>0?'danger':''}">${o.risk_triggers||0}</span></div>
+  `;
+
+  if (p.is_cooldown) {
+    html += `<hr style="border:none;border-top:1px solid #f0f2f5;margin:6px 0;">
+      <div class="cooldown-bar">
+        <div style="font-weight:500;">冷却原因</div>
+        <div style="margin-top:2px;">${cdReason}</div>
+        ${cdDisplay ? `<div style="margin-top:2px;color:#e65100;">⏳ 剩余: ${cdDisplay}</div>` : ''}
+        <div style="font-size:10px;color:#999;margin-top:2px;">截止: ${cdUntil}</div>
+      </div>`;
+  }
+
+  // 今日统计
+  const today = new Date().toISOString().slice(0,10);
+  const daily = p.daily_stats || {};
+  const todayStats = daily[today] || {};
+  html += `<hr style="border:none;border-top:1px solid #f0f2f5;margin:6px 0;">
+    <div style="font-size:10px;color:#888;margin-bottom:2px;">今日操作</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;">
+      <span>🔍 搜索 <strong>${todayStats.searches||0}</strong></span>
+      <span>💬 评论 <strong>${todayStats.comments||0}</strong></span>
+      <span>👁️ 浏览 <strong>${todayStats.page_views||0}</strong></span>
+    </div>`;
+
+  $('platHealthContent').innerHTML = html;
+
+  // 配额
+  renderQuota();
+  // Timeline
+  renderTimeline();
+  // 操作统计明细
+  renderOpsDetail();
+}
+
+// ===== API 配额 =====
+function renderQuota() {
+  const ops = globalData.ops.platforms || {};
+  const o = ops[currentPlatform] || {};
+
+  // 从当前平台 rules 里读配额限制（用加载过的规则数据）
+  let maxDay = 5000, maxMin = 200, qps = 2;
+  // 从 lastRulesData 读取
+  if (window._lastRulesData && window._lastRulesData.rate_limit) {
+    maxDay = window._lastRulesData.rate_limit.per_day || 5000;
+    maxMin = window._lastRulesData.rate_limit.per_minute || 200;
+    qps = window._lastRulesData.rate_limit.qps || 2;
+  }
+
+  const searchCount = o.search_times || 0;
+  const commentCount = o.comments_posted || 0;
+  const viewCount = o.page_views || 0;
+  const genCount = o.content_generations || 0;
+  const totalOps = searchCount + commentCount + viewCount;
+
+  const dayPct = Math.min(100, Math.round(totalOps / maxDay * 100));
+  const dayColor = dayPct > 80 ? 'red' : dayPct > 50 ? 'yellow' : 'green';
+
+  const genPct = Math.min(100, genCount * 10);
+  const genColor = genPct > 80 ? 'red' : genPct > 50 ? 'yellow' : 'green';
+
+  let html = `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;">
+        <span><strong>${PLAT_LABELS[currentPlatform]||currentPlatform}</strong></span>
+        <span style="color:#888;">${totalOps}/${maxDay} 操作·日</span>
+      </div>
+      <div class="quota-bar"><div class="fill ${dayColor}" style="width:${dayPct}%"></div></div>
+      <div style="display:flex;gap:12px;font-size:10px;color:#888;margin-top:2px;">
+        <span>🔍 ×${searchCount}</span>
+        <span>💬 ×${commentCount}</span>
+        <span>👁️ ×${viewCount}</span>
+        <span>📝 ×${genCount}</span>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#999;padding-top:6px;border-top:1px solid #f0f2f5;">
+      📡 QPS: ${qps} | 每分钟: ${maxMin} | 每日: ${maxDay}
+    </div>`;
+
+  $('quotaContent').innerHTML = html;
+}
+
+// ===== 风控时间线 =====
+function renderTimeline() {
+  const ops = globalData.ops.platforms || {};
+  const o = ops[currentPlatform] || {};
+  const log = o.operations_log || [];
+  const entries = [];
+
+  log.forEach(l => {
+    if (l.type === 'risk_trigger' || (l.extra && l.extra.code)) {
+      entries.push({
+        time: l.time,
+        type: 'risk',
+        desc: `🚨 风控触发: ${(l.extra && l.extra.code) || '未知'}`,
+      });
+    }
+  });
+
+  // 加上当前冷却状态
+  const a = (globalData.account.platforms && globalData.account.platforms[currentPlatform]) || {};
+  if (a.is_cooldown && a.cooldown && a.cooldown.reason) {
+    entries.push({
+      time: a.cooldown.until || globalData.ops.last_update,
+      type: 'warning',
+      desc: `⏳ 进入冷却: ${a.cooldown.reason}`,
+    });
+  }
+
+  entries.sort((a,b) => (b.time||'').localeCompare(a.time||''));
+
+  let html = '';
+  if (entries.length === 0) {
+    html = '<div class="empty">暂无风控事件</div>';
+  } else {
+    html = '<div class="timeline">';
+    entries.slice(0, 30).forEach(e => {
+      html += `<div class="timeline-item ${e.type}">
+        <div class="time">${fmtTime(e.time)}</div>
+        <div class="desc">${e.desc}</div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  $('timelineContent').innerHTML = html;
+}
+
+// ===== 操作统计明细 =====
+function renderOpsDetail() {
+  const ops = globalData.ops.platforms || {};
+  const p = ops[currentPlatform] || {};
+  const log = p.operations_log || [];
+
+  let html = `<div style="margin-bottom:6px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;">
+      <span>🔍 搜索 <strong>${p.search_times||0}</strong></span>
+      <span>👁️ 浏览 <strong>${p.page_views||0}</strong></span>
+      <span>💬 评论 <strong>${p.comments_posted||0}</strong></span>
+      <span>👍 点赞 <strong>${p.likes||0}</strong></span>
+      <span>📝 生成 <strong>${p.content_generations||0}</strong></span>
+      <span style="color:${(p.risk_triggers||0)>0?'#e53935':'#888'}">🚨 风控 <strong>${p.risk_triggers||0}</strong></span>
+    </div>
+    <div style="font-size:10px;color:#999;margin-top:2px;">
+      最后异常: ${p.last_risk_code||'-'} ${p.last_risk_time?'('+fmtTime(p.last_risk_time)+')':''}
+    </div>
+  </div>`;
+
+  if (log.length > 0) {
+    html += `<div style="font-size:9px;color:#999;max-height:150px;overflow-y:auto;">
+      <div style="font-weight:500;color:#888;margin-bottom:2px;">最近操作记录:</div>`;
+    log.slice(-10).reverse().forEach(l => {
+      const icon = l.type === 'risk_trigger' ? '🚨' : '➡️';
+      html += `<div style="padding:1px 0;">${icon} ${l.type} ${fmtTime(l.time)}</div>`;
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="empty" style="padding:8px;">暂无操作记录</div>';
+  }
+
+  $('opsDetailContent').innerHTML = html;
+}
+
+// ===== 📋 冷却映射规则表（独立平台 Tab，不跟随全局平台切换） =====
+
+function switchRulesPlatform(name) {
+  rulesPlatform = name;
+  renderRulesTabs();
+  renderRulesTable();
+}
+
+function renderRulesTabs() {
+  let html = '';
+  PLAT_ORDER.forEach(name => {
+    const active = name === rulesPlatform ? 'active' : '';
+    const lbl = PLAT_LABELS[name] || name;
+    html += `<div class="platform-tab ${active}" style="padding:4px 10px;font-size:11px;" data-rules-plat="${name}" onclick="switchRulesPlatform('${name}')">${lbl}</div>`;
+  });
+  $('rulesTabs').innerHTML = html;
+}
+
+async function renderRulesTable() {
+  let data;
+  try {
+    data = await fetchJSON(`/api/centers/cooldown/rules?platform=${rulesPlatform}`);
+  } catch(e) {
+    $('rulesContent').innerHTML = '<div class="empty">❌ 无法加载冷却规则</div>';
+    return;
+  }
+
+  if (data.error) {
+    $('rulesContent').innerHTML = `<div class="empty">${data.error}</div>`;
+    return;
+  }
+
+  // 缓存以供配额面板引用
+  window._lastRulesData = data;
+
+  const rules = data.rules || data;
+  const rateLimit = data.rate_limit || {};
+  const timeWindows = data.time_windows || {};
+  const label = data._label || rulesPlatform;
+
+  // 元数据栏
+  const ruleCount = Object.keys(rules).filter(k=>k!=='_note'&&k!=='_format_version').length;
+  let meta = `<span>📡 QPS: <strong>${rateLimit.qps||'?'}</strong></span>
+    <span>⏱️ 每分钟: <strong>${rateLimit.per_minute||'?'}</strong></span>
+    <span>🗓️ 每日: <strong>${rateLimit.per_day||'?'}</strong></span>
+    <span>💥 突发: <strong>${rateLimit.burst||'?'}</strong></span>`;
+  if (timeWindows.active_hours) {
+    meta += `<span>🕐 <strong>${timeWindows.active_hours[0]}:00~${timeWindows.active_hours[1]}:00</strong></span>`;
+  }
+  meta += `<span style="color:#888;">${ruleCount} 条规则</span>`;
+  $('rulesMetaBar').innerHTML = meta;
+
+  // 排除元字段
+  const ruleEntries = Object.entries(rules).filter(([k]) => k !== '_note' && k !== '_format_version');
+
+  if (ruleEntries.length === 0) {
+    $('rulesContent').innerHTML = '<div class="empty">该平台暂无冷却规则</div>';
+    return;
+  }
+
+  // 按等级排序：重度 > 中度 > 轻度 > 其他
+  const levelOrder = {'重度':0,'中度~重度':1,'中度':2,'轻度~中度':3,'轻度':4,'非风控~轻度':5,'非风控':6,'未知':7};
+  ruleEntries.sort((a,b) => (levelOrder[a[1].level]||99) - (levelOrder[b[1].level]||99));
+
+  let html = '<table class="rules-table"><thead><tr><th style="width:80px;">Code</th><th>名称</th><th style="width:60px;">等级</th><th style="width:72px;">冷却</th><th>说明</th></tr></thead><tbody>';
+
+  ruleEntries.forEach(([code, info]) => {
+    const secs = info.seconds || 0;
+    let duration;
+    if (secs < 0) duration = '♾️ 永久';
+    else if (secs >= 86400) duration = `${secs/86400|0} 天`;
+    else if (secs >= 3600) duration = `${secs/3600|0} 小时`;
+    else if (secs >= 60) duration = `${secs/60|0} 分钟`;
+    else duration = `${secs} 秒`;
+
+    html += `<tr>
+      <td><code>${code}</code></td>
+      <td>${info.name||'未知'}</td>
+      <td><span class="${severityClass(info.level||'')}">${info.level||'-'}</span></td>
+      <td>${duration}</td>
+      <td style="color:#888;">${info.desc||'-'}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  $('rulesContent').innerHTML = html;
+}
+
+// ===== 主加载 =====
+async function loadAll() {
+  try {
+    const [ops, account] = await Promise.all([
+      fetchJSON('/api/centers/operation/stats'),
+      fetchJSON('/api/centers/account'),
+    ]);
+
+    globalData = { account, ops };
+    $('lastUpdate').textContent = '🔄 ' + new Date().toLocaleTimeString('zh-CN');
+
+    renderStatsBar();
+    renderTabs();
+    renderPlatformView();
+    renderRulesTabs();
+    renderRulesTable();
+  } catch(e) {
+    console.error('加载失败', e);
+    document.querySelectorAll('.panel-content').forEach(el => {
+      if (!el.innerHTML || el.innerHTML.trim() === '' || el.innerHTML.includes('加载中')) {
+        el.innerHTML = `<div class="empty">❌ 加载失败: ${e.message}</div>`;
+      }
+    });
+  }
+}
+
+// 启动
+loadAll();
+
+// 自动刷新（仅刷新数据，不刷新整个页面）
+setInterval(async () => {
+  try {
+    const [ops, account] = await Promise.all([
+      fetchJSON('/api/centers/operation/stats'),
+      fetchJSON('/api/centers/account'),
+    ]);
+    globalData = { account, ops };
+    $('lastUpdate').textContent = '🔄 ' + new Date().toLocaleTimeString('zh-CN');
+    renderStatsBar();
+    renderTabs();
+    // 如果当前标签还在，刷新视图；否则标签栏重新触发了 switchPlatform
+    const activeTab = document.querySelector('.platform-tab.active');
+    if (activeTab && activeTab.dataset.platform === currentPlatform) {
+      renderPlatformView();
+    }
+    renderRulesTabs();
+    renderRulesTable();
+  } catch(e) {
+    // 静默失败，下次再试
+  }
+}, 20000);
+</script>
+</body>
+</html>

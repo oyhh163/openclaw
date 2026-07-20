@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批量任务 · 龙虾看板</title>
+<style>
+:root {
+  --bg: #eef1f6; --surface: #fff; --border: #e4e7ed; --text: #1a1a2e;
+  --muted: #888; --primary: #1a73e8; --success: #2e7d32; --danger: #c62828;
+  --radius: 10px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 13px; padding: 18px 22px; }
+.shell { max-width: 1100px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.top h1 { font-size: 22px; }
+.top p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.top a { font-size: 12px; color: var(--primary); text-decoration: none; padding: 6px 12px; border: 1px solid #d2e3fc; border-radius: 6px; background: #fff; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { padding: 8px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border); background: #fff; font-size: 12px; }
+.tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,.05); margin-bottom: 14px; }
+.panel-h { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.panel-h .title { font-weight: 600; }
+.panel-b { padding: 14px 16px; }
+.hint { font-size: 12px; color: var(--muted); line-height: 1.55; margin-bottom: 12px; padding: 10px; background: #f5f7fb; border-radius: 8px; }
+.job { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.job h3 { font-size: 14px; margin-bottom: 6px; }
+.job-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; margin-right: 6px; }
+.badge.running { background: #e3f2fd; color: #1565c0; }
+.badge.done { background: #e8f5e9; color: var(--success); }
+.badge.idle { background: #f5f5f5; color: #666; }
+.badge.paused { background: #fff3e0; color: #e65100; }
+.badge.hook { background: #fce4ec; color: #c2185b; }
+.badge.manual { background: #f3e5f5; color: #6a1b9a; }
+.badge.cron { background: #e8eaf6; color: #3949ab; }
+.run-mode-field > .field-heading { display: block; font-size: 12px; color: #555; margin-bottom: 6px; font-weight: 500; }
+.run-mode-filter { display: flex; gap: 4px; padding: 3px; background: #eef1f6; border-radius: 8px; }
+.run-mode-filter-btn {
+  flex: 1; border: none; background: transparent; padding: 6px 8px; font-size: 12px;
+  border-radius: 6px; cursor: pointer; color: #555; white-space: nowrap;
+}
+.run-mode-filter-btn.active { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.07); }
+.run-mode-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+.run-mode-compact { margin-top: 8px; padding: 8px 10px; background: #f8f9fb; border: 1px solid var(--border); border-radius: 6px; }
+.run-mode-panel-section { display: none; }
+.run-mode-panel-section.active { display: block; }
+.run-mode-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.run-mode-row label { font-size: 11px; color: #666; margin: 0; }
+.run-mode-row input[type="text"] { flex: 1; min-width: 140px; padding: 5px 8px; border: 1px solid #ddd; border-radius: 5px; font-size: 12px; box-sizing: border-box; }
+.run-mode-cron-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.run-mode-cron-presets button { padding: 2px 7px; font-size: 10px; border: 1px solid #d2e3fc; border-radius: 999px; background: #fff; color: var(--primary); cursor: pointer; }
+.progress { margin-top: 8px; font-size: 11px; }
+.progress div { padding: 3px 0; border-bottom: 1px dashed #eee; }
+.progress .ok { color: var(--success); }
+.progress .failed { color: var(--danger); }
+.progress .running { color: var(--primary); }
+.btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 12px; margin-left: 6px; }
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn.danger { color: var(--danger); border-color: #ffcdd2; }
+.empty { text-align: center; color: var(--muted); padding: 40px; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
+.modal.show { display: flex; }
+.modal-box { background: #fff; border-radius: 12px; padding: 20px; width: min(520px, 94vw); max-height: 90vh; overflow: auto; }
+.field { margin-bottom: 12px; }
+.field > label { display: block; font-size: 12px; margin-bottom: 4px; color: #555; font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
+.acc-picker { border: 1px solid var(--border); border-radius: 8px; background: #fafbfc; overflow: hidden; }
+.acc-picker-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f5f7fb; font-size: 11px; color: var(--muted);
+}
+.acc-picker-actions { display: flex; gap: 4px; }
+.link-btn {
+  border: none; background: none; color: var(--primary); font-size: 11px; cursor: pointer; padding: 2px 6px; border-radius: 4px;
+}
+.link-btn:hover { background: #e8f0fe; }
+.acc-picker-list { max-height: 240px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.acc-picker-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+  box-sizing: border-box;
+  user-select: none;
+}
+.acc-picker-item:hover { border-color: #b8d4fb; background: #f8fbff; }
+.acc-picker-item.selected { border-color: var(--primary); background: #e8f0fe; box-shadow: 0 0 0 1px rgba(26,115,232,.12); }
+.acc-picker-check {
+  flex: 0 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.acc-picker-item input[type="checkbox"] {
+  width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--primary);
+}
+.acc-picker-avatar {
+  flex: 0 0 36px;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e8f0fe 0%, #f3e5f5 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; line-height: 1;
+}
+.acc-picker-main { flex: 1 1 auto; min-width: 0; text-align: left; }
+.acc-picker-name { font-weight: 600; font-size: 13px; color: var(--text); line-height: 1.35; }
+.acc-picker-meta { font-size: 11px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-picker-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.acc-picker-badge { font-size: 10px; padding: 3px 8px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
+.acc-picker-badge.on { background: #e8f5e9; color: var(--success); }
+.acc-picker-badge.off { background: #f5f5f5; color: #888; }
+.acc-picker-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.acc-picker-empty a { color: var(--primary); text-decoration: none; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; opacity: 0; transition: .25s; z-index: 200; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div>
+      <h1>⚡ 批量任务</h1>
+      <p>点赞 / 收藏 / 关注 / 浏览 / 指定评论 — 一次选多个账号，按顺序自动执行（不占用单账号任务槽）</p>
+    </div>
+    <div>
+      <a href="/account-center.html">← 账号中心</a>
+      <a href="/dashboard.html" style="margin-left:8px;">看板</a>
+      <button class="btn" onclick="loadJobs()" style="margin-left:8px;">刷新</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="platformTabs"></div>
+
+  <div class="panel">
+    <div class="panel-h">
+      <span class="title">批量任务</span>
+      <button class="btn primary" onclick="showAddModal()">＋ 新建批量任务</button>
+    </div>
+    <div class="panel-b">
+      <div class="hint">
+        流程：选择平台与多个账号 → 配置目标（如笔记 <code>feed_id</code> + <code>xsec_token</code>）→ 开始执行。
+        每个账号依次打开浏览器、登录、执行互动，账号间隔默认 30 秒。日志可在各账号的任务日志中按批量任务 ID 查看。
+      </div>
+      <div id="jobList"><div class="empty">加载中…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalAdd" onclick="if(event.target===this)hideModal()">
+  <div class="modal-box">
+    <h2 style="margin-bottom:14px;">新建批量任务</h2>
+    <div class="field"><label>任务名称</label><input id="addName" placeholder="例如：多号点赞同一笔记"></div>
+    <div class="field"><label>任务类型</label>
+      <select id="addType" onchange="syncTargetFields()">
+        <option value="like">👍 点赞</option>
+        <option value="collect">⭐ 收藏</option>
+        <option value="follow">👤 关注</option>
+        <option value="page_view">👁️ 浏览</option>
+        <option value="comment">💬 评论（每号执行评论获客轮次）</option>
+      </select>
+    </div>
+    <div class="field" id="fieldFeed" style="display:none;">
+      <label>笔记 feed_id</label><input id="addFeedId" placeholder="目标笔记 ID">
+    </div>
+    <div class="field" id="fieldToken" style="display:none;">
+      <label>xsec_token</label><input id="addXsec" placeholder="笔记 xsec_token">
+    </div>
+    <div class="field" id="fieldFollow" style="display:none;">
+      <label>目标用户 ID</label><input id="addTargetUser" placeholder="target_user_id">
+    </div>
+    <div class="field" id="fieldCommentCount" style="display:none;">
+      <label>每账号评论条数</label><input type="number" id="addExecCount" value="1" min="1" max="30">
+    </div>
+    <div class="field">
+      <label>账号间隔（秒）</label><input type="number" id="addInterval" value="30" min="5" max="600">
+    </div>
+    <div class="field run-mode-field">
+      <span class="field-heading">运行方式</span>
+      <div class="run-mode-filter">
+        <input type="radio" name="addRunMode" value="manual" checked>
+        <input type="radio" name="addRunMode" value="cron">
+        <input type="radio" name="addRunMode" value="hook">
+        <button type="button" class="run-mode-filter-btn active" data-mode="manual" onclick="selectBatchRunMode('manual')">▶️ 手动</button>
+        <button type="button" class="run-mode-filter-btn" data-mode="cron" onclick="selectBatchRunMode('cron')">⏰ Cron</button>
+        <button type="button" class="run-mode-filter-btn" data-mode="hook" onclick="selectBatchRunMode('hook')">🔗 钩子</button>
+      </div>
+      <div class="run-mode-compact">
+        <div id="batchRunPanelManual" class="run-mode-panel-section active">
+          <p class="hint" style="margin:0;padding:0;background:none;font-size:11px;">创建后在列表点「开始执行」。</p>
+        </div>
+        <div id="batchRunPanelCron" class="run-mode-panel-section">
+          <div class="run-mode-row">
+            <label for="addCron">Cron</label>
+            <input type="text" id="addCron" value="0 9 * * *" placeholder="分 时 日 月 周">
+          </div>
+          <div class="run-mode-cron-presets">
+            <button type="button" onclick="setBatchCronPreset('0 9 * * *')">9:00/天</button>
+            <button type="button" onclick="setBatchCronPreset('0 */2 * * *')">每2h</button>
+          </div>
+        </div>
+        <div id="batchRunPanelHook" class="run-mode-panel-section">
+          <p class="hint" style="margin:0;padding:0;background:none;font-size:11px;">生成 <code>hook_id</code>，POST <code>/api/centers/batch/hook</code>。</p>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>执行账号</label>
+      <div class="acc-picker">
+        <div class="acc-picker-toolbar">
+          <span id="addAccountsSummary">已选 0 个账号</span>
+          <div class="acc-picker-actions">
+            <button type="button" class="link-btn" onclick="toggleAllAccounts(true)">全选</button>
+            <button type="button" class="link-btn" onclick="toggleAllAccounts(false)">全不选</button>
+          </div>
+        </div>
+        <div class="acc-picker-list" id="addAccounts"></div>
+      </div>
+    </div>
+    <div class="field"><label>备注</label><input id="addDesc" placeholder="选填"></div>
+    <div style="text-align:right;margin-top:16px;">
+      <button class="btn" onclick="hideModal()">取消</button>
+      <button class="btn primary" onclick="doAdd()">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLATFORMS = [
+  { id: 'xiaohongshu', label: '📱 小红书', icon: '📱' },
+  { id: 'douyin', label: '🎬 抖音', icon: '🎬' },
+];
+const PLAT_ICON = { xiaohongshu: '📱', douyin: '🎬', pengyouquan: '📸', gongzhonghao: '📢' };
+const TYPE_LABELS = { like:'👍 点赞', collect:'⭐ 收藏', follow:'👤 关注', page_view:'👁️ 浏览', comment:'💬 评论' };
+const STATE_LABELS = { idle:'待命', running:'执行中', done:'已完成', paused:'已暂停' };
+const RUN_MODE_LABELS = { manual:'▶️ 手动', cron:'⏰ Cron', hook:'🔗 钩子', scheduled:'▶️ 手动' };
+
+function getJobRunMode(job) {
+  const m = job.run_mode || (job.config && job.config.run_mode) || 'manual';
+  return m === 'scheduled' ? 'manual' : m;
+}
+
+function setBatchCronPreset(expr) {
+  const el = $('addCron');
+  if (el) el.value = expr;
+}
+
+function selectBatchRunMode(mode) {
+  const radio = document.querySelector(`input[name="addRunMode"][value="${mode}"]`);
+  if (radio) radio.checked = true;
+  syncRunModeFields();
+}
+
+function syncRunModeFields() {
+  const mode = document.querySelector('input[name="addRunMode"]:checked')?.value || 'manual';
+  document.querySelectorAll('.run-mode-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+  });
+  const panels = { manual: $('batchRunPanelManual'), cron: $('batchRunPanelCron'), hook: $('batchRunPanelHook') };
+  Object.keys(panels).forEach(k => {
+    if (panels[k]) panels[k].classList.toggle('active', k === mode);
+  });
+}
+
+let currentPlatform = 'xiaohongshu';
+let accountsData = {};
+let pollTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function fetchJSON(url, body) {
+  return fetch('/api/centers/' + url, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  }).then(r => r.json()).then(d => { if (d.error && !d.success && d.success !== true) throw new Error(d.error); return d; });
+}
+
+function renderTabs() {
+  $('platformTabs').innerHTML = PLATFORMS.map(p =>
+    `<span class="tab ${p.id === currentPlatform ? 'active' : ''}" onclick="switchPlatform('${p.id}')">${p.label}</span>`
+  ).join('');
+}
+function switchPlatform(p) {
+  currentPlatform = p;
+  renderTabs();
+  loadJobs();
+}
+
+async function loadAccounts() {
+  const d = await fetchJSON('account');
+  accountsData = d.accounts || d || {};
+  renderTabs();
+  loadJobs();
+}
+
+function platformAccounts() {
+  const plat = accountsData[currentPlatform];
+  if (!plat || !plat.accounts) return [];
+  return Object.entries(plat.accounts).map(([id, a]) => ({ id, ...(a || {}) }));
+}
+
+async function loadJobs() {
+  const d = await fetchJSON('batch/list', { platform: currentPlatform });
+  const jobs = d.jobs || [];
+  const el = $('jobList');
+  if (!jobs.length) {
+    el.innerHTML = '<div class="empty">暂无批量任务，点击「新建批量任务」</div>';
+    return;
+  }
+  el.innerHTML = jobs.map(j => {
+    const prog = j.progress || {};
+    const progHtml = Object.entries(prog).map(([aid, p]) => {
+      const acc = platformAccounts().find(a => a.id === aid);
+      const name = acc ? (acc.nickname || aid) : aid;
+      return `<div class="${p.state}">${name}: ${p.message || p.state}</div>`;
+    }).join('');
+    const sum = j.summary || {};
+    const runMode = getJobRunMode(j);
+    const hookId = (j.config && j.config.hook_id) || '';
+    const modeBadge = `<span class="badge ${runMode}">${RUN_MODE_LABELS[runMode] || runMode}</span>`;
+    const cronExpr = (j.schedule && j.schedule.cron) || '';
+    const hookLine = runMode === 'hook' && hookId ? `<div class="job-meta">🔗 hook_id: <code>${hookId}</code></div>` : '';
+    const cronLine = runMode === 'cron' && cronExpr ? `<div class="job-meta">⏰ Cron: <code>${cronExpr}</code>${j.next_run ? ' · 下次 ' + j.next_run : ''}</div>` : '';
+    return `<div class="job">
+      <h3>${j.name || j.job_id} <span class="badge ${j.run_state}">${STATE_LABELS[j.run_state] || j.run_state}</span> ${modeBadge}</h3>
+      <div class="job-meta">${TYPE_LABELS[j.type] || j.type} · ${(j.account_ids||[]).length} 个账号 · 成功 ${sum.ok||0} / 失败 ${sum.failed||0}</div>
+      ${hookLine}${cronLine}
+      <div class="progress">${progHtml || '<div>尚未执行</div>'}</div>
+      <div style="margin-top:10px;">
+        ${j.run_state === 'running'
+          ? `<button class="btn danger" onclick="stopJob('${j.job_id}')">停止</button>`
+          : (runMode === 'hook'
+            ? `<button class="btn primary" onclick="runJob('${j.job_id}')">手动执行</button>`
+            : (runMode === 'cron'
+              ? `<button class="btn primary" onclick="runJob('${j.job_id}')">立即执行</button>
+                 <button class="btn" onclick="toggleBatchSchedule('${j.job_id}', ${!j.enabled})">${j.enabled ? '关闭 Cron' : '开启 Cron'}</button>`
+              : `<button class="btn primary" onclick="runJob('${j.job_id}')">开始执行</button>`))}
+        ${runMode === 'hook' ? `<button class="btn" onclick="copyBatchHook('${j.job_id}')">复制钩子</button>` : ''}
+        <button class="btn" onclick="viewLogs('${j.job_id}')">查看日志</button>
+        <button class="btn danger" onclick="removeJob('${j.job_id}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+  const anyRunning = jobs.some(j => j.run_state === 'running');
+  if (anyRunning && !pollTimer) pollTimer = setInterval(loadJobs, 5000);
+  if (!anyRunning && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+function platformAccountIdDisplay(acc) {
+  const info = acc.account_info || {};
+  if (currentPlatform === 'xiaohongshu') {
+    return acc.account_id || info.red_id || info.redId || '';
+  }
+  if (currentPlatform === 'douyin') {
+    return acc.account_id || info.user_id || info.unique_id || '';
+  }
+  return acc.account_id || '';
+}
+
+function updateAccountPickerSummary() {
+  const box = $('addAccounts');
+  const summary = $('addAccountsSummary');
+  if (!box || !summary) return;
+  const all = box.querySelectorAll('input[type="checkbox"]');
+  const checked = [...all].filter(c => c.checked);
+  summary.textContent = `已选 ${checked.length} / ${all.length} 个账号`;
+  box.querySelectorAll('.acc-picker-item').forEach(row => {
+    const cb = row.querySelector('input[type="checkbox"]');
+    row.classList.toggle('selected', !!(cb && cb.checked));
+  });
+}
+
+function toggleAllAccounts(on) {
+  $('addAccounts').querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = on; });
+  updateAccountPickerSummary();
+}
+
+function renderAccountPicker() {
+  const box = $('addAccounts');
+  const accs = platformAccounts();
+  if (!accs.length) {
+    box.innerHTML = '<div class="acc-picker-empty">当前平台暂无账号<br><a href="/account-center.html" target="_blank">去账号中心添加 →</a></div>';
+    $('addAccountsSummary').textContent = '共 0 个账号';
+    return;
+  }
+
+  const sorted = [...accs].sort((a, b) => {
+    const ao = a.status === 'active' || !a.status ? 0 : 1;
+    const bo = b.status === 'active' || !b.status ? 0 : 1;
+    return ao - bo || (a.nickname || a.id).localeCompare(b.nickname || b.id, 'zh-CN');
+  });
+
+  box.innerHTML = sorted.map(a => {
+    const active = a.status === 'active' || !a.status;
+    const nick = a.nickname || a.id;
+    const pid = platformAccountIdDisplay(a);
+    const idLabel = currentPlatform === 'xiaohongshu' ? '小红书号' : currentPlatform === 'douyin' ? '抖音ID' : '平台ID';
+    const meta = pid ? `${idLabel}：${pid}` : `槽位：${a.id}`;
+    const icon = PLAT_ICON[currentPlatform] || '👤';
+    return `<div class="acc-picker-item" data-acc-id="${escapeHtml(a.id)}" role="button" tabindex="0">
+      <div class="acc-picker-check" onclick="event.stopPropagation()">
+        <input type="checkbox" value="${escapeHtml(a.id)}" ${active ? 'checked' : ''} aria-label="${escapeHtml(nick)}">
+      </div>
+      <div class="acc-picker-avatar" aria-hidden="true">${icon}</div>
+      <div class="acc-picker-main">
+        <div class="acc-picker-name">${escapeHtml(nick)}</div>
+        <div class="acc-picker-meta">${escapeHtml(meta)}</div>
+      </div>
+      <div class="acc-picker-side">
+        <span class="acc-picker-badge ${active ? 'on' : 'off'}">${active ? '已启用' : '已停用'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.acc-picker-item').forEach(row => {
+    const toggle = () => {
+      const cb = row.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      updateAccountPickerSummary();
+    };
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.acc-picker-check')) return;
+      toggle();
+    });
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+  box.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', updateAccountPickerSummary);
+  });
+  updateAccountPickerSummary();
+}
+
+function showAddModal() {
+  renderAccountPicker();
+  syncTargetFields();
+  selectBatchRunMode('manual');
+  $('modalAdd').classList.add('show');
+}
+function hideModal() { $('modalAdd').classList.remove('show'); }
+function syncTargetFields() {
+  const t = $('addType').value;
+  $('fieldFeed').style.display = ['like','collect','page_view'].includes(t) ? 'block' : 'none';
+  $('fieldToken').style.display = ['like','collect','page_view'].includes(t) ? 'block' : 'none';
+  $('fieldFollow').style.display = t === 'follow' ? 'block' : 'none';
+  $('fieldCommentCount').style.display = t === 'comment' ? 'block' : 'none';
+}
+
+async function doAdd() {
+  const checked = [...$('addAccounts').querySelectorAll('input:checked')].map(i => i.value);
+  if (!checked.length) { toast('请至少选择一个账号'); return; }
+  const type = $('addType').value;
+  const config = { batch_job: true };
+  if (['like','collect','page_view'].includes(type)) {
+    config.feed_id = $('addFeedId').value.trim();
+    config.xsec_token = $('addXsec').value.trim();
+  }
+  if (type === 'follow') config.target_user_id = $('addTargetUser').value.trim();
+  if (type === 'comment') config.execution_count = parseInt($('addExecCount').value, 10) || 1;
+
+  const runMode = document.querySelector('input[name="addRunMode"]:checked')?.value || 'manual';
+  let schedule = {};
+  if (runMode === 'cron') {
+    const cronExpr = ($('addCron').value || '').trim();
+    if (!cronExpr) { toast('请填写 Cron 表达式'); return; }
+    schedule = { cron: cronExpr, tz: 'Asia/Shanghai' };
+  }
+
+  try {
+    await fetchJSON('batch/add', {
+      platform: currentPlatform,
+      name: $('addName').value.trim() || TYPE_LABELS[type],
+      type,
+      run_mode: runMode,
+      enabled: runMode === 'cron',
+      schedule,
+      account_ids: checked,
+      config,
+      desc: $('addDesc').value.trim(),
+      account_interval_seconds: parseInt($('addInterval').value, 10) || 30,
+    });
+    hideModal();
+    toast('✅ 已创建');
+    loadJobs();
+  } catch (e) { toast('❌ ' + e.message); }
+}
+
+async function toggleBatchSchedule(jobId, enabled) {
+  try {
+    await fetchJSON('batch/enable', { job_id: jobId, enabled: !!enabled });
+    toast(enabled ? '✅ 已开启定时' : '⏸️ 已关闭定时');
+    loadJobs();
+  } catch (e) { toast('❌ ' + e.message); }
+}
+
+async function copyBatchHook(jobId) {
+  try {
+    const r = await fetchJSON('batch/hook/info', { job_id: jobId });
+    const body = JSON.stringify({ hook_id: r.hook_id, payload: {} }, null, 2);
+    await navigator.clipboard.writeText(body);
+    toast('✅ 已复制钩子调用示例');
+  } catch (e) { toast('❌ ' + e.message); }
+}
+
+async function runJob(jobId) {
+  try {
+    const r = await fetchJSON('batch/run', { job_id: jobId });
+    if (!r.success) toast('⚠️ ' + (r.reason || '未能启动'));
+    else toast('▶️ 已开始执行');
+    loadJobs();
+  } catch (e) { toast('❌ ' + e.message); }
+}
+async function stopJob(jobId) {
+  await fetchJSON('batch/stop', { job_id: jobId });
+  toast('已发送停止');
+  loadJobs();
+}
+async function removeJob(jobId) {
+  if (!confirm('确定删除该批量任务？')) return;
+  await fetchJSON('batch/remove', { job_id: jobId });
+  toast('已删除');
+  loadJobs();
+}
+function viewLogs(jobId) {
+  const accs = platformAccounts();
+  const aid = accs[0] && accs[0].id;
+  if (aid) window.open(`/account-center.html?platform=${currentPlatform}&account_id=${aid}&task_id=${jobId}&open_logs=1`, '_blank');
+  else toast('请先添加账号');
+}
+
+loadAccounts();
+</script>
+</body>
+</html>

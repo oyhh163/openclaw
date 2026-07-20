@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户管理 · 运营系统</title>
+<script src="/api/auth/sdk.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;
+  background:#f0f2f5;color:#1a1a2e;font-size:13px;min-height:100vh;padding:20px;
+}
+.container{max-width:1100px;margin:0 auto;}
+h1{font-size:20px;font-weight:700;margin-bottom:4px;}
+.sub{color:#888;font-size:12px;margin-bottom:16px;}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.btn{
+  padding:6px 16px;border:none;border-radius:6px;font-size:13px;cursor:pointer;
+  transition:background .15s;
+}
+.btn-primary{background:#1a1a2e;color:#fff;}
+.btn-primary:hover{background:#2d2d4e;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-edit{background:#e3f2fd;color:#1565c0;}
+.btn-edit:hover{background:#bbdefb;}
+.btn-danger{background:#ffebee;color:#c62828;}
+.btn-danger:hover{background:#ffcdd2;}
+.btn-warn{background:#fff3e0;color:#e65100;}
+.btn-warn:hover{background:#ffe0b2;}
+.btn-back{background:#f5f5f5;color:#333;text-decoration:none;display:inline-block;}
+.btn-log{background:#f3e5f5;color:#7b1fa2;}
+.btn-log:hover{background:#e1bee7;}
+
+.modal-box.wide{width:920px;max-width:95vw;}
+.log-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.log-toolbar select,.log-toolbar input{padding:6px 10px;border:1px solid #d9d9d9;border-radius:6px;font-size:12px;}
+.log-table-wrap{max-height:420px;overflow:auto;border:1px solid #eee;border-radius:8px;}
+.log-table{width:100%;border-collapse:collapse;font-size:12px;}
+.log-table th,.log-table td{padding:8px 10px;text-align:left;border-bottom:1px solid #f0f0f0;vertical-align:top;}
+.log-table th{background:#f8f9fa;position:sticky;top:0;z-index:1;}
+.log-table tr:hover{background:#fafbfc;}
+.type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#f5f5f5;color:#555;white-space:nowrap;}
+.log-empty{text-align:center;padding:30px;color:#999;}
+.log-pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#666;}
+
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #eee;font-size:13px;}
+th{background:#f5f6f8;font-weight:600;color:#555;font-size:12px;}
+tr:hover{background:#fafbfc;}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;}
+.status-active{background:#e8f5e9;color:#2e7d32;}
+.status-frozen{background:#fff3e0;color:#e65100;}
+
+/* 对话框 */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.35);z-index:99998;align-items:center;justify-content:center;}
+.modal.show{display:flex;}
+.modal-box{background:#fff;border-radius:12px;padding:28px 24px;width:400px;max-width:90vw;box-shadow:0 4px 24px rgba(0,0,0,0.15);}
+.modal-box h2{font-size:16px;margin-bottom:16px;}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:12px;font-weight:500;color:#555;margin-bottom:3px;}
+.form-group input{width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;outline:none;}
+.form-group input:focus{border-color:#4a7cff;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.error-msg{color:#e53935;font-size:12px;margin-top:6px;display:none;}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:8px 20px;border-radius:8px;font-size:13px;z-index:99999;display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>👥 用户管理</h1>
+  <p class="sub">创建、修改、冻结、删除运营系统用户</p>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="showCreateModal()">＋ 创建用户</button>
+    <a href="/dashboard.html" class="btn btn-back">← 返回看板</a>
+  </div>
+
+  <table id="userTable">
+    <thead>
+      <tr>
+        <th>用户名</th>
+        <th>显示名</th>
+        <th>角色</th>
+        <th>状态</th>
+        <th>创建时间</th>
+        <th>最后登录</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="userList"></tbody>
+  </table>
+  <div class="empty" id="emptyMsg" style="display:none;">暂无用户数据</div>
+</div>
+
+<div class="modal" id="createModal">
+  <div class="modal-box">
+    <h2>创建用户</h2>
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="newUsername" placeholder="登录用">
+    </div>
+    <div class="form-group">
+      <label>显示名称</label>
+      <input type="text" id="newDisplayName" placeholder="显示在界面上">
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="text" id="newPassword" placeholder="至少6位" value="pass123456">
+    </div>
+    <div class="error-msg" id="createError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" style="background:#eee;" onclick="hideModal('createModal')">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="doCreate()">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <h2>修改用户</h2>
+    <div class="form-group">
+      <label>用户名（不可修改）</label>
+      <input type="text" id="editUsername" disabled style="background:#f5f5f5;">
+    </div>
+    <div class="form-group">
+      <label>显示名称</label>
+      <input type="text" id="editDisplayName">
+    </div>
+    <div class="form-group">
+      <label>新密码（留空不修改）</label>
+      <input type="text" id="editPassword" placeholder="留空表示不修改">
+    </div>
+    <div class="error-msg" id="editError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" style="background:#eee;" onclick="hideModal('editModal')">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="doEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="logModal">
+  <div class="modal-box wide">
+    <h2 id="logModalTitle">操作日志</h2>
+    <div class="log-toolbar">
+      <select id="logFilterType" onchange="reloadUserLogs()">
+        <option value="">全部类型</option>
+        <option value="user_login">用户登录</option>
+        <option value="user_logout">用户登出</option>
+        <option value="password_change">修改密码</option>
+        <option value="user_create">创建用户</option>
+        <option value="user_update">修改用户</option>
+        <option value="user_delete">删除用户</option>
+        <option value="user_freeze">冻结用户</option>
+        <option value="user_unfreeze">解冻用户</option>
+        <option value="campaign_create">创建意向项目</option>
+        <option value="campaign_update">修改意向项目</option>
+        <option value="vocab_generate">词库生成</option>
+        <option value="search">搜索</option>
+        <option value="comment">评论</option>
+        <option value="content_generations">内容生成</option>
+      </select>
+      <input type="date" id="logDateFrom" onchange="reloadUserLogs()">
+      <span>至</span>
+      <input type="date" id="logDateTo" onchange="reloadUserLogs()">
+      <input type="text" id="logKeyword" placeholder="关键词搜索" style="flex:1;min-width:140px;" onkeydown="if(event.key==='Enter')reloadUserLogs()">
+      <button class="btn btn-sm btn-primary" onclick="reloadUserLogs()">查询</button>
+    </div>
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th style="width:140px;">时间</th>
+            <th style="width:80px;">平台</th>
+            <th style="width:90px;">类型</th>
+            <th>操作明细</th>
+            <th style="width:50px;">状态</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody">
+          <tr><td colspan="5" class="log-empty">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="log-pagination">
+      <button class="btn btn-sm" id="logPrevBtn" onclick="changeLogPage(-1)">上一页</button>
+      <span id="logPageInfo">第 1 页</span>
+      <button class="btn btn-sm" id="logNextBtn" onclick="changeLogPage(1)">下一页</button>
+      <span id="logTotalInfo"></span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" style="background:#eee;" onclick="hideModal('logModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== 鉴权检查 =====
+(function() {
+  if (!Auth.getToken()) {
+    window.location.href = '/login.html?redirect=/user-manager.html';
+    return;
+  }
+  Auth.checkSession().then(function(user) {
+    if (!user || user.role !== 'admin') {
+      alert('无权限，仅管理员可访问用户管理');
+      window.location.href = '/dashboard.html';
+    }
+  });
+})();
+
+function showError(elId, msg) {
+  var el = document.getElementById(elId);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 3000);
+}
+
+// ===== 加载用户列表 =====
+function loadUsers() {
+  Auth.fetch('/api/auth/users').then(function(r) { return r.json(); }).then(function(data) {
+    if (!data.success) { toast('加载失败: ' + (data.error||'?')); return; }
+    var users = data.users || [];
+    var tbody = document.getElementById('userList');
+    var empty = document.getElementById('emptyMsg');
+    tbody.innerHTML = '';
+    if (users.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    users.forEach(function(u) {
+      var tr = document.createElement('tr');
+      var statusClass = u.status === 'frozen' ? 'status-frozen' : 'status-active';
+      var statusText = u.status === 'frozen' ? '冻结' : '正常';
+      var canDelete = u.username !== 'admin' ? '' : ' disabled';
+      var delLabel = u.username !== 'admin' ? '删除' : '—';
+
+      tr.innerHTML =
+        '<td><strong>' + esc(u.username) + '</strong></td>' +
+        '<td>' + esc(u.display_name || '') + '</td>' +
+        '<td>' + (u.role === 'admin' ? '管理员' : '普通用户') + '</td>' +
+        '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>' +
+        '<td>' + (u.created_at || '').split('T')[0] + '</td>' +
+        '<td>' + ((u.last_login || '').split('T')[0] || '从未') + '</td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button class="btn btn-sm btn-log" onclick="showUserLogs(\'' + u.username + '\',\'' + escattr(u.display_name||u.username) + '\')">操作日志</button> ' +
+          '<button class="btn btn-sm btn-edit" onclick="editUser(\'' + u.username + '\',\'' + escattr(u.display_name||'') + '\')">修改</button> ' +
+          (u.status === 'frozen'
+            ? '<button class="btn btn-sm btn-warn" onclick="toggleFreeze(\'' + u.username + '\',\'active\')">解冻</button> '
+            : '<button class="btn btn-sm btn-warn" onclick="toggleFreeze(\'' + u.username + '\',\'frozen\')">冻结</button> ') +
+          '<button class="btn btn-sm btn-danger"' + canDelete + ' onclick="deleteUser(\'' + u.username + '\')">' + delLabel + '</button>' +
+        '</td>';
+      tbody.appendChild(tr);
+    });
+  }).catch(function(e) {
+    toast('加载失败: ' + e.message);
+  });
+}
+
+function esc(s) {
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(s||''));
+  return d.innerHTML;
+}
+
+function escattr(s) {
+  return (s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ===== 创建用户 =====
+function showCreateModal() {
+  document.getElementById('newUsername').value = '';
+  document.getElementById('newDisplayName').value = '';
+  document.getElementById('newPassword').value = 'pass123456';
+  document.getElementById('createError').style.display = 'none';
+  document.getElementById('createModal').classList.add('show');
+}
+
+function doCreate() {
+  var username = document.getElementById('newUsername').value.trim();
+  var displayName = document.getElementById('newDisplayName').value.trim() || username;
+  var password = document.getElementById('newPassword').value.trim();
+
+  if (!username) { showError('createError', '请输入用户名'); return; }
+  if (!password || password.length < 4) { showError('createError', '密码至少4位'); return; }
+
+  var btn = event.target;
+  btn.disabled = true;
+
+  Auth.fetch('/api/auth/users', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: 'create', username: username, display_name: displayName, password: password})
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    btn.disabled = false;
+    if (data.success) {
+      toast('用户 ' + username + ' 创建成功');
+      hideModal('createModal');
+      loadUsers();
+    } else {
+      showError('createError', data.error || '创建失败');
+    }
+  }).catch(function(e) {
+    btn.disabled = false;
+    showError('createError', e.message);
+  });
+}
+
+// ===== 修改用户 =====
+var _editUsername = '';
+
+function editUser(username, displayName) {
+  _editUsername = username;
+  document.getElementById('editUsername').value = username;
+  document.getElementById('editDisplayName').value = displayName;
+  document.getElementById('editPassword').value = '';
+  document.getElementById('editError').style.display = 'none';
+  document.getElementById('editModal').classList.add('show');
+}
+
+function doEdit() {
+  var displayName = document.getElementById('editDisplayName').value.trim();
+  var password = document.getElementById('editPassword').value.trim();
+
+  var body = {};
+  if (displayName) body.display_name = displayName;
+  if (password) body.password = password;
+  if (Object.keys(body).length === 0) { showError('editError', '没有需要修改的内容'); return; }
+
+  var btn = event.target;
+  btn.disabled = true;
+
+  body.action = 'update';
+  body.username = _editUsername;
+  Auth.fetch('/api/auth/users', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    btn.disabled = false;
+    if (data.success) {
+      toast('用户 ' + _editUsername + ' 已更新');
+      hideModal('editModal');
+      loadUsers();
+    } else {
+      showError('editError', data.error || '修改失败');
+    }
+  }).catch(function(e) {
+    btn.disabled = false;
+    showError('editError', e.message);
+  });
+}
+
+// ===== 冻结/解冻 =====
+function toggleFreeze(username, targetStatus) {
+  var action = targetStatus === 'frozen' ? '冻结' : '解冻';
+  if (!confirm('确定' + action + '用户 ' + username + ' 吗？')) return;
+
+  var actionName = targetStatus === 'frozen' ? 'freeze' : 'unfreeze';
+  Auth.fetch('/api/auth/users', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: actionName, username: username})
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.success) {
+      toast('用户 ' + username + ' 已' + action);
+      loadUsers();
+    } else {
+      toast('操作失败: ' + (data.error || '?'));
+    }
+  }).catch(function(e) {
+    toast('操作失败: ' + e.message);
+  });
+}
+
+// ===== 删除用户 =====
+function deleteUser(username) {
+  if (!confirm('⚠️ 确定永久删除用户 ' + username + ' 吗？\n该操作不可恢复。')) return;
+  if (!confirm('再次确认：将删除 ' + username)) return;
+
+  Auth.fetch('/api/auth/users', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: 'delete', username: username})
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.success) {
+      toast('用户 ' + username + ' 已删除');
+      loadUsers();
+    } else {
+      toast('删除失败: ' + (data.error || '?'));
+    }
+  }).catch(function(e) {
+    toast('删除失败: ' + e.message);
+  });
+}
+
+// ===== 用户操作日志 =====
+var _logUsername = '';
+var _logDisplayName = '';
+var _logPage = 1;
+var _logPageSize = 30;
+var _logTotalPages = 1;
+
+var TYPE_LABELS = {
+  user_login:'用户登录', user_logout:'用户登出', password_change:'修改密码',
+  user_create:'创建用户', user_update:'修改用户', user_delete:'删除用户',
+  user_freeze:'冻结用户', user_unfreeze:'解冻用户',
+  campaign_create:'创建意向项目', campaign_update:'修改意向项目', campaign_delete:'删除意向项目',
+  vocab_generate:'词库生成', intent_scan:'意向扫描', search:'搜索', comment:'评论',
+  reply:'回复', like:'点赞', collect:'收藏', follow:'关注', page_view:'浏览',
+  content_generations:'内容生成', account_status:'账号状态变更'
+};
+
+var PLAT_LABELS = {
+  _system:'系统', xiaohongshu:'小红书', douyin:'抖音',
+  pengyouquan:'朋友圈', gongzhonghao:'公众号'
+};
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  return iso.slice(0, 19).replace('T', ' ');
+}
+
+function formatLogDetail(extra) {
+  extra = extra || {};
+  var parts = [];
+  if (extra.campaign_name) parts.push('项目: ' + extra.campaign_name);
+  if (extra.campaign_id) parts.push('活动ID: ' + extra.campaign_id);
+  if (extra.vocab_id) parts.push('词库: ' + extra.vocab_id);
+  if (extra.platforms) parts.push('平台: ' + extra.platforms);
+  if (extra.post_title) parts.push('帖子: ' + extra.post_title);
+  if (extra.target_user) parts.push('目标用户: ' + extra.target_user);
+  if (extra.content) parts.push('内容: ' + extra.content);
+  if (extra.operator) parts.push('操作人: ' + extra.operator);
+  if (extra.updates) parts.push('修改项: ' + extra.updates);
+  if (extra.ip) parts.push('IP: ' + extra.ip);
+  if (extra.error) parts.push('错误: ' + extra.error);
+  if (!parts.length) {
+    Object.keys(extra).forEach(function(k) {
+      if (['count','status'].indexOf(k) >= 0) return;
+      parts.push(k + ': ' + extra[k]);
+    });
+  }
+  return parts.join(' · ') || '-';
+}
+
+function showUserLogs(username, displayName) {
+  _logUsername = username;
+  _logDisplayName = displayName || username;
+  _logPage = 1;
+  document.getElementById('logModalTitle').textContent = '操作日志 · ' + _logDisplayName + ' (' + username + ')';
+  document.getElementById('logFilterType').value = '';
+  document.getElementById('logDateFrom').value = '';
+  document.getElementById('logDateTo').value = '';
+  document.getElementById('logKeyword').value = '';
+  document.getElementById('logModal').classList.add('show');
+  reloadUserLogs();
+}
+
+function buildLogQuery() {
+  var q = '/api/auth/user-logs?username=' + encodeURIComponent(_logUsername);
+  var type = document.getElementById('logFilterType').value;
+  var dateFrom = document.getElementById('logDateFrom').value;
+  var dateTo = document.getElementById('logDateTo').value;
+  var keyword = document.getElementById('logKeyword').value.trim();
+  if (type) q += '&type=' + encodeURIComponent(type);
+  if (dateFrom) q += '&date_from=' + dateFrom;
+  if (dateTo) q += '&date_to=' + dateTo;
+  q += '&page=' + _logPage + '&page_size=' + _logPageSize;
+  if (keyword) q += '&keyword=' + encodeURIComponent(keyword);
+  return q;
+}
+
+function reloadUserLogs() {
+  _logPage = 1;
+  loadUserLogs();
+}
+
+function changeLogPage(delta) {
+  var next = _logPage + delta;
+  if (next < 1 || next > _logTotalPages) return;
+  _logPage = next;
+  loadUserLogs();
+}
+
+function loadUserLogs() {
+  var tbody = document.getElementById('logTableBody');
+  tbody.innerHTML = '<tr><td colspan="5" class="log-empty">加载中…</td></tr>';
+  Auth.fetch(buildLogQuery()).then(function(r) { return r.json(); }).then(function(data) {
+    if (!data.success) {
+      tbody.innerHTML = '<tr><td colspan="5" class="log-empty">加载失败: ' + esc(data.error || '?') + '</td></tr>';
+      return;
+    }
+    var items = data.items || [];
+    _logTotalPages = data.total_pages || 1;
+    document.getElementById('logPageInfo').textContent = '第 ' + _logPage + ' / ' + _logTotalPages + ' 页';
+    document.getElementById('logTotalInfo').textContent = '共 ' + (data.total || 0) + ' 条';
+    document.getElementById('logPrevBtn').disabled = _logPage <= 1;
+    document.getElementById('logNextBtn').disabled = _logPage >= _logTotalPages;
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="log-empty">暂无操作记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = items.map(function(item) {
+      var type = item.type || 'other';
+      var typeLabel = TYPE_LABELS[type] || type;
+      var plat = PLAT_LABELS[item.platform] || item.platform || '-';
+      var extra = item.extra || {};
+      var status = extra.status || 'ok';
+      var statusText = status === 'ok' ? '✅' : (status === 'failed' ? '❌' : status);
+      return '<tr>' +
+        '<td>' + esc(fmtTime(item.time)) + '</td>' +
+        '<td>' + esc(plat) + '</td>' +
+        '<td><span class="type-badge">' + esc(typeLabel) + '</span></td>' +
+        '<td>' + esc(formatLogDetail(extra)) + '</td>' +
+        '<td>' + statusText + '</td>' +
+      '</tr>';
+    }).join('');
+  }).catch(function(e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="log-empty">加载失败: ' + esc(e.message) + '</td></tr>';
+  });
+}
+
+// ===== 初始化 =====
+loadUsers();
+</script>
+</body>
+</html>

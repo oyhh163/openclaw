@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 词库中心 · OpenClaw</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #f0f2f5; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  padding: 16px 20px; min-height: 100vh;
+}
+a { color: #1a73e8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+}
+.top-bar h1 { font-size: 20px; font-weight: 700; }
+.top-bar h1 small { font-size: 12px; color: #888; font-weight: 400; margin-left: 8px; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 14px; border: 1px solid #d0d5dd; border-radius: 8px;
+  background: #fff; font-size: 12px; cursor: pointer; color: #444;
+}
+.btn:hover { background: #f5f6f8; }
+.btn-primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.btn-primary:hover { opacity: .9; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+.panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden;
+}
+.panel-hd {
+  padding: 12px 16px; border-bottom: 1px solid #eef0f3;
+  font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.panel-hd .meta { font-size: 11px; color: #888; font-weight: 400; }
+.panel-bd { padding: 14px 16px; }
+.vocab-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
+}
+.vocab-card {
+  border: 1px solid #e8eaef; border-radius: 10px; padding: 12px 14px;
+  background: #fafbfc; display: flex; flex-direction: column; gap: 8px;
+  transition: box-shadow .15s, border-color .15s;
+}
+.vocab-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.06); border-color: #c5d9f7; }
+.vocab-card .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.vocab-card h3 { font-size: 14px; font-weight: 600; line-height: 1.35; margin: 0; flex: 1; }
+.vocab-card .vid code {
+  font-size: 10px; background: #eef2f7; padding: 2px 6px; border-radius: 4px; color: #666;
+}
+.vocab-card .creator-line {
+  font-size: 11px; color: #555; padding: 6px 8px; background: #f0f6ff;
+  border-radius: 6px; border: 1px solid #dbeafe; line-height: 1.45;
+}
+.vocab-card .creator-line .lbl { color: #888; }
+.vocab-card .meta-row { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 10px; color: #888; }
+.vocab-card .meta-row .chip {
+  padding: 2px 8px; border-radius: 999px; background: #f0f2f5; border: 1px solid #e8eaed;
+}
+.vocab-card .stats-row {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: #555;
+}
+.vocab-card .stats-row .high { color: #c62828; font-weight: 600; }
+.vocab-card .desc {
+  font-size: 11px; color: #666; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 33px;
+}
+.vocab-card .card-foot { display: flex; gap: 6px; margin-top: 2px; }
+.empty { text-align: center; padding: 48px 20px; color: #aaa; }
+.toast {
+  position: fixed; top: 80px; right: 24px; background: #323232; color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 12px; z-index: 10001; opacity: 0; transition: opacity .3s;
+  max-width: 360px; word-wrap: break-word; box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.toast.show { opacity: 1; }
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 9998;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-mask.show { display: flex; }
+.modal-panel {
+  background: #fff; border-radius: 12px; width: min(720px, 96vw); max-height: 90vh;
+  display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.2);
+  animation: modalIn .2s ease-out;
+}
+.modal-panel.wide { width: min(920px, 96vw); }
+.modal-panel .modal-head {
+  padding: 16px 20px 12px; border-bottom: 1px solid #eef0f3;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0;
+}
+.modal-panel .modal-head h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.modal-panel .modal-head .sub { font-size: 11px; color: #888; margin-top: 4px; line-height: 1.5; }
+.modal-panel .modal-close {
+  border: none; background: #f0f2f5; width: 28px; height: 28px; border-radius: 6px;
+  cursor: pointer; font-size: 16px; line-height: 1; color: #666; flex-shrink: 0;
+}
+.modal-panel .modal-close:hover { background: #e4e7ed; }
+.modal-panel .modal-body { padding: 16px 20px 20px; overflow-y: auto; flex: 1; }
+.modal-panel .modal-foot {
+  padding: 12px 20px; border-top: 1px solid #eef0f3;
+  display: flex; gap: 8px; justify-content: flex-end; flex-shrink: 0;
+}
+.gen-form label.field-label { display: block; font-size: 11px; color: #666; margin: 10px 0 4px; }
+.gen-form label.field-label:first-of-type { margin-top: 0; }
+.gen-form input, .gen-form textarea, .gen-form select {
+  width: 100%; padding: 8px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 12px;
+}
+.gen-form textarea { min-height: 100px; resize: vertical; font-family: inherit; }
+.gen-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 560px) { .gen-row { grid-template-columns: 1fr; } }
+.option-group {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 12px;
+  padding: 10px 12px; background: #f8f9fb; border: 1px solid #e8eaed; border-radius: 8px;
+}
+.option-group-title { font-size: 11px; color: #888; margin-bottom: 2px; }
+.option-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+  border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; cursor: pointer;
+  transition: border-color .15s, background .15s; user-select: none;
+}
+.option-item:hover { border-color: #c5d9f7; background: #fafcff; }
+.option-item.checked { border-color: #1a73e8; background: #f0f6ff; }
+.option-item input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; flex-shrink: 0; accent-color: #1a73e8; }
+.option-item .option-text strong { display: block; font-size: 12px; color: #333; font-weight: 500; }
+.option-item .option-text span { display: block; font-size: 10px; color: #888; margin-top: 2px; }
+.field-conditional.hidden { display: none; }
+.save-hint { font-size: 10px; color: #888; margin-top: 8px; line-height: 1.5; }
+.preview-box {
+  margin-top: 12px; padding: 10px; background: #f8f9fb; border: 1px solid #e8eaed;
+  border-radius: 8px; font-size: 11px; max-height: 280px; overflow-y: auto;
+}
+.preview-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.stat-chip { padding: 4px 10px; border-radius: 999px; background: #e8f0fe; color: #1557b0; font-size: 10px; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag { padding: 2px 8px; border-radius: 4px; font-size: 10px; border: 1px solid #e0e0e0; background: #fff; }
+.tag.high { background: #fdecea; border-color: #f5c6c2; color: #c62828; }
+.tag.search { background: #e8f0fe; border-color: #c5d9f7; color: #1a56db; }
+.tag.medium { background: #fff8e1; border-color: #ffe082; color: #b8860b; }
+.tag.low { background: #f1f8e9; border-color: #c5e1a5; color: #558b2f; }
+.tag.ban { background: #eceff1; border-color: #cfd8dc; color: #546e7a; text-decoration: line-through; }
+.detail-section { margin-bottom: 16px; }
+.detail-section:last-child { margin-bottom: 0; }
+.detail-section-title { font-size: 12px; font-weight: 600; color: #444; margin-bottom: 8px; }
+.detail-kv {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px; margin-bottom: 14px;
+}
+.detail-kv .item { padding: 8px 10px; background: #f8f9fb; border-radius: 6px; border: 1px solid #eee; font-size: 11px; }
+.detail-kv .item .lbl { color: #999; display: block; margin-bottom: 2px; }
+.detail-kv .item .val { font-weight: 600; color: #333; }
+.detail-desc {
+  font-size: 12px; color: #555; line-height: 1.65; padding: 10px 12px;
+  background: #f8f9fb; border-radius: 8px; border-left: 3px solid #1a73e8; margin-bottom: 14px;
+}
+.modal-box { background: #fff; border-radius: 12px; padding: 24px 28px; min-width: 320px; max-width: 480px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); }
+.modal-box .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.modal-box .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px; }
+.modal-box .modal-btn { padding: 8px 20px; border-radius: 6px; border: 1px solid #d0d0d0; background: #fff; cursor: pointer; font-size: 13px; }
+.modal-box .modal-btn.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+@keyframes modalIn { from { transform: translateY(-12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>📖 词库中心 <small>词库列表 · AI 创建 · 意向获客关联</small></h1>
+  <div class="top-actions">
+    <button class="btn btn-primary" onclick="showCreateModal()">➕ 创建词库</button>
+    <a class="btn" href="/intent-center.html">🎯 意向获取中心</a>
+    <button class="btn" onclick="loadVocabs()">🔄 刷新</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-hd">
+    <span>词库列表</span>
+    <span class="meta" id="vocabCount">加载中…</span>
+  </div>
+  <div class="panel-bd">
+    <div class="vocab-grid" id="vocabGrid"><div class="empty">加载中…</div></div>
+  </div>
+</div>
+
+<!-- 创建词库弹层 -->
+<div class="modal-mask" id="createModal" onclick="if(event.target===this)hideCreateModal()">
+  <div class="modal-panel wide" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3>✨ 创建词库</h3>
+        <div class="sub">填写业务描述，AI 生成搜索词与意向关键词，可同步创建意向获取活动</div>
+      </div>
+      <button type="button" class="modal-close" onclick="hideCreateModal()" title="关闭">×</button>
+    </div>
+    <div class="modal-body gen-form">
+      <label class="field-label">业务描述 <span style="color:#e53935;">*</span></label>
+      <textarea id="bizDesc" placeholder="例如：我们是西安做中央空调安装的，主要服务家用一拖四、风管机，客户关心价格、品牌对比、安装避坑…"></textarea>
+      <div class="gen-row">
+        <div>
+          <label class="field-label">词库名称</label>
+          <input id="vocabName" placeholder="中央空调获客" />
+        </div>
+        <div>
+          <label class="field-label">词库 ID（英文）</label>
+          <input id="vocabId" placeholder="central_ac_custom" oninput="updateSaveOptions()" />
+        </div>
+      </div>
+      <div class="gen-row">
+        <div>
+          <label class="field-label">行业标签</label>
+          <input id="bizTag" placeholder="暖通/家电/装修" />
+        </div>
+        <div id="highTargetWrap" class="field-conditional">
+          <label class="field-label">高意向目标</label>
+          <input id="highTarget" type="number" min="1" placeholder="例如 20" oninput="updateSaveOptions()" />
+        </div>
+      </div>
+      <label class="field-label">关联账号 <span style="color:#999;font-weight:400;">（采集使用的平台账号，可选）</span></label>
+      <select id="vocabAccount"><option value="">-- 不关联账号 --</option></select>
+      <label class="field-label">补充要求（可选）</label>
+      <input id="extraHints" placeholder="例如：侧重西安本地、强调大金日立品牌" />
+      <div class="option-group">
+        <div class="option-group-title">保存选项</div>
+        <label class="option-item checked" id="optCreateCampaign">
+          <input type="checkbox" id="createCampaign" checked onchange="updateSaveOptions()" />
+          <span class="option-text">
+            <strong>同时创建意向获取活动</strong>
+            <span>保存词库后，自动在意向中心创建关联活动，可直接开始采集</span>
+          </span>
+        </label>
+      </div>
+      <div class="preview-box" id="previewBox" style="display:none;"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="save-hint" id="saveHint" style="flex:1;text-align:left;margin:0;">将保存词库，并创建意向获取活动（目标 100）</div>
+      <button class="btn" id="previewBtn" onclick="previewVocab()">🦞 生成预览</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveVocab()">💾 保存并创建意向获取</button>
+    </div>
+  </div>
+</div>
+
+<!-- 词库详情弹层 -->
+<div class="modal-mask" id="detailModal" onclick="if(event.target===this)hideDetailModal()">
+  <div class="modal-panel wide" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 id="detailTitle">词库详情</h3>
+        <div class="sub" id="detailMeta"></div>
+      </div>
+      <button type="button" class="modal-close" onclick="hideDetailModal()" title="关闭">×</button>
+    </div>
+    <div class="modal-body" id="detailBody"><div class="empty">加载中…</div></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideDetailModal()">关闭</button>
+      <button class="btn btn-primary" id="detailIntentBtn" onclick="openIntentFromDetail()">🎯 创建/查看意向活动</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const INTENT_PAGE = '/intent-center.html';
+let _summary = {};
+let _list = [];
+let _preview = null;
+let _detailVocabId = '';
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+async function fetchJSON(url, opts) {
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+function showCreateModal() {
+  $('createModal').classList.add('show');
+  _preview = null;
+  $('previewBox').style.display = 'none';
+  updateSaveOptions();
+  setTimeout(() => { try { $('bizDesc').focus(); } catch (e) {} }, 50);
+}
+
+function hideCreateModal() {
+  $('createModal').classList.remove('show');
+}
+
+function hideDetailModal() {
+  $('detailModal').classList.remove('show');
+  _detailVocabId = '';
+}
+
+function openIntentFromDetail() {
+  if (!_detailVocabId) return;
+  window.open(INTENT_PAGE + '?vocab=' + encodeURIComponent(_detailVocabId), '_blank');
+}
+
+async function loadVocabs() {
+  const d = await fetchJSON('/api/centers/vocab');
+  _list = d.list || [];
+  _summary = d.summary || {};
+  $('vocabCount').textContent = _list.length ? `共 ${_list.length} 个词库` : '暂无词库';
+  renderCards();
+  updateSaveOptions();
+}
+
+function creatorLine(info) {
+  const cs = (info && info.creator_summary) || {};
+  if (cs.label && cs.label !== '—') return cs.label;
+  const owner = cs.owner_label || cs.owner || info.owner || '';
+  return owner ? ('创建者 ' + owner) : '—';
+}
+
+function renderCards() {
+  const grid = $('vocabGrid');
+  if (!_list.length) {
+    grid.innerHTML = '<div class="empty">暂无词库，点击右上角「创建词库」开始</div>';
+    return;
+  }
+  grid.innerHTML = _list.map(v => {
+    const info = _summary[v] || {};
+    if (info.error) {
+      return `<div class="vocab-card"><div class="empty">${esc(v)}：${esc(info.error)}</div></div>`;
+    }
+    const kc = info.keywords_count || {};
+    return `<div class="vocab-card">
+      <div class="card-head">
+        <h3>${esc(info.name || v)}</h3>
+        <span class="vid"><code>${esc(v)}</code></span>
+      </div>
+      <div class="creator-line"><span class="lbl">👤</span> ${esc(creatorLine(info))}</div>
+      <div class="meta-row">
+        <span class="chip">${esc(info.business || '未分类')}</span>
+        <span class="chip">v${esc(info.version || '1.0')}</span>
+        <span class="chip">${esc(info.last_updated || '—')}</span>
+      </div>
+      <div class="stats-row">
+        <span>搜索词 <strong>${info.search_keywords_count || 0}</strong></span>
+        <span>高意向 <strong class="high">${kc.high || 0}</strong></span>
+        <span>中 ${kc.medium || 0}</span>
+        <span>低 ${kc.low || 0}</span>
+        <span>排除 ${kc.ban || 0}</span>
+        <span>标题过滤 ${info.title_filters_count || 0}</span>
+      </div>
+      <div class="desc" title="${esc(info.description || '')}">${esc(info.description || '暂无描述')}</div>
+      <div class="card-foot">
+        <button type="button" class="btn btn-sm" onclick="showVocabDetail('${esc(v)}')">详情</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openIntent('${esc(v)}')">意向</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openIntent(id) {
+  window.open(INTENT_PAGE + '?vocab=' + encodeURIComponent(id), '_blank');
+}
+
+async function showVocabDetail(id) {
+  _detailVocabId = id;
+  $('detailModal').classList.add('show');
+  $('detailTitle').textContent = '加载中…';
+  $('detailMeta').textContent = '';
+  $('detailBody').innerHTML = '<div class="empty">正在加载词库…</div>';
+  try {
+    const v = await fetchJSON('/api/centers/vocab?name=' + encodeURIComponent(id));
+    if (v.error) throw new Error(v.error);
+    $('detailTitle').textContent = v.name || id;
+    const cs = (v.creator_summary) || (_summary[id] && _summary[id].creator_summary) || {};
+    $('detailMeta').innerHTML = [
+      cs.label && cs.label !== '—' ? '创建信息：' + esc(cs.label) : '',
+      v.business ? '行业：' + esc(v.business) : '',
+      '版本 ' + esc(v.version || '1.0'),
+      v.last_updated ? ' · 更新于 ' + esc(v.last_updated) : '',
+      ' · ID：<code>' + esc(id) + '</code>'
+    ].filter(Boolean).join('');
+    $('detailBody').innerHTML = renderVocabDetail(v);
+  } catch (e) {
+    $('detailBody').innerHTML = '<div class="empty" style="color:#c62828;">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+function renderVocabDetail(v) {
+  const kws = v.keywords || {};
+  const searchList = v.search_keywords || [];
+  const titleFilters = v.title_filters || [];
+  const hints = v.platform_hints || {};
+
+  function tagList(items, cls, withWeight) {
+    if ((!items || !items.length) && !Object.keys(items || {}).length) {
+      return '<span style="color:#bbb;font-size:11px;">暂无</span>';
+    }
+    let entries = [];
+    if (Array.isArray(items)) {
+      entries = items.map(w => ({ word: w, weight: null }));
+    } else {
+      entries = Object.entries(items)
+        .map(([word, weight]) => ({ word, weight }))
+        .sort((a, b) => (b.weight || 0) - (a.weight || 0));
+    }
+    return '<div class="tag-list">' + entries.map(({ word, weight }) =>
+      `<span class="tag ${cls}">${esc(word)}` +
+      (withWeight && weight != null ? ` <span style="opacity:.7;font-size:9px;">${Math.round(weight * 100)}%</span>` : '') +
+      `</span>`
+    ).join('') + '</div>';
+  }
+
+  const stats = {
+    search: searchList.length,
+    high: Object.keys(kws.high || {}).length,
+    medium: Object.keys(kws.medium || {}).length,
+    low: Object.keys(kws.low || {}).length,
+    ban: (kws.ban || []).length,
+    filter: titleFilters.length
+  };
+
+  let hintsHtml = '';
+  const hintKeys = Object.keys(hints);
+  if (hintKeys.length) {
+    hintsHtml = '<div class="detail-section"><div class="detail-section-title">📱 平台说明</div>' +
+      hintKeys.map(pl => {
+        const h = hints[pl];
+        const note = typeof h === 'string' ? h : (h.note || h.label || JSON.stringify(h));
+        const label = typeof h === 'object' && h.label ? h.label : pl;
+        return `<p style="font-size:11px;color:#666;margin:4px 0;"><strong>${esc(label)}</strong>：${esc(note)}</p>`;
+      }).join('') + '</div>';
+  }
+
+  return `
+    ${v.description ? `<div class="detail-desc">${esc(v.description)}</div>` : ''}
+    <div class="detail-kv">
+      <div class="item"><span class="lbl">搜索词</span><span class="val">${stats.search} 个</span></div>
+      <div class="item"><span class="lbl">高意向词</span><span class="val">${stats.high} 个</span></div>
+      <div class="item"><span class="lbl">中意向词</span><span class="val">${stats.medium} 个</span></div>
+      <div class="item"><span class="lbl">低意向词</span><span class="val">${stats.low} 个</span></div>
+      <div class="item"><span class="lbl">排除词</span><span class="val">${stats.ban} 个</span></div>
+      <div class="item"><span class="lbl">标题过滤</span><span class="val">${stats.filter} 个</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">🔍 搜索关键词</div>
+      ${tagList(searchList, 'search', false)}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">🔥 高意向关键词</div>
+      ${tagList(kws.high || {}, 'high', true)}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">📈 中意向关键词</div>
+      ${tagList(kws.medium || {}, 'medium', true)}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">📉 低意向关键词</div>
+      ${tagList(kws.low || {}, 'low', true)}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">🚫 排除词</div>
+      ${tagList(kws.ban || [], 'ban', false)}
+    </div>
+    ${titleFilters.length ? `
+    <div class="detail-section">
+      <div class="detail-section-title">📋 标题过滤器</div>
+      ${tagList(titleFilters, 'filter', false)}
+    </div>` : ''}
+    ${hintsHtml}
+  `;
+}
+
+function vocabIdExists(id) {
+  const vid = (id || '').trim();
+  return vid && _list.includes(vid);
+}
+
+function syncOptionItem(checkboxId, wrapId) {
+  const cb = $(checkboxId);
+  const wrap = $(wrapId);
+  if (!cb || !wrap) return;
+  wrap.classList.toggle('checked', cb.checked);
+}
+
+function updateSaveOptions() {
+  const createOn = $('createCampaign').checked;
+  const targetRaw = ($('highTarget').value || '').trim();
+  const target = parseInt(targetRaw, 10) || 100;
+  syncOptionItem('createCampaign', 'optCreateCampaign');
+  const targetWrap = $('highTargetWrap');
+  if (targetWrap) targetWrap.classList.toggle('hidden', !createOn);
+  const saveBtn = $('saveBtn');
+  const saveHint = $('saveHint');
+  if (saveBtn) {
+    saveBtn.textContent = createOn ? '💾 保存并创建意向获取' : '💾 仅保存词库';
+  }
+  if (saveHint) {
+    saveHint.textContent = createOn
+      ? ('将保存词库，并创建意向获取活动（目标 ' + target + '）')
+      : ('仅保存词库，不创建意向活动');
+  }
+}
+
+function buildPayload(preview) {
+  return {
+    business_description: ($('bizDesc').value || '').trim(),
+    name: ($('vocabName').value || '').trim(),
+    vocab_id: ($('vocabId').value || '').trim(),
+    business: ($('bizTag').value || '').trim(),
+    extra_hints: ($('extraHints').value || '').trim(),
+    preview: !!preview,
+    create_campaign: !preview && $('createCampaign').checked,
+    high_target: (() => { const n = parseInt(($('highTarget').value || '').trim(), 10); return Number.isFinite(n) && n > 0 ? n : 100; })(),
+    campaign_name: ($('vocabName').value || '').trim() ? ($('vocabName').value.trim() + ' · 意向获取') : '',
+    account_id: $('vocabAccount') ? $('vocabAccount').value : '',
+  };
+}
+
+function renderPreview(data) {
+  const box = $('previewBox');
+  if (!data || !data.vocab) {
+    box.style.display = 'none';
+    return;
+  }
+  _preview = data;
+  const v = data.vocab;
+  const kc = data.summary?.keywords_count || {};
+  const searches = (v.search_keywords || []).slice(0, 12);
+  const highs = Object.keys(v.keywords?.high || {}).slice(0, 10);
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="font-weight:600;margin-bottom:6px;">预览 · ${esc(v.name)} <code style="font-size:10px;">${esc(data.vocab_id)}</code></div>
+    <div class="preview-stats">
+      <span class="stat-chip">搜索词 ${data.summary?.search_keywords_count || searches.length}</span>
+      <span class="stat-chip">高意向 ${kc.high||0}</span>
+      <span class="stat-chip">中 ${kc.medium||0}</span>
+      <span class="stat-chip">低 ${kc.low||0}</span>
+      <span class="stat-chip">排除 ${kc.ban||0}</span>
+    </div>
+    <div style="color:#666;margin-bottom:4px;">${esc(v.description||'')}</div>
+    <div><strong>搜索词示例</strong><div class="tag-list">${searches.map(s=>'<span class="tag search">'+esc(s)+'</span>').join('')}</div></div>
+    <div style="margin-top:8px;"><strong>高意向词示例</strong><div class="tag-list">${highs.map(s=>'<span class="tag high">'+esc(s)+'</span>').join('')}</div></div>
+  `;
+}
+
+async function previewVocab() {
+  const payload = buildPayload(true);
+  if (payload.business_description.length < 10) return toast('业务描述至少 10 个字');
+  const btn = $('previewBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 生成中…';
+  try {
+    const d = await fetchJSON('/api/centers/vocab/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    if (!d.success) return toast('❌ ' + (d.error || '生成失败'));
+    if (!payload.vocab_id && d.vocab_id) $('vocabId').value = d.vocab_id;
+    if (!payload.name && d.vocab?.name) $('vocabName').value = d.vocab.name;
+    renderPreview(d);
+    updateSaveOptions();
+    toast('✅ 词库生成完成，确认后点保存');
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🦞 生成预览';
+  }
+}
+
+async function saveVocab() {
+  const payload = buildPayload(false);
+  if (payload.business_description.length < 10) return toast('业务描述至少 10 个字');
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 保存中…';
+  try {
+    let d;
+    if (_preview && _preview.vocab && _preview.vocab_id) {
+      d = await fetchJSON('/api/centers/vocab/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          vocab_id: payload.vocab_id || _preview.vocab_id,
+          vocab: _preview.vocab,
+          create_campaign: payload.create_campaign,
+          campaign_name: payload.campaign_name,
+          high_target: payload.high_target,
+        }),
+      });
+    } else {
+      payload.preview = false;
+      d = await fetchJSON('/api/centers/vocab/generate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+    }
+    if (!d.success) return toast('❌ ' + (d.error || '保存失败'));
+    toast('✅ 词库已保存' + (d.campaign ? '，意向活动已创建' : ''));
+    hideCreateModal();
+    $('bizDesc').value = '';
+    $('vocabName').value = '';
+    $('vocabId').value = '';
+    $('bizTag').value = '';
+    $('extraHints').value = '';
+    $('highTarget').value = '';
+    _preview = null;
+    $('previewBox').style.display = 'none';
+    await loadVocabs();
+    if (d.campaign && d.campaign.id) {
+      setTimeout(() => {
+        customConfirm('词库与意向活动已创建，是否打开意向获取中心？').then(ok => {
+          if (ok) location.href = INTENT_PAGE + '?campaign=' + encodeURIComponent(d.campaign.id);
+        });
+      }, 300);
+    }
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false;
+    updateSaveOptions();
+  }
+}
+
+function customConfirm(message) {
+  return new Promise(resolve => {
+    const mask = document.getElementById('customConfirm');
+    const body = document.getElementById('customConfirmBody');
+    const ok = document.getElementById('customConfirmOk');
+    const cancel = document.getElementById('customConfirmCancel');
+    body.textContent = message;
+    mask.classList.add('show');
+    const close = (v) => {
+      mask.classList.remove('show');
+      ok.onclick = null;
+      cancel.onclick = null;
+      resolve(v);
+    };
+    ok.onclick = () => close(true);
+    cancel.onclick = () => close(false);
+  });
+}
+
+document.querySelectorAll('.option-item').forEach(function(el) {
+  el.addEventListener('click', function(e) {
+    if (e.target.tagName === 'INPUT') return;
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (!cb || cb.disabled) return;
+    cb.checked = !cb.checked;
+    updateSaveOptions();
+  });
+});
+
+
+async function loadAccountOptions() {
+  try {
+    const data = await fetchJSON('/api/centers/account');
+    const sel = $('vocabAccount');
+    if (!sel) return;
+    let opts = '<option value="">-- 不关联账号 --</option>';
+    for (const [plat, pf] of Object.entries(data)) {
+      const accounts = pf.accounts || {};
+      for (const [aid, acc] of Object.entries(accounts)) {
+        if (acc.status !== 'active') continue;
+        const nick = acc.nickname || aid;
+        const platLabel = {xiaohongshu:'📕 小红书',douyin:'🎵 抖音'}[plat] || plat;
+        opts += '<option value="' + esc(aid) + '">' + platLabel + ' / ' + esc(nick) + '</option>';
+      }
+    }
+    sel.innerHTML = opts;
+  } catch (e) {
+    console.warn('loadAccountOptions failed', e);
+  }
+}
+
+loadAccountOptions();
+loadVocabs();
+updateSaveOptions();
+</script>
+
+<div id="customConfirm" class="modal-mask" style="z-index:10002;"><div class="modal-box"><div class="modal-title">提示</div><div class="modal-body" id="customConfirmBody"></div><div class="modal-actions"><button class="modal-btn" id="customConfirmCancel">取消</button><button class="modal-btn primary" id="customConfirmOk">确认</button></div></div></div>
+</body>
+</html>

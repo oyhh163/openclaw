@@ -1,0 +1,130 @@
+{
+  "im_page": {
+    "href": "https://www.xiaohongshu.com/im",
+    "title": "504 Gateway Time-out",
+    "bodyLen": 25,
+    "bodyPreview": "504 Gateway Time-out stgw",
+    "isJsonError": false,
+    "is504": true,
+    "resourceUrls": [],
+    "windowImKeys": [
+      "ontimeupdate",
+      "onwebkitanimationend",
+      "onwebkitanimationiteration",
+      "onwebkitanimationstart",
+      "onanimationcancel",
+      "onanimationend",
+      "onanimationiteration",
+      "onanimationstart",
+      "onmessage",
+      "onmessageerror",
+      "sessionStorage",
+      "cancelAnimationFrame",
+      "clearTimeout",
+      "createImageBitmap",
+      "postMessage",
+      "requestAnimationFrame",
+      "setTimeout",
+      "webkitCancelAnimationFrame",
+      "webkitRequestAnimationFrame"
+    ]
+  },
+  "fetch_from_im_page": {
+    "href": "https://www.xiaohongshu.com/im",
+    "hasA1": true
+  },
+  "api_calls": [
+    {
+      "url": "https://edith.xiaohongshu.com/api/im/v2/session/list",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://edith.xiaohongshu.com/api/sns/web/v2/im/sessions",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://edith.xiaohongshu.com/api/sns/web/v1/im/session",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://edith.xiaohongshu.com/api/im/v1/session/list",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://edith.xiaohongshu.com/api/im/v2/message/extract",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://edith.xiaohongshu.com/api/im/v2/session/list",
+      "method": "POST",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://im.xiaohongshu.com/api/im/v2/session/list",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://im.xiaohongshu.com/api/im/v1/session/list",
+      "method": "GET",
+      "httpStatus": null,
+      "success": null,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "error": "TypeError: Failed to fetch"
+    },
+    {
+      "url": "https://www.xiaohongshu.com/api/im/v2/session/list",
+      "method": "GET",
+      "httpStatus": 404,
+      "success": false,
+      "errorCode": null,
+      "alertMsg": null,
+      "dataKeys": null,
+      "preview": "{\"msg\":\"版本过低，请升级到最新版本\",\"result\":-7,\"success\":false}"
+    }
+  ],
+  "working_apis": [],
+  "unread_summary": null
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "campaigns": [
+    {
+      "id": "camp_central_ac",
+      "name": "中央空调意向用户",
+      "emoji": "❄️",
+      "description": "小红书+抖音 · 中央空调获客",
+      "vocab_id": "central_ac",
+      "project_id": "central-ac",
+      "enabled": true,
+      "migrated_from": "看板.html#moduleAc",
+      "created_at": "2026-05-26T00:00:00",
+      "config": {
+        "platforms": [
+          "xiaohongshu",
+          "douyin"
+        ],
+        "high_target": 300,
+        "score_thresholds": {
+          "high": 65,
+          "medium": 50,
+          "low": 30
+        },
+        "data_sources": [
+          {
+            "id": "main",
+            "label": "主数据",
+            "data_url": "/实时数据.json",
+            "detail_board": "/中央空调/看板.html"
+          }
+        ],
+        "task": {
+          "platform": "xiaohongshu",
+          "type": "search",
+          "sub_task_id": "acquisition"
+        }
+      }
+    },
+    {
+      "id": "camp_social_security",
+      "name": "社保意向用户",
+      "emoji": "🏛️",
+      "description": "抖音 · 西安+北京社保获客",
+      "vocab_id": "social_security",
+      "project_id": "central-ac",
+      "enabled": true,
+      "migrated_from": "看板.html#moduleSb",
+      "created_at": "2026-05-26T00:00:00",
+      "config": {
+        "platforms": [
+          "douyin"
+        ],
+        "high_target": 50,
+        "score_thresholds": {
+          "high": 72,
+          "medium": 55,
+          "low": 30
+        },
+        "data_sources": [
+          {
+            "id": "xa",
+            "label": "西安",
+            "data_url": "/社保/实时数据.json",
+            "detail_board": "/社保/看板.html"
+          },
+          {
+            "id": "bj",
+            "label": "北京",
+            "data_url": "/社保/实时数据_北京.json",
+            "detail_board": "/社保/看板.html"
+          }
+        ],
+        "task": {
+          "platform": "douyin",
+          "type": "search",
+          "sub_task_id": "acquisition"
+        }
+      }
+    },
+    {
+      "id": "camp_enterprise",
+      "name": "企业服务意向用户",
+      "emoji": "🏢",
+      "description": "抖音 · 企业社保/人事外包",
+      "vocab_id": "enterprise",
+      "project_id": "central-ac",
+      "enabled": true,
+      "migrated_from": "看板.html#moduleQy",
+      "created_at": "2026-05-26T00:00:00",
+      "config": {
+        "platforms": [
+          "douyin"
+        ],
+        "high_target": 100,
+        "score_thresholds": {
+          "high": 72,
+          "medium": 55,
+          "low": 30
+        },
+        "data_sources": [
+          {
+            "id": "main",
+            "label": "主数据",
+            "data_url": "/企业/实时数据.json",
+            "detail_board": "/企业/看板.html"
+          }
+        ],
+        "task": {
+          "platform": "douyin",
+          "type": "search",
+          "sub_task_id": "acquisition"
+        }
+      }
+    }
+  ]
+}

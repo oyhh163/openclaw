@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>意向数据明细 · OpenClaw</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  background: #eef1f6; color: #1a1a2e; font-size: 13px; line-height: 1.5;
+  padding: 16px 20px 24px;
+}
+a { color: #1a73e8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.page-header {
+  background: linear-gradient(135deg, #fff 0%, #f8fbff 100%);
+  border: 1px solid #e4e7ed; border-radius: 14px; padding: 16px 18px;
+  margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.page-header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.page-header .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.meta-pill {
+  font-size: 10px; padding: 3px 10px; border-radius: 999px;
+  background: #f0f4ff; color: #3d5a80; border: 1px solid #dbe4f5;
+}
+.meta-pill.live { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
+.meta-pill.paused { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+.meta-pill.linkable { cursor: pointer; transition: background .12s, border-color .12s; }
+.meta-pill.linkable:hover { background: #e8f0fe; border-color: #c5d9f7; color: #1557b0; }
+
+.vocab-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+  border: 1px solid #ffcc80; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(255, 152, 0, .08);
+}
+.vocab-banner-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vocab-banner .vb-label {
+  font-size: 10px; font-weight: 700; color: #e65100; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 999px; background: #ffe0b2; border: 1px solid #ffb74d;
+}
+.vocab-banner .vb-name {
+  border: none; background: none; padding: 0; font-size: 14px; font-weight: 700; color: #bf360c;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.vocab-banner .vb-name:hover { color: #e65100; }
+.vocab-banner .vb-id { font-size: 10px; color: #8d6e63; font-family: ui-monospace, monospace; }
+.vocab-banner .vb-stats { font-size: 11px; color: #795548; }
+
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal-rebind {
+  background: #fff; border-radius: 12px; width: min(520px, 94vw); max-height: 80vh;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.18);
+}
+.modal-rebind .modal-head { padding: 14px 18px 10px; border-bottom: 1px solid #e8eaef; }
+.modal-rebind .modal-head h3 { font-size: 15px; margin-bottom: 2px; }
+.modal-rebind .modal-head .meta { font-size: 11px; color: #888; }
+.modal-rebind .modal-body { padding: 14px 18px; overflow-y: auto; flex: 1; }
+.modal-rebind .modal-body label { display: block; font-size: 12px; color: #555; margin-bottom: 6px; }
+.modal-rebind .modal-body input, .modal-rebind .modal-body select {
+  width: 100%; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 13px; box-sizing: border-box;
+}
+.modal-rebind .modal-body .hint { font-size: 11px; color: #999; margin-top: 6px; line-height: 1.5; }
+.modal-rebind .modal-foot { padding: 12px 18px; border-top: 1px solid #e8eaef; text-align: right; display: flex; gap: 8px; justify-content: flex-end; }
+.btn-rebind {
+  padding: 4px 10px; font-size: 11px; border: 1px solid #ffb74d; background: #fff8e1;
+  border-radius: 6px; cursor: pointer; color: #e65100;
+}
+.btn-rebind:hover { background: #ffe0b2; }
+.modal-vocab {
+  background: #fff; border-radius: 12px; width: min(760px, 94vw); max-height: 88vh;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.15);
+}
+.modal-vocab .modal-head { padding: 16px 18px 12px; border-bottom: 1px solid #e8eaef; flex-shrink: 0; }
+.modal-vocab .modal-head h3 { font-size: 16px; margin-bottom: 4px; }
+.modal-vocab .modal-head .meta { font-size: 11px; color: #888; line-height: 1.6; }
+.modal-vocab .modal-scroll { padding: 14px 18px 18px; overflow-y: auto; flex: 1; }
+.modal-vocab .modal-foot { padding: 10px 18px; border-top: 1px solid #e8eaef; text-align: right; }
+.vocab-section { margin-bottom: 16px; }
+.vocab-section-title { font-size: 12px; font-weight: 600; color: #444; margin-bottom: 8px; }
+.vocab-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.vocab-tag { padding: 4px 10px; border-radius: 14px; font-size: 12px; background: #f0f2f5; border: 1px solid #e8eaef; }
+.vocab-tag.search { background: #e8f0fe; border-color: #c5d9f7; color: #1a56db; }
+.vocab-tag.high { background: #fdecea; border-color: #f5c6c2; color: #c62828; }
+.vocab-tag.medium { background: #fff8e1; border-color: #ffe082; color: #b8860b; }
+.vocab-tag.low { background: #f1f8e9; border-color: #c5e1a5; color: #558b2f; }
+.vocab-tag.ban { background: #eceff1; color: #546e7a; text-decoration: line-through; }
+.vocab-desc { font-size: 12px; color: #555; line-height: 1.65; padding: 10px 12px; background: #f8f9fb; border-radius: 8px; border-left: 3px solid #1a73e8; }
+.vocab-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 11px; }
+.vocab-kv .item { padding: 8px 10px; background: #fafbfc; border-radius: 6px; border: 1px solid #eee; }
+.vocab-kv .lbl { color: #999; display: block; margin-bottom: 2px; }
+.vocab-kv .val { font-weight: 600; color: #333; }
+.vocab-loading { text-align: center; padding: 40px; color: #999; }
+.btn { padding: 6px 14px; border-radius: 6px; border: 1px solid #d0d7de; background: #fff; cursor: pointer; font-size: 12px; }
+
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 7px 12px; border: 1px solid #d0d5dd; border-radius: 8px;
+  background: #fff; font-size: 12px; cursor: pointer; color: #444;
+}
+.btn:hover { background: #f5f6f8; }
+
+.btn:hover { background: #f5f6f8; }
+
+.optimize-panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.optimize-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.optimize-head h2 { font-size: 14px; font-weight: 600; }
+.optimize-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-primary {
+  background: #1a73e8; color: #fff; border-color: #1a73e8;
+}
+.btn-primary:hover { background: #1557b0; }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+.btn-pause {
+  background: #fff8e1; color: #e65100; border-color: #ffcc80;
+}
+.btn-pause:hover { background: #ffecb3; }
+.btn-pause:disabled { opacity: .45; cursor: not-allowed; }
+.mark-progress { margin-bottom: 10px; }
+.mark-progress .lbl {
+  display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-bottom: 6px;
+}
+.mark-progress .bar {
+  height: 8px; background: #eef0f3; border-radius: 999px; overflow: hidden;
+}
+.mark-progress .fill {
+  height: 100%; background: linear-gradient(90deg, #42a5f5, #1a73e8); transition: width .25s;
+}
+.mark-progress .fill.done { background: linear-gradient(90deg, #66bb6a, #2e7d32); }
+.optimize-report {
+  margin-top: 10px; padding: 12px; background: #f8f9fb; border: 1px solid #e8eaef;
+  border-radius: 8px; font-size: 12px; line-height: 1.65; display: none;
+}
+.optimize-report.show { display: block; }
+.optimize-report .rates {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 8px 0;
+}
+.optimize-report .rate-card {
+  background: #fff; border: 1px solid #e8eaef; border-radius: 8px; padding: 8px 10px; text-align: center;
+}
+.optimize-report .rate-card .v { font-size: 18px; font-weight: 700; color: #1a73e8; }
+.optimize-report .rate-card .l { font-size: 10px; color: #888; margin-top: 2px; }
+.dim-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px;
+}
+.dim-card {
+  background: #fff; border: 1px solid #e8eaef; border-radius: 10px; padding: 10px 12px;
+}
+.dim-card.found { border-top: 3px solid #7e57c2; }
+.dim-card.reply { border-top: 3px solid #1a73e8; }
+.dim-card.convert { border-top: 3px solid #2e7d32; }
+.dim-card h3 { font-size: 13px; margin-bottom: 6px; }
+.dim-card .dim-rate { font-size: 20px; font-weight: 700; color: #1a73e8; margin: 4px 0; }
+.dim-card .dim-sub { font-size: 10px; color: #888; margin-bottom: 8px; }
+.dim-card ul { margin: 0; padding-left: 16px; font-size: 11px; color: #444; }
+.dim-card .kw { margin-top: 8px; font-size: 10px; color: #666; line-height: 1.5; }
+.dim-card .kw strong { color: #333; }
+
+.optimize-panel.locked .optimize-actions { opacity: .45; pointer-events: none; }
+.optimize-panel .gate-note {
+  font-size: 11px; color: #c62828; background: #ffebee; border: 1px solid #ffcdd2;
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5;
+}
+.mark-by-source {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 10px; color: #666;
+}
+.mark-by-source .src-chip {
+  padding: 3px 8px; border-radius: 999px; background: #f5f6f8; border: 1px solid #e8eaef;
+}
+.mark-by-source .src-chip.done { background: #e8f5e9; border-color: #c8e6c9; color: #2e7d32; }
+.mark-by-source .src-chip.pending { background: #fff8e1; border-color: #ffe082; color: #f57f17; }
+
+.stats-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.stat-card {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 12px;
+  padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+}
+.stat-card .lbl { font-size: 10px; color: #888; letter-spacing: .02em; }
+.stat-card .val { font-size: 22px; font-weight: 700; margin-top: 4px; line-height: 1.1; }
+.stat-card.t-high .val { color: #d32f2f; }
+.stat-card.t-high { border-top: 3px solid #ef5350; }
+.stat-card.t-medium .val { color: #f57c00; }
+.stat-card.t-medium { border-top: 3px solid #ffb74d; }
+.stat-card.t-low .val { color: #689f38; }
+.stat-card.t-low { border-top: 3px solid #aed581; }
+.stat-card.t-possible .val { color: #5c6bc0; }
+.stat-card.t-possible { border-top: 3px solid #9fa8da; }
+.stat-card.t-meta .val { font-size: 13px; font-weight: 600; color: #444; }
+.stat-card.t-meta.status-running .val { color: #1565c0; }
+.stat-card.t-meta.status-paused .val { color: #e65100; }
+.stat-card.t-meta.status-completed .val { color: #2e7d32; }
+.stat-card.t-reply .val { color: #1565c0; }
+.stat-card.t-reply { border-top: 3px solid #64b5f6; }
+.stat-card.t-found .val { color: #00838f; }
+.stat-card.t-found { border-top: 3px solid #4dd0e1; }
+.stat-card.t-convert .val { color: #6a1b9a; }
+.stat-card.t-convert { border-top: 3px solid #ba68c8; }
+.stat-card.t-rate .val { font-size: 18px; color: #455a64; }
+.stat-card.t-rate { border-top: 3px solid #90a4ae; }
+
+.fb-filter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fb-filter .lbl { font-size: 10px; color: #999; min-width: 28px; }
+.fb-chip {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid #e0e0e0;
+  background: #fff; font-size: 10px; cursor: pointer;
+}
+.fb-chip.active { background: #e3f2fd; border-color: #64b5f6; color: #1565c0; font-weight: 600; }
+.fb-chip.active.pos { background: #f3e5f5; border-color: #ba68c8; color: #6a1b9a; }
+.fb-chip.active.found { background: #e0f7fa; border-color: #4dd0e1; color: #00838f; }
+
+.item-feedback {
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eef0f3;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.fb-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fb-group .fb-lbl { font-size: 10px; color: #888; min-width: 44px; }
+.fb-btn {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid #e0e0e0;
+  background: #fafbfc; font-size: 10px; cursor: pointer; color: #666;
+  transition: all .12s;
+}
+.fb-btn:hover { border-color: #c5d9f7; background: #f5f9ff; }
+.fb-btn.on-yes { background: #e8f5e9; border-color: #81c784; color: #2e7d32; font-weight: 600; }
+.fb-btn.on-no { background: #fce4ec; border-color: #f48fb1; color: #c62828; font-weight: 600; }
+.fb-btn.on-none { background: #f5f5f5; border-color: #e0e0e0; color: #999; }
+.item.fb-found { box-shadow: inset 0 0 0 1px rgba(0,131,143,.12); }
+.item.fb-replied { box-shadow: inset 0 0 0 1px rgba(21,101,192,.12); }
+.item.fb-converted { box-shadow: inset 0 0 0 1px rgba(106,27,154,.15); }
+
+.filter-panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+}
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter-row + .filter-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eef0f3; }
+.tab-row { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.tab {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid #e0e0e0;
+  background: #fafbfc; font-size: 11px; cursor: pointer; color: #555;
+  transition: all .15s;
+}
+.tab:hover { border-color: #c5d9f7; background: #f5f9ff; }
+.tab.active { background: #1a73e8; border-color: #1a73e8; color: #fff; font-weight: 600; }
+.tab.active.tab-high { background: #d32f2f; border-color: #d32f2f; }
+.tab.active.tab-medium { background: #f57c00; border-color: #f57c00; }
+.tab.active.tab-low { background: #689f38; border-color: #689f38; }
+.tab.active.tab-possible { background: #5c6bc0; border-color: #5c6bc0; }
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap input {
+  width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #d0d5dd;
+  border-radius: 999px; font-size: 12px; background: #fafbfc;
+}
+.search-wrap input:focus { outline: none; border-color: #1a73e8; background: #fff; box-shadow: 0 0 0 3px rgba(26,115,232,.1); }
+.search-wrap::before {
+  content: '🔍'; position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  font-size: 12px; opacity: .55; pointer-events: none;
+}
+.plat-filter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.plat-filter .lbl { font-size: 10px; color: #999; min-width: 28px; }
+.plat-chip {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid #e0e0e0;
+  background: #fff; font-size: 10px; cursor: pointer;
+}
+.plat-chip.active { background: #fff8e1; border-color: #ffb300; color: #e65100; font-weight: 600; }
+.list-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: #fafbfc; border-bottom: 1px solid #eef0f3;
+  font-size: 11px; color: #666;
+}
+.list-header strong { color: #333; }
+.panel {
+  background: #fff; border: 1px solid #e4e7ed; border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden;
+}
+.list { max-height: calc(100vh - 340px); overflow-y: auto; padding: 8px; }
+.item {
+  padding: 12px 14px; margin-bottom: 8px; border-radius: 10px;
+  border: 1px solid #eef0f3; background: #fff;
+  border-left-width: 4px; transition: box-shadow .15s;
+}
+.item:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.item.tier-high { border-left-color: #ef5350; }
+.item.tier-medium { border-left-color: #ffb74d; }
+.item.tier-low { border-left-color: #aed581; }
+.item.tier-possible { border-left-color: #9fa8da; }
+.item-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;
+}
+.item-head .name { font-weight: 600; font-size: 13px; color: #1a1a2e; }
+.item-head .score {
+  margin-left: auto; font-size: 11px; font-weight: 700; color: #555;
+  background: #f5f5f5; padding: 2px 8px; border-radius: 6px;
+}
+.badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent;
+}
+.badge-plat-xiaohongshu { background: #ffebee; color: #c62828; border-color: #ffcdd2; }
+.badge-plat-douyin { background: #eceff1; color: #212121; border-color: #cfd8dc; }
+.badge-plat-pengyouquan { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
+.badge-plat-gongzhonghao { background: #e3f2fd; color: #1565c0; border-color: #bbdefb; }
+.badge-plat-unknown { background: #f5f5f5; color: #757575; border-color: #e0e0e0; }
+.item-quote {
+  font-size: 13px; color: #333; line-height: 1.65;
+  padding: 10px 12px; background: #f8f9fb; border-radius: 8px;
+  border-left: 3px solid #e0e0e0; white-space: pre-wrap; word-break: break-word;
+}
+.item-meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.meta-chip {
+  font-size: 10px; color: #666; background: #f5f6f8; border: 1px solid #eceff1;
+  padding: 3px 8px; border-radius: 6px; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.meta-chip.kw { background: #e8f0fe; color: #1557b0; border-color: #c5d9f7; }
+.meta-chip.vocab {
+  background: #fff3e0; color: #e65100; border-color: #ffcc80; cursor: pointer;
+}
+.meta-chip.vocab:hover { background: #ffe0b2; }
+.meta-chip.vocab-hit { background: #fce4ec; color: #ad1457; border-color: #f48fb1; }
+.meta-chip.search-kw { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+.meta-chip.time { background: #fff; }
+.meta-chip.comment-time { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
+.meta-chip.post-time { background: #fff3e0; color: #e65100; border-color: #ffe0b2; }
+.empty {
+  text-align: center; padding: 48px 16px; color: #999;
+}
+.empty .icon { font-size: 28px; margin-bottom: 8px; opacity: .5; }
+
+/* 本地采集命令面板 */
+.local-cmd-panel {
+  display: none; margin-bottom: 12px; padding: 12px 14px;
+  background: linear-gradient(135deg, #f1f8f4 0%, #fff 100%);
+  border: 1px solid #c8e6c9; border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(46, 125, 50, .08);
+}
+.local-cmd-panel.show { display: block; }
+.local-cmd-panel.collapsed .local-cmd-body { display: none; }
+.local-cmd-panel.collapsed .local-cmd-head { margin-bottom: 0; }
+.local-cmd-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.local-cmd-head .title-wrap {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0; border: none; background: none;
+  cursor: pointer; user-select: none; flex-shrink: 0;
+}
+.local-cmd-head .title-wrap:hover .title { color: #1b5e20; }
+.local-cmd-head .title { font-size: 13px; font-weight: 600; color: #2e7d32; line-height: 1.3; }
+.local-cmd-head .toggle-icon {
+  font-size: 11px; color: #66bb6a; transition: transform .2s; flex-shrink: 0;
+}
+.local-cmd-panel.collapsed .toggle-icon { transform: rotate(-90deg); }
+.local-cmd-toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-left: auto; min-width: 0;
+}
+.local-cmd-btn-group {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding-left: 10px; border-left: 1px solid #b9dfbb;
+}
+.local-cmd-toolbar button,
+.local-cmd-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 28px; padding: 0 12px; border-radius: 6px;
+  font-size: 11px; font-weight: 500; line-height: 1;
+  white-space: nowrap; box-sizing: border-box; cursor: pointer;
+}
+.local-cmd-toolbar button {
+  border: 1px solid #a5d6a7; background: #fff; color: #2e7d32;
+}
+.local-cmd-toolbar button:hover { background: #e8f5e9; }
+.local-cmd-toolbar button.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+.local-cmd-toolbar button.primary:hover { background: #1b5e20; }
+.local-cmd-link {
+  border: 1px solid #dadce0; background: #fff; color: #3c4043; text-decoration: none;
+}
+.local-cmd-link:hover { background: #f8f9fa; color: #202124; }
+.local-cmd-runner-badge {
+  font-size: 10px; padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  line-height: 1.2; white-space: nowrap; flex-shrink: 0;
+}
+.local-cmd-runner-badge.on { background: #e8f5e9; color: #2e7d32; }
+.local-cmd-runner-badge.off { background: #fff3e0; color: #e65100; }
+
+/* 桌面客户端下载卡片 */
+.app-download-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; margin-bottom: 12px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+  border: 1px solid #bbdefb; border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(25, 118, 210, .08);
+}
+.app-download-icon { font-size: 28px; flex-shrink: 0; }
+.app-download-info { flex: 1; min-width: 0; }
+.app-download-title { font-size: 13px; font-weight: 600; color: #1565c0; margin-bottom: 2px; }
+.app-download-desc { font-size: 11px; color: #666; line-height: 1.4; }
+.app-download-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.app-download-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 16px; background: #1565c0; color: #fff; border: none; border-radius: 6px;
+  font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: background .2s; white-space: nowrap;
+}
+.app-download-btn:hover { background: #0d47a1; }
+.app-download-hint { font-size: 10px; color: #888; }
+
+@media (max-width: 720px) {
+  body { padding: 12px; }
+  .item-head .score { margin-left: 0; width: 100%; }
+  .local-cmd-toolbar { width: 100%; margin-left: 0; }
+  .local-cmd-btn-group { border-left: none; padding-left: 0; width: 100%; }
+}
+
+.toast {
+  position: fixed; top: 80px; right: 24px; background: #323232; color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 12px; z-index: 9999; opacity: 0; transition: opacity .3s;
+  max-width: 360px; word-wrap: break-word; box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1 id="pageTitle">意向数据明细</h1>
+    <div class="meta-row" id="metaRow"></div>
+  </div>
+  <div class="top-actions">
+    <a class="btn" href="/intent-center.html" id="backLink">← 意向获取中心</a>
+    <a class="btn" href="/intent-judge.html" id="judgeLink" style="background:#fa8c16;border-color:#fa8c16;margin-left:8px;" title="V2.3 意向深度追踪 (8维精判 + 主辅加权)">🎯 意向深度追踪</a>
+    <button class="btn btn-primary" id="btnStartIntent" onclick="startIntentAcquisition()">▶ 启动意向</button>
+    <button class="btn" onclick="loadAll()">🔄 刷新</button>
+  </div>
+</div>
+
+<div class="vocab-banner" id="vocabBanner" style="display:none;"></div>
+
+<div class="local-cmd-panel" id="localCmdPanel">
+  <div class="local-cmd-head">
+    <button type="button" class="title-wrap" onclick="toggleLocalCmdPanel()" title="点击收起/展开">
+      <span class="toggle-icon" id="localCmdToggleIcon">▾</span>
+      <span class="title">本地采集</span>
+    </button>
+    <div class="local-cmd-toolbar">
+      <span class="local-cmd-runner-badge off" id="localRunnerBadge">检测中…</span>
+      <div class="local-cmd-btn-group">
+        <a class="local-cmd-link" href="#" onclick="openLocalControllerDownload(event)">下载本地控制器</a>
+        <a class="local-cmd-link" href="/search-task-center.html">搜索任务中心</a>
+      </div>
+    </div>
+  </div>
+  <div class="local-cmd-body" id="localCmdBody">
+    <!-- 桌面客户端下载卡片 -->
+    <div class="app-download-card" id="appDownloadCard">
+      <div class="app-download-icon">🖥</div>
+      <div class="app-download-info">
+        <div class="app-download-title">推荐使用桌面客户端</div>
+        <div class="app-download-desc">双击启动，自动连接服务器，无需手动配置命令</div>
+      </div>
+      <div class="app-download-actions">
+        <a class="app-download-btn" href="#" onclick="openLocalControllerDownload(event)">下载本地控制器</a>
+        <span class="app-download-hint">macOS / Windows</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-strip" id="statsBar"></div>
+
+<div class="filter-panel">
+  <div class="filter-row">
+    <div class="tab-row" id="tierTabs"></div>
+    <div class="search-wrap">
+      <input type="search" id="searchInput" placeholder="搜索昵称、评论、搜索词…" oninput="renderList()" />
+    </div>
+  </div>
+  <div class="filter-row" id="sourceFilterRow" style="display:none;">
+    <div class="plat-filter" id="sourceFilter"></div>
+  </div>
+  <div class="filter-row" id="platFilterRow" style="display:none;">
+    <div class="plat-filter" id="platFilter"></div>
+  </div>
+  <div class="filter-row" id="fbFilterRow">
+    <div class="fb-filter" id="fbFilter"></div>
+  </div>
+</div>
+
+<div class="optimize-panel" id="optimizePanel">
+  <div class="optimize-head">
+    <h2>📊 数据优化</h2>
+    <div class="optimize-actions">
+      <button type="button" class="btn" id="btnApplyOptimize" style="display:none;" onclick="applyOptimize()">✅ 应用优化到词库</button>
+    </div>
+  </div>
+  <div class="gate-note" id="optimizeGateNote" style="display:none;"></div>
+  <div class="mark-progress">
+    <div class="lbl">
+      <span id="markProgressLabel">标记进度 —</span>
+      <span id="markProgressHint"></span>
+    </div>
+    <div class="bar"><div class="fill" id="markProgressFill" style="width:0%"></div></div>
+    <div class="mark-by-source" id="markBySource"></div>
+  </div>
+  <div class="optimize-report" id="optimizeReport"></div>
+</div>
+
+<div class="panel">
+  <div class="list-header">
+    <span>当前分级：<strong id="tierLabel">高意向</strong></span>
+    <span id="listCount">—</span>
+  </div>
+  <div class="list" id="userList"><div class="empty"><div class="icon">⏳</div>加载中…</div></div>
+</div>
+
+<div class="modal-bg" id="vocabModal" onclick="if(event.target===this)hideVocabModal()">
+  <div class="modal-vocab" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 id="vocabModalTitle">词库详情</h3>
+      <div class="meta" id="vocabModalMeta"></div>
+    </div>
+    <div class="modal-scroll" id="vocabModalBody"><div class="vocab-loading">加载中…</div></div>
+    <div class="modal-foot"><button class="btn" onclick="hideVocabModal()">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="rebindVocabModal" onclick="if(event.target===this)hideRebindVocabModal()">
+  <div class="modal-rebind" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3>🔄 重新绑定词库</h3>
+      <div class="meta" id="rebindVocabMeta">将替换当前活动的关联词库 ID, 不影响历史意向数据</div>
+    </div>
+    <div class="modal-body">
+      <label for="rebindVocabSelect">选择新词库</label>
+      <select id="rebindVocabSelect"></select>
+      <div class="hint">说明: 该操作会更新活动的 vocab_id 并自动写入词库快照, 重新计算时按新词库判定</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideRebindVocabModal()">取消</button>
+      <button class="btn btn-primary" id="rebindVocabConfirm" onclick="confirmRebindVocab()">确认绑定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+const TIER_LABEL = { high: '高意向', medium: '中意向', low: '低意向', possible: '可能' };
+const STATUS_ZH = { idle: '空闲', running: '采集中', paused: '已暂停', completed: '已完成', error: '异常', empty: '暂无数据' };
+const PLATFORM_ZH = { xiaohongshu: '小红书', douyin: '抖音', pengyouquan: '朋友圈', gongzhonghao: '公众号' };
+const PLATFORM_ICON = { xiaohongshu: '📕', douyin: '🎵', pengyouquan: '📸', gongzhonghao: '📢' };
+
+let _campaignId = '', _sourceId = 'main', _campaign = null, _data = null;
+let _tier = 'high', _platFilter = 'all', _fbFilter = 'all', _pollTimer = null;
+let _feedbackMap = {}, _fbStats = null, _keysByTier = {}, _savingKeys = new Set();
+let _markingAll = null, _markingCampaign = null, _sampleReadyCount = 0, _lastImportId = '', _lastSubmitResult = null;
+let _submitting = false, _startingIntent = false, _pausingIntent = false;
+
+function recordKey(u) {
+  const rows = (_data && _data[_tier]) || [];
+  const idx = rows.indexOf(u);
+  if (idx < 0) return '';
+  return ((_keysByTier[_tier] || [])[idx] || '');
+}
+
+function recordFeedback(u) {
+  const key = recordKey(u);
+  return key ? (_feedbackMap[key] || {}) : {};
+}
+
+function pct(n, d) {
+  if (!d) return '—';
+  return (Math.round((n / d) * 1000) / 10) + '%';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+function qsParam(name) { return new URLSearchParams(location.search).get(name) || ''; }
+
+function userText(u) { return u.content || u.text || u.comment || ''; }
+function userName(u) { return u.nickname || u.user_display || u.user_id || '未知用户'; }
+
+function parseDate(val) {
+  if (!val && val !== 0) return null;
+  if (typeof val === 'number') {
+    const d = new Date(val < 1e12 ? val * 1000 : val);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const s = String(val).trim();
+  if (!s) return null;
+  // V2.7.1: 字符串数字时间戳 (ms 或 s) 也识别
+  if (/^\d{10,13}$/.test(s)) {
+    const n = Number(s);
+    if (!Number.isNaN(n)) {
+      const d = new Date(n < 1e12 ? n * 1000 : n);
+      if (!isNaN(d.getTime())) return d;
+    }
+  }
+  const d = new Date(s.includes('T') ? s : s.replace(/-/g, '/'));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function fmtDateTime(val) {
+  // V2.7.1: 统一显示格式 YYYY-MM-DD HH:MM:SS (年月日-时分秒)
+  const d = parseDate(val);
+  if (!d) return String(val || '—');
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function pickField(u, keys) {
+  for (const k of keys) {
+    const v = u[k];
+    if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+  }
+  return null;
+}
+
+const COMMENT_TIME_KEYS = ['comment_time', 'comment_ts', 'commentTime', 'time', 'ts', 'created_at', 'timestamp'];
+const POST_TIME_KEYS = ['post_time', 'post_ts', 'postTime', 'video_post_time', 'note_post_time', 'publish_time', 'source_post_time', 'video_publish_time'];
+
+function isRelativeTimeText(s) {
+  return /前|刚刚|昨天|今天|小时|分钟|分钟前|天前|周前|月前|year|ago/i.test(s) && !/^\d{4}[-/]\d{1,2}/.test(s);
+}
+
+function fmtRecordTime(val) {
+  if (val === undefined || val === null || val === '') return '';
+  if (typeof val === 'string') {
+    const s = val.trim();
+    if (!s) return '';
+    if (isRelativeTimeText(s)) return s;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.replace(/-/g, '/');
+    if (/^\d{4}\/\d{2}\/\d{2}$/.test(s)) return s;
+  }
+  const d = parseDate(val);
+  if (!d) return String(val);
+  if (typeof val === 'number' || (typeof val === 'string' && (/T\d/.test(val) || /\d:\d{2}/.test(val)))) {
+    return fmtDateTime(d);
+  }
+  if (typeof val === 'string' && /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(val.trim())) {
+    const d2 = parseDate(val.trim().slice(0, 10).replace(/\//g, '-'));
+    if (d2) {
+      return d2.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '/');
+    }
+  }
+  return fmtDateTime(d);
+}
+
+function pickCommentTime(u) {
+  const direct = pickField(u, ['comment_time', 'comment_ts', 'commentTime']);
+  if (direct != null) return direct;
+  const generic = pickField(u, ['time', 'ts', 'created_at', 'timestamp']);
+  if (generic == null) return null;
+  if (pickField(u, POST_TIME_KEYS) != null && String(generic) === String(pickField(u, POST_TIME_KEYS))) {
+    return null;
+  }
+  return generic;
+}
+
+function timeChipsHtml(u) {
+  const comment = fmtRecordTime(pickCommentTime(u));
+  const post = fmtRecordTime(pickField(u, POST_TIME_KEYS));
+  let html = '';
+  if (comment) {
+    html += `<span class="meta-chip time comment-time" title="评论时间">💬 评论 ${esc(comment)}</span>`;
+  }
+  if (post) {
+    html += `<span class="meta-chip time post-time" title="发帖/视频发布时间">📅 发帖 ${esc(post)}</span>`;
+  }
+  if (!html) {
+    html = '<span class="meta-chip time" title="暂无时间">💬 评论 —</span>';
+  }
+  return html;
+}
+
+function campaignSources() {
+  return (_campaign && _campaign.sources_stats) || (_campaign && _campaign.config && _campaign.config.data_sources) || [];
+}
+
+function sourceConfig(sourceId) {
+  const sid = sourceId || _sourceId || 'main';
+  return campaignSources().find(s => (s.source_id || s.id || 'main') === sid) || {};
+}
+
+function isPlatformId(id) {
+  const k = String(id || '').toLowerCase();
+  return !!PLATFORM_ZH[k];
+}
+
+function sourceKind(src) {
+  if (!src) return 'region';
+  const plat = String(src.platform || '').toLowerCase();
+  if (plat && PLATFORM_ZH[plat]) return 'platform';
+  const sid = String(src.source_id || src.id || '').toLowerCase();
+  if (isPlatformId(sid)) return 'platform';
+  return 'region';
+}
+
+function sourceFilterKind() {
+  const sources = campaignSources();
+  if (!sources.length) return 'none';
+  return sources.every(s => sourceKind(s) === 'platform') ? 'platform' : 'region';
+}
+
+function campaignPlatformList() {
+  const cfg = (_campaign && _campaign.config && _campaign.config.platforms) || [];
+  const fromConfig = cfg.map(p => String(p).toLowerCase()).filter(p => PLATFORM_ZH[p]);
+  if (fromConfig.length) return fromConfig;
+  return collectPlatformsInTier().filter(p => p !== 'unknown');
+}
+
+function renderSourceFilter() {
+  const row = $('sourceFilterRow');
+  const el = $('sourceFilter');
+  const sources = campaignSources();
+  if (sources.length <= 1) {
+    row.style.display = 'none';
+    return;
+  }
+  const kind = sourceFilterKind();
+  row.style.display = 'flex';
+  const groupLabel = kind === 'platform' ? '数据平台' : '区域';
+  let html = `<span class="lbl">${groupLabel}</span>`;
+  sources.forEach(src => {
+    const sid = src.source_id || src.id || 'main';
+    const active = sid === _sourceId ? ' active' : '';
+    if (kind === 'platform') {
+      const plat = String(src.platform || sid).toLowerCase();
+      const label = platformLabel(plat);
+      html += `<button type="button" class="plat-chip${active}" onclick="setSource('${esc(sid)}')">${PLATFORM_ICON[plat] || '🌐'} ${esc(label)}</button>`;
+    } else {
+      const label = src.label || sid;
+      html += `<button type="button" class="plat-chip${active}" onclick="setSource('${esc(sid)}')">📍 ${esc(label)}</button>`;
+    }
+  });
+  el.innerHTML = html;
+}
+
+function setSource(sourceId) {
+  _sourceId = sourceId || 'main';
+  _lastImportId = '';
+  _lastSubmitResult = null;
+  const url = new URL(location.href);
+  url.searchParams.set('source', _sourceId);
+  history.replaceState(null, '', url.pathname + url.search);
+  syncJudgeLink();
+  loadAll();
+}
+
+// 同步"意向深度追踪"按钮的 href: 带上当前 campaign_id / source_id
+function syncJudgeLink() {
+  const a = document.getElementById('judgeLink');
+  if (!a) return;
+  const p = new URLSearchParams();
+  if (_campaignId) p.set('campaign_id', _campaignId);
+  if (_sourceId) p.set('source_id', _sourceId);
+  a.href = '/intent-judge.html' + (p.toString() ? '?' + p.toString() : '');
+}
+
+function intentDataUrl() {
+  const sources = (_campaign && _campaign.config && _campaign.config.data_sources) || [];
+  const src = sources.find(s => (s.id || s.source_id) === _sourceId);
+  if (src && src.data_url && src.data_url.indexOf('/api/centers/intent/data/') === 0) {
+    return src.data_url + (src.data_url.includes('?') ? '&' : '?') + 'source=' + encodeURIComponent(_sourceId);
+  }
+  if (sources.length > 1 || _sourceId !== 'main') {
+    return '/api/centers/intent/data/' + encodeURIComponent(_campaignId) + '/' + encodeURIComponent(_sourceId) + '.json?source=' + encodeURIComponent(_sourceId);
+  }
+  return '/api/centers/intent/data/' + encodeURIComponent(_campaignId) + '.json?source=' + encodeURIComponent(_sourceId);
+}
+
+function defaultCampaignPlatform() {
+  const plats = (_campaign && _campaign.config && _campaign.config.platforms) || [];
+  return plats.length ? String(plats[0]).toLowerCase() : '';
+}
+
+function detectPlatform(u) {
+  const raw = (u.source_platform || u.platform || u.sourcePlatform || '').trim().toLowerCase();
+  if (raw && PLATFORM_ZH[raw]) return raw;
+  if (u.video_id || u.aweme_id || u.video_title) return 'douyin';
+  if (u.note_id || u.red_id) return 'xiaohongshu';
+  const fallback = defaultCampaignPlatform();
+  return fallback || 'unknown';
+}
+
+function platformLabel(p) { return PLATFORM_ZH[p] || (p === 'unknown' ? '未知平台' : p); }
+
+function platformBadgeHtml(p) {
+  const key = PLATFORM_ZH[p] ? p : 'unknown';
+  return `<span class="badge badge-plat-${esc(key)}">${PLATFORM_ICON[key] || '🌐'} ${esc(platformLabel(key))}</span>`;
+}
+
+function campaignPlatformsText(campaign) {
+  const plats = ((campaign && campaign.config && campaign.config.platforms) || []).map(p => platformLabel(String(p).toLowerCase()));
+  return plats.length ? plats.join('、') : '—';
+}
+
+function campaignVocabInfo() {
+  if (!_campaign) return { id: '', name: '—', summary: {} };
+  const id = _campaign.vocab_id || '';
+  const summary = _campaign.vocab_summary || {};
+  const name = summary.name || id || '—';
+  return { id, name, summary };
+}
+
+function renderVocabBanner() {
+  const el = $('vocabBanner');
+  const { id, name, summary } = campaignVocabInfo();
+  if (!id) {
+    el.style.display = 'none';
+    return;
+  }
+  const kc = summary.keywords_count || {};
+  el.style.display = 'flex';
+  el.innerHTML = `
+    <div class="vocab-banner-main">
+      <span class="vb-label">关联词库</span>
+      <button type="button" class="vb-name" onclick="showVocabView(${JSON.stringify(id)})">${esc(name)}</button>
+      <button type="button" class="btn-rebind" onclick="openRebindVocabModal()">🔄 重新绑定</button>
+      <span class="vb-id">${esc(id)}</span>
+    </div>
+    <div class="vb-stats">搜索词 ${summary.search_keywords_count || 0} 个 · 高意向 ${kc.high || 0} · 中意向 ${kc.medium || 0} · 排除 ${kc.ban || 0}</div>
+  `;
+}
+
+function vocabChipHtml() {
+  const { id, name } = campaignVocabInfo();
+  if (!id) return '';
+  return `<span class="meta-chip vocab" title="点击查看词库详情" onclick="showVocabView(${JSON.stringify(id)})">📖 词库 ${esc(name)}</span>`;
+}
+
+function matchedKeywordsText(u) {
+  if (Array.isArray(u.matched_keywords) && u.matched_keywords.length) {
+    return u.matched_keywords.join('、');
+  }
+  if (u.matched) return String(u.matched);
+  const reason = u.intent_reason || '';
+  const m = reason.match(/\[([^\]]+)\]/);
+  return m ? m[1] : '';
+}
+
+function isAcquisitionRunning() {
+  return getAcquisitionState() === 'running';
+}
+
+function isAcquisitionPaused() {
+  return getAcquisitionState() === 'paused';
+}
+
+function getAcquisitionState() {
+  const d = _data || {};
+  const status = String(d.status || '').toLowerCase();
+  if (status === 'running') return 'running';
+  if (status === 'paused') return 'paused';
+  const src = (_campaign && _campaign.sources_stats || []).find(s => (s.source_id || 'main') === _sourceId);
+  const srcStatus = String((src && src.status) || '').toLowerCase();
+  if (srcStatus === 'running') return 'running';
+  if (srcStatus === 'paused') return 'paused';
+  return 'idle';
+}
+
+function boardServerUrl() {
+  return window.location.origin.replace(/\/$/, '');
+}
+
+function isRemoteBoard() {
+  const h = (window.location.hostname || '').toLowerCase();
+  return h && h !== 'localhost' && h !== '127.0.0.1';
+}
+
+function localControllerQuery() {
+  const plats = campaignPlatformList();
+  const platform = plats[0] || defaultCampaignPlatform() || 'xiaohongshu';
+  const p = new URLSearchParams({
+    campaign_id: _campaignId,
+    source: _sourceId || 'main',
+    platform: platform,
+    server: window.location.origin,
+  });
+  const name = (_campaign && _campaign.name) || '';
+  if (name) p.set('campaign_name', name);
+  const vocab = campaignVocabInfo();
+  if (vocab.id) p.set('vocab_id', vocab.id);
+  if (vocab.name && vocab.name !== '—') p.set('vocab_name', vocab.name);
+  const kwCount = (vocab.summary && vocab.summary.search_keywords_count) || 0;
+  if (kwCount) p.set('keyword_count', String(kwCount));
+  const ht = (_campaign && _campaign.config && _campaign.config.high_target) || 0;
+  if (ht) p.set('high_target', String(ht));
+  return p.toString();
+}
+
+async function enrichLocalControllerQuery() {
+  const base = localControllerQuery();
+  const p = new URLSearchParams(base);
+  const vocab = campaignVocabInfo();
+  if (!vocab.id || p.get('keywords_preview')) return base;
+  try {
+    const v = await fetchJSON('/api/centers/vocab?name=' + encodeURIComponent(vocab.id));
+    const kws = v.search_keywords || [];
+    if (kws.length) p.set('keywords_preview', kws.slice(0, 8).join('|'));
+    if (!p.get('keyword_count')) p.set('keyword_count', String(kws.length));
+    if (v.name && !p.get('vocab_name')) p.set('vocab_name', v.name);
+  } catch (e) { /* ignore */ }
+  return p.toString();
+}
+
+async function prepareLocalTask() {
+  if (!_campaignId) return { ok: false, error: '缺少活动 ID' };
+  const plats = campaignPlatformList();
+  const platform = plats[0] || defaultCampaignPlatform() || 'xiaohongshu';
+  if (isAcquisitionRunning()) return { ok: true, already: true };
+  try {
+    const r = await fetch('/api/centers/intent/campaign/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign_id: _campaignId,
+        source_id: _sourceId,
+        platform,
+      }),
+    });
+    const j = await r.json();
+    if (!r.ok || j.success === false) {
+      return { ok: false, error: j.error || j.reason || r.statusText };
+    }
+    await loadAll();
+    toggleLocalCmdPanel(true);
+    renderLocalCmdPanel(true);
+    return { ok: true, started: !!j.started };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function openLocalControllerDownload(e) {
+  if (e) e.preventDefault();
+  if (!_campaignId) {
+    alert('当前页面缺少活动信息');
+    return;
+  }
+  const el = e && e.currentTarget;
+  const oldText = el && el.textContent;
+  if (el) {
+    el.dataset.busy = '1';
+    if (el.classList.contains('app-download-btn')) el.textContent = '准备任务…';
+    else el.textContent = '准备中…';
+  }
+  const prep = await prepareLocalTask();
+  if (el) {
+    delete el.dataset.busy;
+    el.textContent = oldText || '下载本地控制器';
+  }
+  if (!prep.ok) {
+    alert('准备本地任务失败：' + (prep.error || '未知错误'));
+    return;
+  }
+  window.open('/desktop-app.html?' + await enrichLocalControllerQuery(), '_blank', 'noopener');
+}
+
+let _localCmdExpanded = true;
+
+function loadLocalCmdExpandPref() {
+  try {
+    const v = sessionStorage.getItem('localCmdExpanded');
+    if (v === '0') _localCmdExpanded = false;
+  } catch (e) {}
+}
+
+function applyLocalCmdPanelCollapse() {
+  const panel = $('localCmdPanel');
+  if (!panel) return;
+  panel.classList.toggle('collapsed', !_localCmdExpanded);
+}
+
+function toggleLocalCmdPanel(force) {
+  if (typeof force === 'boolean') _localCmdExpanded = force;
+  else _localCmdExpanded = !_localCmdExpanded;
+  applyLocalCmdPanelCollapse();
+  try { sessionStorage.setItem('localCmdExpanded', _localCmdExpanded ? '1' : '0'); } catch (e) {}
+}
+
+function renderLocalCmdPanel(running) {
+  const panel = $('localCmdPanel');
+  if (!panel) return;
+  if (!running) {
+    panel.classList.remove('show');
+    return;
+  }
+  panel.classList.add('show');
+  applyLocalCmdPanelCollapse();
+  refreshLocalRunnerBadge();
+}
+
+async function refreshLocalRunnerBadge() {
+  const badge = $('localRunnerBadge');
+  const downloadCard = $('appDownloadCard');
+  if (!badge) return;
+  try {
+    const d = await fetchJSON('/api/centers/local/status');
+    const online = d && d.runner && d.runner.online;
+    badge.className = 'local-cmd-runner-badge ' + (online ? 'on' : 'off');
+    badge.textContent = online ? '本地执行器在线' : '本地执行器未连接';
+    // 如果本地执行器在线，隐藏下载卡片
+    if (downloadCard) downloadCard.style.display = online ? 'none' : 'flex';
+  } catch (e) {
+    badge.className = 'local-cmd-runner-badge off';
+    badge.textContent = '本地执行器未连接';
+    if (downloadCard) downloadCard.style.display = 'flex';
+  }
+}
+
+function renderStartIntentBtn() {
+  const btn = $('btnStartIntent');
+  if (!btn) return;
+  const state = getAcquisitionState();
+  btn.classList.remove('btn-primary', 'btn-pause');
+  btn.disabled = _startingIntent || _pausingIntent || !_campaignId;
+  if (_startingIntent) {
+    btn.textContent = '⏳ 启动中…';
+    btn.onclick = startIntentAcquisition;
+    btn.title = '';
+  } else if (_pausingIntent) {
+    btn.textContent = '⏳ 暂停中…';
+    btn.onclick = pauseIntentAcquisition;
+    btn.title = '';
+  } else if (state === 'running') {
+    btn.textContent = '⏸ 暂停采集';
+    btn.classList.add('btn-pause');
+    btn.title = '停止本地采集任务';
+    btn.onclick = pauseIntentAcquisition;
+  } else if (state === 'paused') {
+    btn.textContent = '▶ 继续采集';
+    btn.classList.add('btn-primary');
+    btn.title = '恢复本地采集';
+    btn.onclick = startIntentAcquisition;
+  } else {
+    btn.textContent = '▶ 启动意向';
+    btn.classList.add('btn-primary');
+    btn.title = '';
+    btn.onclick = startIntentAcquisition;
+  }
+}
+
+async function pauseIntentAcquisition() {
+  if (!_campaignId || _pausingIntent || !isAcquisitionRunning()) return;
+  if (!confirm('确定暂停采集？本地执行器将不再拾取新任务。')) return;
+  const plats = campaignPlatformList();
+  const platform = plats[0] || defaultCampaignPlatform() || 'xiaohongshu';
+
+  _pausingIntent = true;
+  renderStartIntentBtn();
+  try {
+    const r = await fetch('/api/centers/intent/campaign/pause', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign_id: _campaignId,
+        source_id: _sourceId,
+        platform,
+      }),
+    });
+    const j = await r.json();
+    if (!r.ok || j.success === false) {
+      throw new Error(j.error || j.reason || r.statusText);
+    }
+    await loadAll();
+  } catch (e) {
+    alert('暂停失败: ' + e.message);
+  } finally {
+    _pausingIntent = false;
+    renderStartIntentBtn();
+  }
+}
+
+async function startIntentAcquisition() {
+  if (!_campaignId || _startingIntent || _pausingIntent) return;
+  if (isAcquisitionRunning()) return;
+  const plats = campaignPlatformList();
+  const platform = plats[0] || defaultCampaignPlatform() || 'xiaohongshu';
+
+  _startingIntent = true;
+  renderStartIntentBtn();
+  try {
+    const r = await fetch('/api/centers/intent/campaign/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign_id: _campaignId,
+        source_id: _sourceId,
+        platform,
+      }),
+    });
+    const j = await r.json();
+
+    // 活动不存在 → 跳转账号中心创建搜索任务
+    if (!r.ok || j.success === false) {
+      const errMsg = j.error || j.reason || '';
+      if (errMsg.includes('活动不存在') || errMsg.includes('账号不存在') || r.status === 404) {
+        const msg = errMsg.includes('活动不存在')
+          ? `活动「${_campaignId}」不存在，将跳转到账号中心创建搜索任务。`
+          : `需要先在搜索任务中心创建搜索任务，将跳转到搜索任务中心。`;
+        if (confirm(msg)) {
+          window.location.href = '/search-task-center.html?from_intent=1&platform=' + platform;
+        }
+        return;
+      }
+      throw new Error(errMsg || r.statusText);
+    }
+
+    if (j.started) {
+      await loadAll();
+      toggleLocalCmdPanel(true);
+      renderLocalCmdPanel(true);
+      const panel = $('localCmdPanel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      alert('未能启动: ' + (j.reason || '未知原因'));
+    }
+  } catch (e) {
+    alert('启动失败: ' + e.message);
+  } finally {
+    _startingIntent = false;
+    renderStartIntentBtn();
+  }
+}
+
+function renderMetaRow(state) {
+  const acqState = state || getAcquisitionState();
+  const srcCfg = sourceConfig(_sourceId);
+  const src = (_campaign.sources_stats || []).find(s => (s.source_id || 'main') === _sourceId)
+    || (_campaign.sources_stats || [])[0];
+  const regionLabel = sourceKind(srcCfg) === 'region' ? (srcCfg.label || srcCfg.id || _sourceId) : '';
+  const plats = campaignPlatformList();
+  const { id: vocabId, name: vocabLabel } = campaignVocabInfo();
+  const vocabPill = vocabId
+    ? `<span class="meta-pill linkable" title="查看词库详情" onclick="showVocabView(${JSON.stringify(vocabId)})">📖 词库 ${esc(vocabLabel)}</span>`
+    : '';
+  const platPill = plats.length
+    ? `<span class="meta-pill">${plats.map(p => (PLATFORM_ICON[p] || '🌐') + ' ' + platformLabel(p)).join(' · ')}</span>`
+    : `<span class="meta-pill">${esc(campaignPlatformsText(_campaign))}</span>`;
+  let html = '';
+  if (regionLabel) html += `<span class="meta-pill">📍 ${esc(regionLabel)}</span>`;
+  html += platPill + vocabPill;
+  if (acqState === 'running') html += '<span class="meta-pill live">● 采集中</span>';
+  else if (acqState === 'paused') html += '<span class="meta-pill paused">⏸ 已暂停</span>';
+  $('metaRow').innerHTML = html;
+}
+
+function renderStats() {
+  const src = (_campaign.sources_stats || []).find(s => (s.source_id || 'main') === _sourceId)
+    || (_campaign.sources_stats || [])[0];
+  const d = _data || {};
+  const high = (_data.high || []).length || (src && src.high) || 0;
+  const medium = (_data.medium || []).length || (src && src.medium) || 0;
+  const low = (_data.low || []).length || (src && src.low) || 0;
+  const possible = (_data.possible || []).length || (src && src.possible) || 0;
+  const statusKey = String(d.status || (src && src.status) || 'empty').toLowerCase();
+  const status = STATUS_ZH[statusKey] || statusKey;
+  const updated = fmtDateTime(d.updateTime || (src && src.update_time));
+  const statusCls = statusKey === 'running' ? 'status-running'
+    : statusKey === 'paused' ? 'status-paused'
+    : statusKey === 'completed' ? 'status-completed' : '';
+  const fbTier = (_fbStats && _fbStats.tier) || (_fbStats && _fbStats.all) || {};
+
+  $('statsBar').innerHTML = `
+    <div class="stat-card t-high"><div class="lbl">高意向</div><div class="val">${high}</div></div>
+    <div class="stat-card t-medium"><div class="lbl">中意向</div><div class="val">${medium}</div></div>
+    <div class="stat-card t-low"><div class="lbl">低意向</div><div class="val">${low}</div></div>
+    <div class="stat-card t-possible"><div class="lbl">可能</div><div class="val">${possible}</div></div>
+    <div class="stat-card t-found"><div class="lbl">已搜到</div><div class="val">${fbTier.user_found || 0}</div></div>
+    <div class="stat-card t-reply"><div class="lbl">已回复</div><div class="val">${fbTier.replied || 0}</div></div>
+    <div class="stat-card t-convert"><div class="lbl">已成单</div><div class="val">${fbTier.converted || 0}</div></div>
+    <div class="stat-card t-rate"><div class="lbl">搜到率</div><div class="val">${pct(fbTier.user_found, fbTier.total)}</div></div>
+    <div class="stat-card t-rate"><div class="lbl">回复率</div><div class="val">${pct(fbTier.replied, fbTier.total)}</div></div>
+    <div class="stat-card t-rate"><div class="lbl">成单率</div><div class="val">${pct(fbTier.converted, fbTier.total)}</div></div>
+    <div class="stat-card t-meta ${statusCls}"><div class="lbl">状态</div><div class="val">${esc(status)}</div></div>
+    <div class="stat-card t-meta"><div class="lbl">更新时间</div><div class="val">${esc(updated)}</div></div>
+  `;
+  renderTabs({ high, medium, low, possible });
+}
+
+function isOptimizeReady() {
+  return !!(_markingCampaign && _markingCampaign.ready);
+}
+
+function syncOptimizeGate() {
+  if (!isOptimizeReady()) {
+    _lastImportId = '';
+    _lastSubmitResult = null;
+    $('optimizeReport').classList.remove('show');
+    $('optimizeReport').innerHTML = '';
+  }
+}
+
+function renderOptimizePanel() {
+  syncOptimizeGate();
+  const m = _markingCampaign || { total: 0, marked_complete: 0, unmarked: 0, progress_pct: 0, ready: false, by_source: {} };
+  const ready = isOptimizeReady();
+  const pctVal = m.progress_pct || 0;
+  const panel = $('optimizePanel');
+  panel.classList.toggle('locked', !ready);
+  const gate = $('optimizeGateNote');
+  if (!ready) {
+    gate.style.display = 'block';
+    gate.textContent = m.total
+      ? `数据优化与意向识别逻辑已锁定：须完成全部高意向 ${m.total} 条数据的标记（是否搜到、是否回复、是否成单），当前尚有 ${m.unmarked || 0} 条未标记。`
+      : '数据优化与意向识别逻辑已锁定：暂无高意向数据或尚未加载。';
+  } else {
+    gate.style.display = 'none';
+  }
+  const fill = $('markProgressFill');
+  fill.style.width = pctVal + '%';
+  fill.classList.toggle('done', ready);
+  $('markProgressLabel').textContent = m.total
+    ? `高意向标记进度 ${m.marked_complete} / ${m.total}（${pctVal}%）`
+    : '高意向标记进度 —';
+  $('markProgressHint').textContent = ready
+    ? '✓ 高意向已全部标记，可提交样本并优化意向识别'
+    : (m.unmarked ? `完成高意向全部标记后可使用` : '');
+  const byPlat = m.by_platform || {};
+  const platKeys = Object.keys(byPlat);
+  $('markBySource').innerHTML = platKeys.length > 1
+    ? platKeys.map(pid => {
+        const p = byPlat[pid] || {};
+        const done = !!p.ready;
+        const plat = String(p.platform || pid).toLowerCase();
+        return `<span class="src-chip ${done ? 'done' : 'pending'}">${PLATFORM_ICON[plat] || '🌐'} ${esc(p.label || platformLabel(plat))} ${p.marked_complete || 0}/${p.total || 0}${done ? ' ✓' : ''}</span>`;
+      }).join('')
+    : '';
+  // V2.7.1: "一键提交样本"按钮已移除
+  const applyBtn = $('btnApplyOptimize');
+  const showApply = ready && _lastImportId && _lastSubmitResult;
+  applyBtn.style.display = showApply ? '' : 'none';
+  applyBtn.disabled = !ready || _submitting;
+  if (_lastSubmitResult && ready) renderOptimizeReport(_lastSubmitResult);
+}
+
+function ratePct(v) {
+  if (v == null || Number.isNaN(v)) return '—';
+  return Math.round(Number(v) * 100) + '%';
+}
+
+function phraseList(items, emptyText) {
+  if (!items || !items.length) return emptyText || '无';
+  return esc(items.map(x => Array.isArray(x) ? x[0] : x).filter(Boolean).join('、'));
+}
+
+function renderDimensionCard(key, dim, cls) {
+  if (!dim) return '';
+  const st = dim.stats || {};
+  const patch = (dim.patch || {});
+  const recs = (dim.recommendations || []).slice(0, 4);
+  const scopeHint = dim.scope === 'user_found' ? '（基于已搜到）' : dim.scope === 'has_replied' ? '（基于已回复）' : '';
+  return `<div class="dim-card ${cls}">
+    <h3>${esc(dim.label || key)}</h3>
+    <div class="dim-rate">${ratePct(st.rate)}</div>
+    <div class="dim-sub">${st.yes || 0} 是 / ${st.no || 0} 否${scopeHint}</div>
+    ${recs.length ? `<ul>${recs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+    <div class="kw">
+      ${(patch.add_search || []).length ? `<strong>搜索词</strong>：${phraseList(patch.add_search)}<br>` : ''}
+      ${Object.keys(patch.add_high || {}).length ? `<strong>高意向词</strong>：${phraseList(Object.keys(patch.add_high))}<br>` : ''}
+      ${Object.keys(patch.add_medium || {}).length ? `<strong>中意向词</strong>：${phraseList(Object.keys(patch.add_medium))}<br>` : ''}
+      ${(patch.add_ban || []).length ? `<strong>排除词</strong>：${phraseList(patch.add_ban)}` : ''}
+    </div>
+  </div>`;
+}
+
+function renderOptimizeReport(result) {
+  const el = $('optimizeReport');
+  if (!result) { el.classList.remove('show'); el.innerHTML = ''; return; }
+  const fp = result.funnel_preview || {};
+  const opt = result.optimize || {};
+  const s = opt.summary || {};
+  const f = opt.funnel || fp;
+  const patch = opt.patch || {};
+  const dims = opt.dimensions || {};
+  el.classList.add('show');
+  el.innerHTML = `
+    <strong>三维度转化率（高意向样本 ${result.record_count || fp.total || 0} 条）</strong>
+    <div class="rates">
+      <div class="rate-card"><div class="v">${ratePct(fp.user_found_rate ?? f.user_found_rate)}</div><div class="l">搜到率</div></div>
+      <div class="rate-card"><div class="v">${ratePct(fp.reply_rate ?? f.reply_rate)}</div><div class="l">回复率</div></div>
+      <div class="rate-card"><div class="v">${ratePct(fp.convert_rate ?? f.convert_rate)}</div><div class="l">成单率</div></div>
+    </div>
+    ${Object.keys(dims).length ? `
+      <strong style="display:block;margin-top:10px;">分维度分析与优化</strong>
+      <div class="dim-grid">
+        ${renderDimensionCard('user_found', dims.user_found, 'found')}
+        ${renderDimensionCard('has_replied', dims.has_replied, 'reply')}
+        ${renderDimensionCard('converted', dims.converted, 'convert')}
+      </div>` : ''}
+    ${opt.summary || patch ? `<div style="margin-top:12px;">
+      <strong>合并词库建议</strong><br>
+      <span style="font-size:11px;color:#666;">搜到 ${s.user_found ?? fp.user_found ?? 0} · 回复 ${s.replied ?? fp.replied ?? 0} · 成单 ${s.converted ?? fp.converted ?? 0}
+      ${f.found_to_reply != null ? ' · 搜到→回复 ' + ratePct(f.found_to_reply) : ''}
+      ${f.reply_to_convert != null ? ' · 回复→成单 ' + ratePct(f.reply_to_convert) : ''}</span>
+      <div style="margin-top:8px;font-size:11px;line-height:1.6;">
+        <strong>建议排除词</strong>：${phraseList(patch.add_ban, '无')}<br>
+        <strong>建议高意向词</strong>：${phraseList(Object.keys(patch.add_high || {}), '无')}<br>
+        <strong>建议中意向词</strong>：${phraseList(Object.keys(patch.add_medium || {}), '无')}<br>
+        <strong>建议搜索词</strong>：${phraseList(patch.add_search, '无')}
+      </div>
+      ${opt.applied ? '<div style="margin-top:8px;color:#2e7d32;"><strong>✅ 已写入词库</strong></div>' : '<div style="margin-top:6px;color:#888;">（预览模式，点击「应用优化到词库」写入三维度合并建议）</div>'}
+    </div>` : ''}
+  `;
+}
+
+async function applyOptimize() {
+  if (!_lastImportId || _submitting) return;
+  if (!isOptimizeReady()) {
+    const u = (_markingCampaign && _markingCampaign.unmarked) || 0;
+    return alert(`须完成全部高意向数据的标记后才可应用优化（尚有 ${u} 条高意向未标记）`);
+  }
+  if (!confirm('确认将 AI 优化建议写入关联词库？')) return;
+  _submitting = true;
+  renderOptimizePanel();
+  try {
+    const r = await fetch('/api/centers/intent/vocab/optimize?import_id=' + encodeURIComponent(_lastImportId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apply: true }),
+    });
+    const j = await r.json();
+    if (!r.ok || (j.success === false && j.error)) throw new Error(j.error || r.statusText);
+    _lastSubmitResult = { ...(_lastSubmitResult || {}), optimize: j, import_id: _lastImportId };
+    renderOptimizeReport(_lastSubmitResult);
+    alert('词库优化已应用');
+    _campaign = await fetchJSON('/api/centers/intent/campaign?id=' + encodeURIComponent(_campaignId));
+    renderVocabBanner();
+  } catch (e) {
+    alert('应用失败: ' + e.message);
+  } finally {
+    _submitting = false;
+    renderOptimizePanel();
+  }
+}
+
+function renderTabs(counts) {
+  $('tierTabs').innerHTML = ['high','medium','low','possible'].map(t => {
+    const n = counts[t] || 0;
+    return `<button type="button" class="tab tab-${t}${t===_tier?' active':''}" onclick="setTier('${t}')">${TIER_LABEL[t]} <strong>${n}</strong></button>`;
+  }).join('');
+  $('tierLabel').textContent = TIER_LABEL[_tier];
+}
+
+function collectPlatformsInTier() {
+  const set = new Set();
+  ((_data && _data[_tier]) || []).forEach(u => set.add(detectPlatform(u)));
+  return Array.from(set).sort();
+}
+
+function renderPlatformFilter() {
+  const row = $('platFilterRow');
+  const el = $('platFilter');
+  if (sourceFilterKind() === 'platform') {
+    row.style.display = 'none';
+    _platFilter = 'all';
+    return;
+  }
+  const plats = campaignPlatformList();
+  if (plats.length <= 1) {
+    row.style.display = 'none';
+    _platFilter = 'all';
+    return;
+  }
+  row.style.display = 'flex';
+  let html = '<span class="lbl">数据平台</span><button type="button" class="plat-chip' + (_platFilter === 'all' ? ' active' : '') + '" onclick="setPlatFilter(\'all\')">全部</button>';
+  plats.forEach(p => {
+    html += `<button type="button" class="plat-chip${_platFilter === p ? ' active' : ''}" onclick="setPlatFilter('${p}')">${PLATFORM_ICON[p] || '🌐'} ${esc(platformLabel(p))}</button>`;
+  });
+  el.innerHTML = html;
+}
+
+function setPlatFilter(p) { _platFilter = p; renderPlatformFilter(); renderList(); }
+
+function renderFbFilter() {
+  const el = $('fbFilter');
+  const opts = [
+    ['all', '全部'],
+    ['user_found', '已搜到'],
+    ['not_user_found', '未搜到'],
+    ['replied', '已回复'],
+    ['not_replied', '未回复'],
+    ['converted', '已成单'],
+    ['not_converted', '未成单'],
+    ['unmarked', '未标记'],
+  ];
+  el.innerHTML = '<span class="lbl">跟进</span>' + opts.map(([k, label]) =>
+    `<button type="button" class="fb-chip${k === _fbFilter ? ' active' + (k.includes('convert') ? ' pos' : k.includes('found') || k.includes('user') ? ' found' : '') : ''}" onclick="setFbFilter('${k}')">${label}</button>`
+  ).join('');
+}
+
+function setFbFilter(f) { _fbFilter = f; renderFbFilter(); renderList(); }
+
+function matchFbFilter(u) {
+  const fb = recordFeedback(u);
+  const uf = fb.user_found;
+  const hr = fb.has_replied;
+  const cv = fb.converted;
+  switch (_fbFilter) {
+    case 'user_found': return uf === true;
+    case 'not_user_found': return uf === false;
+    case 'replied': return hr === true;
+    case 'not_replied': return hr === false;
+    case 'converted': return cv === true;
+    case 'not_converted': return cv === false;
+    case 'unmarked': return uf == null && hr == null && cv == null;
+    default: return true;
+  }
+}
+
+function fbBtnClass(val, target) {
+  if (val === true && target === 'yes') return 'on-yes';
+  if (val === false && target === 'no') return 'on-no';
+  if (val == null && target === 'none') return 'on-none';
+  return '';
+}
+
+function fbToggleHtml(u, field, label) {
+  const key = recordKey(u);
+  const fb = recordFeedback(u);
+  const val = fb[field];
+  const saving = _savingKeys.has(key + ':' + field);
+  const dis = saving ? ' disabled' : '';
+  return `<div class="fb-group">
+    <span class="fb-lbl">${label}</span>
+    <button type="button" class="fb-btn ${fbBtnClass(val, 'none')}"${dis} onclick="cycleFeedback('${esc(key)}','${field}',null,this)">未标记</button>
+    <button type="button" class="fb-btn ${fbBtnClass(val, 'yes')}"${dis} onclick="cycleFeedback('${esc(key)}','${field}',true,this)">是</button>
+    <button type="button" class="fb-btn ${fbBtnClass(val, 'no')}"${dis} onclick="cycleFeedback('${esc(key)}','${field}',false,this)">否</button>
+  </div>`;
+}
+
+async function cycleFeedback(key, field, value, btnEl) {
+  if (!key || _savingKeys.has(key + ':' + field)) return;
+  const rows = (_data && _data[_tier]) || [];
+  const record = rows.find(u => recordKey(u) === key);
+  _savingKeys.add(key + ':' + field);
+  if (btnEl) btnEl.closest('.item-feedback')?.querySelectorAll('.fb-btn').forEach(b => b.disabled = true);
+  try {
+    const body = {
+      campaign_id: _campaignId,
+      source_id: _sourceId,
+      record_key: key,
+      tier: _tier,
+      [field]: value,
+    };
+    if (record) body.record = record;
+    const r = await fetch('/api/centers/intent/feedback/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json();
+    if (!r.ok || j.success === false) throw new Error(j.error || r.statusText);
+    _feedbackMap[key] = { ...(_feedbackMap[key] || {}), ...(j.entry || {}) };
+    await loadFeedback();
+    renderStats();
+    renderOptimizePanel();
+    renderList();
+  } catch (e) {
+    alert('保存失败: ' + e.message);
+  } finally {
+    _savingKeys.delete(key + ':' + field);
+  }
+}
+
+function setTier(t) {
+  _tier = t; _platFilter = 'all';
+  loadFeedback().then(() => {
+    renderStats(); renderOptimizePanel(); renderPlatformFilter(); renderFbFilter(); renderList();
+  });
+}
+
+function renderList() {
+  const el = $('userList');
+  const q = ($('searchInput').value || '').trim().toLowerCase();
+  const rows = ((_data && _data[_tier]) || []).slice();
+  let filtered = q ? rows.filter(u => {
+    const plat = detectPlatform(u);
+    const blob = [userName(u), userText(u), u.search_keyword, u.source_post, u.video_title, u.user_id, u.red_id, platformLabel(plat)].join(' ').toLowerCase();
+    return blob.includes(q);
+  }) : rows;
+  if (_platFilter !== 'all') filtered = filtered.filter(u => detectPlatform(u) === _platFilter);
+  if (_fbFilter !== 'all') filtered = filtered.filter(u => matchFbFilter(u));
+
+  $('listCount').textContent = filtered.length === rows.length
+    ? `共 ${rows.length} 条` : `显示 ${filtered.length} / ${rows.length} 条`;
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">📭</div>' + (rows.length ? '没有匹配的明细' : '该分级暂无数据') + '</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(u => {
+    const score = u.score != null ? u.score : '';
+    const kw = u.search_keyword || '';
+    const post = u.source_post || u.video_title || '';
+    const reason = u.intent_reason || '';
+    const matched = matchedKeywordsText(u);
+    const plat = detectPlatform(u);
+    const text = userText(u);
+    const fb = recordFeedback(u);
+    const itemCls = ['item', 'tier-' + _tier, fb.user_found === true ? 'fb-found' : '', fb.has_replied === true ? 'fb-replied' : '', fb.converted === true ? 'fb-converted' : ''].filter(Boolean).join(' ');
+    return `<article class="${itemCls}">
+      <div class="item-head">
+        <span class="name">${esc(userName(u))}</span>
+        ${platformBadgeHtml(plat)}
+        ${score !== '' ? `<span class="score">${score} 分</span>` : ''}
+      </div>
+      <div class="item-quote">${esc(text || '（无评论内容）')}</div>
+      <div class="item-meta">
+        ${vocabChipHtml()}
+        ${kw ? `<span class="meta-chip search-kw" title="采集时使用的搜索词">🔍 搜索词 ${esc(kw)}</span>` : ''}
+        ${matched ? `<span class="meta-chip vocab-hit" title="词库命中关键词">🎯 词库命中 ${esc(matched)}</span>` : ''}
+        ${post ? `<span class="meta-chip" title="${esc(post)}">📄 ${esc(post)}</span>` : ''}
+        ${u.user_id ? `<span class="meta-chip">ID ${esc(u.user_id)}</span>` : ''}
+        ${u.red_id ? `<span class="meta-chip">小红书号 ${esc(u.red_id)}</span>` : ''}
+        ${timeChipsHtml(u)}
+        ${reason && !matched ? `<span class="meta-chip" title="${esc(reason)}">💡 ${esc(reason)}</span>` : ''}
+      </div>
+      <div class="item-feedback">
+        ${fbToggleHtml(u, 'user_found', '是否搜到')}
+        ${fbToggleHtml(u, 'has_replied', '是否回复')}
+        ${fbToggleHtml(u, 'converted', '是否成单')}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+async function fetchJSON(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+  return r.json();
+}
+
+async function loadFeedback() {
+  if (!_campaignId) return;
+  const url = '/api/centers/intent/feedback?campaign_id=' + encodeURIComponent(_campaignId)
+    + '&source=' + encodeURIComponent(_sourceId)
+    + '&tier=' + encodeURIComponent(_tier);
+  const j = await fetchJSON(url);
+  _feedbackMap = j.feedback || {};
+  _fbStats = j.stats || null;
+  _keysByTier = j.keys_by_tier || {};
+  _markingAll = (j.marking && j.marking.all) || null;
+  _markingCampaign = (j.marking && j.marking.campaign) || _markingAll;
+  _sampleReadyCount = j.sample_ready_count || 0;
+  syncOptimizeGate();
+}
+
+async function loadAll() {
+  if (!_campaignId) {
+    $('userList').innerHTML = '<div class="empty"><div class="icon">⚠️</div>请从意向获取中心进入</div>';
+    return;
+  }
+  try {
+    _campaign = await fetchJSON('/api/centers/intent/campaign?id=' + encodeURIComponent(_campaignId));
+    $('pageTitle').textContent = (_campaign.emoji || '🎯') + ' ' + (_campaign.name || _campaignId);
+    const sources = campaignSources();
+    if (sources.length && !sources.some(s => (s.source_id || s.id) === _sourceId)) {
+      _sourceId = sources[0].source_id || sources[0].id || 'main';
+    }
+    _data = await fetchJSON(intentDataUrl());
+    await loadFeedback();
+    const acqState = getAcquisitionState();
+    renderMetaRow(acqState);
+    renderVocabBanner();
+    renderSourceFilter();
+    renderStats();
+    renderOptimizePanel();
+    renderPlatformFilter();
+    renderFbFilter();
+    renderList();
+    setupPoll(acqState === 'running');
+    renderStartIntentBtn();
+    renderLocalCmdPanel(acqState === 'running');
+  } catch (e) {
+    $('userList').innerHTML = '<div class="empty"><div class="icon">❌</div>加载失败: ' + esc(e.message) + '</div>';
+  }
+}
+
+function setupPoll(running) {
+  if (_pollTimer) clearInterval(_pollTimer);
+  if (running) _pollTimer = setInterval(loadAll, 12000);
+}
+
+function hideVocabModal() { $('vocabModal').classList.remove('show'); }
+
+async function openRebindVocabModal() {
+  if (!_campaignId || !_campaign) return toast('❌ 活动未加载');
+  const sel = $('rebindVocabSelect');
+  sel.innerHTML = '<option>加载中…</option>';
+  const currentId = _campaign.vocab_id || '';
+  $('rebindVocabMeta').textContent = '当前活动: ' + (_campaign.name || _campaignId) + ' · 当前词库: ' + (currentId || '—');
+  $('rebindVocabModal').classList.add('show');
+  try {
+    const d = await fetchJSON('/api/centers/vocab/list');
+    const list = (d && d.list) || [];
+    const summary = (d && d.summary) || {};
+    if (!list.length) {
+      sel.innerHTML = '<option value="">— 暂无任何词库 —</option>';
+      $('rebindVocabConfirm').disabled = true;
+      return;
+    }
+    sel.innerHTML = list.map(id => {
+      const name = (summary[id] && summary[id].name) || id;
+      const selAttr = id === currentId ? ' selected' : '';
+      const suffix = id === currentId ? '  · 当前' : '';
+      return '<option value="' + esc(id) + '"' + selAttr + '>' + esc(name) + suffix + '</option>';
+    }).join('');
+    $('rebindVocabConfirm').disabled = false;
+  } catch (e) {
+    sel.innerHTML = '<option value="">加载失败: ' + esc(e.message) + '</option>';
+    $('rebindVocabConfirm').disabled = true;
+  }
+}
+
+function hideRebindVocabModal() {
+  $('rebindVocabModal').classList.remove('show');
+}
+
+async function confirmRebindVocab() {
+  const newId = $('rebindVocabSelect').value;
+  if (!newId) return toast('❌ 请选择新词库');
+  const oldId = (_campaign && _campaign.vocab_id) || '';
+  if (newId === oldId) {
+    toast('⚠️ 新词库与当前相同, 无需更新');
+    hideRebindVocabModal();
+    return;
+  }
+  const btn = $('rebindVocabConfirm');
+  btn.disabled = true; btn.textContent = '绑定中…';
+  try {
+    const d = await fetchJSON('/api/centers/intent/campaign/update?campaign=' + encodeURIComponent(_campaignId), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ vocab_id: newId })
+    });
+    if (!d || !d.success) throw new Error((d && d.error) || '更新失败');
+    // 后端返回的 campaign 已带 vocab_summary (含 name), 优先用 name
+    // 防止 missing 状态把「⚠️ 词库文件已删除」这种占位文案当词库名显示
+    const _vs = d.campaign && d.campaign.vocab_summary;
+    const newName = (_vs && !_vs.missing && _vs.name) ? _vs.name : ('词库 ID: ' + newId);
+    toast('✅ 词库已重新绑定为: ' + newName);
+    hideRebindVocabModal();
+    // 实时刷新: 1) 用后端返回的新 campaign 直接覆盖全局, 2) 重新渲染 vocabBanner, 3) loadAll 兜底刷新其他面板
+    _campaign = d.campaign;
+    try { renderVocabBanner(); } catch (e) { console.warn('renderVocabBanner failed', e); }
+    try { await loadAll(); } catch (e) { console.warn('loadAll failed', e); }
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '确认绑定';
+  }
+}
+
+async function showVocabView(vocabId) {
+  if (!vocabId) return;
+  $('vocabModal').classList.add('show');
+  $('vocabModalTitle').textContent = '加载中…';
+  $('vocabModalMeta').textContent = '';
+  $('vocabModalBody').innerHTML = '<div class="vocab-loading">正在加载词库…</div>';
+  try {
+    const v = await fetchJSON('/api/centers/vocab?name=' + encodeURIComponent(vocabId));
+    if (v.error) throw new Error(v.error);
+    $('vocabModalTitle').textContent = v.name || vocabId;
+    $('vocabModalMeta').innerHTML = [
+      v.business ? '行业：' + esc(v.business) : '',
+      '版本 ' + esc(v.version || '1.0'),
+      v.last_updated ? ' · 更新于 ' + esc(v.last_updated) : '',
+      ' · 词库编号：' + esc(vocabId),
+    ].filter(Boolean).join('');
+    $('vocabModalBody').innerHTML = renderVocabReadable(v);
+  } catch (e) {
+    $('vocabModalBody').innerHTML = '<div class="vocab-loading" style="color:#c62828;">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+
+function renderVocabReadable(v) {
+  const kws = v.keywords || {};
+  const searchList = v.search_keywords || [];
+  function tagList(items, cls, withWeight) {
+    let entries = [];
+    if (Array.isArray(items)) entries = items.map(w => ({ word: w, weight: null }));
+    else entries = Object.entries(items || {}).map(([word, weight]) => ({ word, weight }));
+    if (!entries.length) return '<span style="color:#bbb;font-size:11px;">暂无</span>';
+    return '<div class="vocab-tags">' + entries.map(({ word, weight }) =>
+      `<span class="vocab-tag ${cls}">${esc(word)}` +
+      (withWeight && weight != null ? ` <small>${Math.round(weight * 100)}%</small>` : '') +
+      '</span>'
+    ).join('') + '</div>';
+  }
+  const stats = {
+    search: searchList.length,
+    high: Object.keys(kws.high || {}).length,
+    medium: Object.keys(kws.medium || {}).length,
+    low: Object.keys(kws.low || {}).length,
+    ban: (kws.ban || []).length,
+  };
+  return `
+    ${v.description ? `<div class="vocab-desc">${esc(v.description)}</div>` : ''}
+    <div class="vocab-kv" style="margin-top:12px;">
+      <div class="item"><span class="lbl">搜索词</span><span class="val">${stats.search} 个</span></div>
+      <div class="item"><span class="lbl">高意向词</span><span class="val">${stats.high} 个</span></div>
+      <div class="item"><span class="lbl">中意向词</span><span class="val">${stats.medium} 个</span></div>
+      <div class="item"><span class="lbl">低意向词</span><span class="val">${stats.low} 个</span></div>
+      <div class="item"><span class="lbl">排除词</span><span class="val">${stats.ban} 个</span></div>
+    </div>
+    <div class="vocab-section"><div class="vocab-section-title">🔍 搜索关键词</div>${tagList(searchList, 'search', false)}</div>
+    <div class="vocab-section"><div class="vocab-section-title">🔥 高意向关键词</div>${tagList(kws.high || {}, 'high', true)}</div>
+    <div class="vocab-section"><div class="vocab-section-title">📈 中意向关键词</div>${tagList(kws.medium || {}, 'medium', true)}</div>
+    <div class="vocab-section"><div class="vocab-section-title">📉 低意向关键词</div>${tagList(kws.low || {}, 'low', true)}</div>
+    <div class="vocab-section"><div class="vocab-section-title">🚫 排除词</div>${tagList(kws.ban || [], 'ban', false)}</div>
+  `;
+}
+
+(function init() {
+  _campaignId = qsParam('campaign_id') || qsParam('id') || '';
+  _sourceId = qsParam('source') || 'main';
+  if (_campaignId) $('backLink').href = '/intent-center.html?campaign=' + encodeURIComponent(_campaignId);
+  syncJudgeLink();
+  loadLocalCmdExpandPref();
+  loadAll();
+})();
+</script>
+
+<div id="toast" class="toast"></div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "_format_version": "2.0",
+  "_description": "多平台风控冷却映射规则 · 顶层按平台分组",
+  "_note": {
+    "格式": "platforms.{平台名}.rules.{code} → { seconds, name, level, desc }",
+    "说明": "每个平台有自己的冷却映射 + 配额限制 + 时间窗口",
+    "更新": "直接修改此文件，重启脚本后生效，无需改代码",
+    "兼容": "_note / rate_limit / blocked 等旧 top-level 字段保留以兼容旧代码"
+  },
+
+  "platforms": {
+    "xiaohongshu": {
+      "label": "📱 小红书",
+      "version": "1.1",
+      "rules": {
+        "300001": { "seconds": -1,   "name": "账号违规/永久封禁",      "level": "重度",       "desc": "基本无解，换号" },
+        "300005": { "seconds": 2592000, "name": "账号被封禁",          "level": "重度",       "desc": "严重违规、批量操作、倒卖数据" },
+        "300008": { "seconds": 2592000, "name": "账号被限制登录",      "level": "重度",       "desc": "登录受限，App也无法正常用" },
+        "300002": { "seconds": 604800,  "name": "账号存在安全风险",    "level": "中度",       "desc": "异地/多设备/频繁换IP" },
+        "300004": { "seconds": 1296000, "name": "账号被临时限制",      "level": "中度~重度",  "desc": "功能部分受限，发笔记限流" },
+        "300007": { "seconds": 259200,  "name": "系统繁忙/异常访问",   "level": "轻度~中度",  "desc": "行为异常触发，类似300011前兆" },
+        "300011": { "seconds": 604800,  "name": "检测到账号异常",      "level": "中度",       "desc": "接口受限、cookie易掉、登录不稳" },
+        "300013": { "seconds": 1800,    "name": "请求频率过快",        "level": "轻度",       "desc": "CDP 导航/翻页太快" },
+        "461":    { "seconds": 604800,  "name": "请求被拒绝/反爬拦截", "level": "中度",       "desc": "爬虫特征明显，接口返回空或失败" },
+        "471":    { "seconds": 604800,  "name": "需要验证码/人机验证", "level": "中度",       "desc": "设备指纹/UA/行为异常" },
+        "40301":  { "seconds": 259200,  "name": "token invalid/权限不足","level": "轻度~中度","desc": "多为cookie失效+风控叠加" },
+        "429":    { "seconds": 86400,   "name": "请求过于频繁/限流",   "level": "轻度",       "desc": "最常见，降频即可" },
+        "1003":   { "seconds": 86400,   "name": "操作频繁",            "level": "轻度",       "desc": "同429，更偏向账号层" },
+        "4008":   { "seconds": 86400,   "name": "API rate limit",      "level": "轻度",       "desc": "官方开放API配额超限" },
+        "4009":   { "seconds": 86400,   "name": "并发上限",            "level": "轻度",       "desc": "官方开放API配额超限" },
+        "10001":  { "seconds": 43200,   "name": "token过期/无效",      "level": "非风控",     "desc": "重新登录拿新cookie/token" },
+        "-2003":  { "seconds": 86400,   "name": "未登录/会话过期",     "level": "非风控~轻度", "desc": "多为缺header、device_id、shs等" },
+        "default":{ "seconds": 3600,    "name": "未知风控code",        "level": "未知",       "desc": "未匹配的风控码，保守1小时冷却" },
+        "blocked":{ "seconds": 1800,    "name": "安全验证弹窗",        "level": "中度",       "desc": "人机验证，30分钟冷却后重试" }
+      },
+      "rate_limit": {
+        "qps": 2,
+        "per_minute": 200,
+        "per_day": 5000,
+        "burst": 100,
+        "professional_qps": 500
+      },
+      "time_windows": {
+        "active_hours": [9, 23],
+        "heavy_ops_cooldown_hours": 72,
+        "medium_ops_cooldown_hours": 24,
+        "mild_ops_cooldown_hours": 1
+      }
+    },
+
+    "douyin": {
+      "label": "🎬 抖音",
+      "version": "1.0",
+      "rules": {
+        "1001":  { "seconds": 86400,   "name": "操作频繁",            "level": "轻度",       "desc": "点赞/评论/关注过快" },
+        "1002":  { "seconds": 259200,  "name": "行为异常",            "level": "轻度~中度",  "desc": "设备指纹/行为模式异常" },
+        "2001":  { "seconds": 604800,  "name": "账号存在风险",        "level": "中度",       "desc": "异地登录/多设备" },
+        "2002":  { "seconds": 2592000, "name": "账号受限",            "level": "重度",       "desc": "功能限制，需申诉" },
+        "3001":  { "seconds": -1,      "name": "永久封禁",            "level": "重度",       "desc": "严重违规，换号" },
+        "4001":  { "seconds": 1800,    "name": "验证码拦截",          "level": "轻度",       "desc": "触发滑块/短信验证" },
+        "4002":  { "seconds": 86400,   "name": "API频率超限",         "level": "轻度",       "desc": "调用太频繁" },
+        "5001":  { "seconds": 3600,    "name": "评论被限",            "level": "轻度",       "desc": "评论内容含敏感词" },
+        "5002":  { "seconds": 43200,   "name": "搜索被限制",          "level": "轻度~中度",  "desc": "搜索操作频繁" },
+        "default":{ "seconds": 3600,   "name": "未知风控code",        "level": "未知",       "desc": "未匹配的风控码，保守1小时冷却" }
+      },
+      "rate_limit": {
+        "qps": 3,
+        "per_minute": 100,
+        "per_day": 3000,
+        "burst": 50
+      },
+      "time_windows": {
+        "active_hours": [9, 23],
+        "heavy_ops_cooldown_hours": 48,
+        "medium_ops_cooldown_hours": 12,
+        "mild_ops_cooldown_hours": 1
+      }
+    },
+
+    "pengyouquan": {
+      "label": "📸 朋友圈",
+      "version": "0.5",
+      "rules": {
+        "default": { "seconds": 3600, "name": "通用冷却", "level": "轻度", "desc": "朋友圈基础操作间隔" }
+      },
+      "rate_limit": {
+        "qps": 1,
+        "per_minute": 30,
+        "per_day": 200,
+        "burst": 10
+      },
+      "time_windows": {
+        "active_hours": [8, 22],
+        "heavy_ops_cooldown_hours": 24,
+        "medium_ops_cooldown_hours": 6,
+        "mild_ops_cooldown_hours": 0.5
+      }
+    },
+
+    "gongzhonghao": {
+      "label": "📢 公众号",
+      "version": "0.5",
+      "rules": {
+        "default": { "seconds": 3600, "name": "通用冷却", "level": "轻度", "desc": "公众号基础操作冷却" }
+      },
+      "rate_limit": {
+        "qps": 1,
+        "per_minute": 20,
+        "per_day": 100,
+        "burst": 10
+      },
+      "time_windows": {
+        "active_hours": [8, 22],
+        "heavy_ops_cooldown_hours": 24,
+        "medium_ops_cooldown_hours": 6,
+        "mild_ops_cooldown_hours": 0.5
+      }
+    }
+  },
+
+  "rate_limit": {
+    "qps": 2,
+    "per_minute": 200,
+    "per_day": 5000,
+    "burst": 100
+  },
+  "blocked": {
+    "seconds": 1800,
+    "name": "安全验证弹窗",
+    "level": "中度",
+    "desc": "人机验证，30分钟冷却后重试"
+  }
+}

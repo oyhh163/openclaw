@@ -1,0 +1,218 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🖋️ 小墨 · 系统架构</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f1f5f9;
+    --fg: #172033;
+    --muted: #5b6475;
+    --line: #475569;
+    --neutral: #e2e8f0;
+    --panel: #dbeafe;
+    --module: #c7d2fe;
+    --engine: #fef3c7;
+    --storage: #d1fae5;
+    --platform: #e0e7ff;
+    --highlight: #6366f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #64748b;
+      --neutral: #1e293b;
+      --panel: #1e3a5f;
+      --module: #312e81;
+      --engine: #713f12;
+      --storage: #064e3b;
+      --platform: #3730a3;
+      --highlight: #818cf8;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font:
+      14px/1.5 ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+  }
+  main {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 20px 40px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .edge {
+    stroke: var(--line);
+    stroke-width: 2;
+    fill: none;
+  }
+  .edge-dash {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    fill: none;
+  }
+  .layer-bg {
+    rx: 8;
+    ry: 8;
+  }
+  .box {
+    stroke: var(--line);
+    stroke-width: 1.2;
+    rx: 6;
+    ry: 6;
+  }
+  .desc {
+    font-size: 11px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .icon {
+    font-size: 20px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+</style>
+<main>
+  <svg viewBox="0 0 900 750" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="var(--line)" />
+      </marker>
+      <marker id="arrow-down" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="var(--line)" opacity="0.4" />
+      </marker>
+    </defs>
+
+    <!-- Title -->
+    <text x="450" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="var(--fg)">🖋️ 小墨 · AI 全自动运营平台 — 系统架构</text>
+    <text x="450" y="52" text-anchor="middle" font-size="13" fill="var(--muted)">AI Auto Operations Platform — Architecture</text>
+
+    <!-- ==================== LAYER 1: Web Panel ==================== -->
+    <rect x="30" y="80" width="840" height="210" rx="10" ry="10" fill="var(--panel)" opacity="0.35" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+    <text x="50" y="105" font-size="13" font-weight="700" fill="var(--fg)">Web 管理面板</text>
+    <text x="50" y="122" font-size="11" fill="var(--muted)">FastAPI + 单页应用 (HTML/CSS/JS)</text>
+
+    <!-- 5 Module boxes -->
+    <!-- 内容生成工厂 -->
+    <rect x="50" y="145" width="148" height="80" class="box" fill="var(--module)" />
+    <text x="124" y="170" text-anchor="middle" font-size="16">🎨</text>
+    <text x="124" y="193" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">内容生成工厂</text>
+    <text x="124" y="210" text-anchor="middle" font-size="11" fill="var(--muted)">AI 笔记创作 · 批量生成</text>
+
+    <!-- 互动引擎 -->
+    <rect x="214" y="145" width="148" height="80" class="box" fill="var(--module)" />
+    <text x="288" y="170" text-anchor="middle" font-size="16">🤝</text>
+    <text x="288" y="193" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">主动互动引擎</text>
+    <text x="288" y="210" text-anchor="middle" font-size="11" fill="var(--muted)">点赞 · 评论 · 关注</text>
+
+    <!-- 健康监控 -->
+    <rect x="378" y="145" width="148" height="80" class="box" fill="var(--module)" />
+    <text x="452" y="170" text-anchor="middle" font-size="16">💚</text>
+    <text x="452" y="193" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">账号健康监控</text>
+    <text x="452" y="210" text-anchor="middle" font-size="11" fill="var(--muted)">5 维度评分 · 异常检测</text>
+
+    <!-- 风控检测 -->
+    <rect x="542" y="145" width="148" height="80" class="box" fill="var(--module)" />
+    <text x="616" y="170" text-anchor="middle" font-size="16">🛡️</text>
+    <text x="616" y="193" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">风控检测引擎</text>
+    <text x="616" y="210" text-anchor="middle" font-size="11" fill="var(--muted)">代理管理 · 行为模拟</text>
+
+    <!-- 配置中心 -->
+    <rect x="706" y="145" width="148" height="80" class="box" fill="var(--module)" />
+    <text x="780" y="170" text-anchor="middle" font-size="16">⚙️</text>
+    <text x="780" y="193" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">配置中心</text>
+    <text x="780" y="210" text-anchor="middle" font-size="11" fill="var(--muted)">多环境 · 热重载</text>
+
+    <!-- Arrows from modules down to Task Engine -->
+    <line x1="124" y1="225" x2="124" y2="310" class="edge" marker-end="url(#arrow)" />
+    <line x1="288" y1="225" x2="288" y2="310" class="edge" marker-end="url(#arrow)" />
+    <line x1="452" y1="225" x2="452" y2="310" class="edge" marker-end="url(#arrow)" />
+    <line x1="616" y1="225" x2="616" y2="310" class="edge" marker-end="url(#arrow)" />
+    <line x1="780" y1="225" x2="780" y2="310" class="edge" marker-end="url(#arrow)" />
+
+    <!-- ==================== LAYER 2: Task Engine ==================== -->
+    <rect x="30" y="305" width="840" height="125" rx="10" ry="10" fill="var(--engine)" opacity="0.35" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+    <text x="50" y="330" font-size="13" font-weight="700" fill="var(--fg)">🧠 任务调度引擎 (Task Engine)</text>
+
+    <!-- 线程池 -->
+    <rect x="70" y="350" width="175" height="55" class="box" fill="var(--engine)" />
+    <text x="157" y="372" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">线程池</text>
+    <text x="157" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">并行执行任务</text>
+
+    <!-- 优先级队列 -->
+    <rect x="265" y="350" width="175" height="55" class="box" fill="var(--engine)" />
+    <text x="352" y="372" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">优先级队列</text>
+    <text x="352" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">任务排序与调度</text>
+
+    <!-- 重试机制 -->
+    <rect x="460" y="350" width="175" height="55" class="box" fill="var(--engine)" />
+    <text x="547" y="372" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">重试机制</text>
+    <text x="547" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">失败重试 · 指数退避</text>
+
+    <!-- 回调 -->
+    <rect x="655" y="350" width="175" height="55" class="box" fill="var(--engine)" />
+    <text x="742" y="372" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">回调系统</text>
+    <text x="742" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">结果通知 · 事件驱动</text>
+
+    <!-- Arrow from Task Engine down to Data Layer -->
+    <line x1="450" y1="430" x2="450" y2="485" class="edge" marker-end="url(#arrow)" />
+
+    <!-- ==================== LAYER 3: Data Layer ==================== -->
+    <rect x="30" y="480" width="840" height="100" rx="10" ry="10" fill="var(--storage)" opacity="0.35" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+    <text x="50" y="505" font-size="13" font-weight="700" fill="var(--fg)">📦 数据层</text>
+
+    <!-- SQLite/PostgreSQL -->
+    <rect x="120" y="520" width="280" height="45" class="box" fill="var(--storage)" />
+    <text x="260" y="548" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">SQLite / PostgreSQL</text>
+
+    <!-- SQLAlchemy -->
+    <rect x="500" y="520" width="280" height="45" class="box" fill="var(--storage)" />
+    <text x="640" y="548" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">SQLAlchemy · Alembic 迁移</text>
+
+    <!-- Arrow from Data Layer down to Platform Layer -->
+    <line x1="450" y1="580" x2="450" y2="625" class="edge" marker-end="url(#arrow)" />
+
+    <!-- ==================== LAYER 4: Platform Layer ==================== -->
+    <rect x="30" y="620" width="840" height="110" rx="10" ry="10" fill="var(--platform)" opacity="0.35" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 4" />
+    <text x="50" y="645" font-size="13" font-weight="700" fill="var(--fg)">🌐 平台适配层</text>
+
+    <!-- 小红书 -->
+    <rect x="70" y="662" width="175" height="50" class="box" fill="var(--platform)" />
+    <text x="157" y="683" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">📕 小红书</text>
+    <text x="157" y="700" text-anchor="middle" font-size="11" fill="var(--muted)">当前主平台</text>
+
+    <!-- 抖音 -->
+    <rect x="265" y="662" width="175" height="50" class="box" fill="var(--platform)" />
+    <text x="352" y="683" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">🎵 抖音</text>
+    <text x="352" y="700" text-anchor="middle" font-size="11" fill="var(--muted)">即将接入</text>
+
+    <!-- 微信 -->
+    <rect x="460" y="662" width="175" height="50" class="box" fill="var(--platform)" />
+    <text x="547" y="683" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">💬 微信</text>
+    <text x="547" y="700" text-anchor="middle" font-size="11" fill="var(--muted)">即将接入</text>
+
+    <!-- 微博 -->
+    <rect x="655" y="662" width="175" height="50" class="box" fill="var(--platform)" />
+    <text x="742" y="683" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">📢 微博</text>
+    <text x="742" y="700" text-anchor="middle" font-size="11" fill="var(--muted)">可扩展</text>
+
+    <!-- Side annotation arrows -->
+    <line x1="30" y1="290" x2="15" y2="290" class="edge-dash" />
+    <line x1="15" y1="290" x2="15" y2="470" class="edge-dash" marker-end="url(#arrow-down)" />
+    <text x="12" y="385" text-anchor="middle" font-size="11" fill="var(--muted)" transform="rotate(-90, 12, 385)">调用链</text>
+  </svg>
+</main>

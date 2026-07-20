@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>鹰眼 · 意向判断规则管理 · V2.7</title>
+<style>
+:root {
+  --c-primary: #1677ff;
+  --c-success: #52c41a;
+  --c-warning: #fa8c16;
+  --c-error: #ff4d4f;
+  --c-text-1: #1a1a2e;
+  --c-text-2: #555;
+  --c-text-3: #999;
+  --c-border: #e8e8e8;
+  --c-bg: #f0f2f5;
+  --c-bg-soft: #fafafa;
+  --c-tier-s: #ff4d4f;
+  --c-tier-a: #fa8c16;
+  --c-tier-b: #fadb14;
+  --c-tier-c: #52c41a;
+  --c-tier-d: #bfbfbf;
+  --radius: 8px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif; background: var(--c-bg); color: var(--c-text-1); font-size: 14px; line-height: 1.6; }
+.header { background: #fff; padding: 14px 24px; border-bottom: 1px solid var(--c-border); display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.header h1 { font-size: 18px; font-weight: 600; margin: 0; }
+.header h1 .ver { font-size: 11px; background: var(--c-primary); color: #fff; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: 400; }
+.header .nav { display: flex; gap: 4px; margin-left: 16px; }
+.header .nav a { padding: 6px 12px; color: var(--c-text-2); text-decoration: none; border-radius: 6px; font-size: 13px; transition: all .15s; }
+.header .nav a:hover { background: var(--c-bg-soft); color: var(--c-text-1); }
+.header .nav a.active { background: var(--c-primary); color: #fff; }
+.header .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.header .right .btn { padding: 7px 14px; border: 1px solid var(--c-border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--c-text-1); }
+.header .right .btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.header .right .btn.primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.header .right .btn.primary:hover { background: #0958d9; }
+.header .right .btn.warning { background: var(--c-warning); color: #fff; border-color: var(--c-warning); }
+.layout { display: grid; grid-template-columns: 1fr; height: calc(100vh - 57px); max-width: 1100px; margin: 0 auto; }
+.campaign-list { background: #fff; border-right: 1px solid var(--c-border); overflow-y: auto; }
+.campaign-list .search { padding: 12px; border-bottom: 1px solid var(--c-border); position: sticky; top: 0; background: #fff; z-index: 1; }
+.campaign-list .search input { width: 100%; padding: 8px 12px; border: 1px solid var(--c-border); border-radius: 6px; font-size: 13px; outline: none; }
+.campaign-list .search input:focus { border-color: var(--c-primary); }
+.campaign-list .item { padding: 12px 16px; border-bottom: 1px solid var(--c-bg-soft); cursor: pointer; transition: all .12s; display: flex; align-items: center; gap: 8px; }
+.campaign-list .item:hover { background: var(--c-bg-soft); }
+.campaign-list .item.active { background: #e6f4ff; border-left: 3px solid var(--c-primary); }
+.campaign-list .item .emoji { font-size: 18px; }
+.campaign-list .item .name { flex: 1; font-size: 13px; color: var(--c-text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-list .item .badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; }
+.campaign-list .item .badge.has-rule { background: #f6ffed; color: var(--c-success); border: 1px solid #b7eb8f; }
+.campaign-list .item .badge.no-rule { background: #fff7e6; color: var(--c-warning); border: 1px solid #ffd591; }
+.editor { padding: 24px 32px; overflow-y: auto; background: var(--c-bg); }
+.editor .empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--c-text-3); font-size: 14px; }
+.editor h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+.editor h2 .emoji { font-size: 24px; }
+.editor .meta { color: var(--c-text-3); font-size: 12px; margin-bottom: 20px; }
+.editor .meta .sep { margin: 0 8px; color: var(--c-border); }
+.editor .actions { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.editor .actions .btn { padding: 7px 14px; border: 1px solid var(--c-border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--c-text-1); display: flex; align-items: center; gap: 4px; }
+.editor .actions .btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.editor .actions .btn.primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.editor .actions .btn.primary:hover { background: #0958d9; }
+.editor .actions .btn.warning { background: var(--c-warning); color: #fff; border-color: var(--c-warning); }
+.editor .actions .btn.danger { color: var(--c-error); border-color: #ffccc7; }
+.editor .actions .btn.danger:hover { background: #fff1f0; color: var(--c-error); border-color: var(--c-error); }
+.editor .actions .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.card { background: #fff; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid var(--c-border); }
+.card .label { font-size: 12px; color: var(--c-text-3); margin-bottom: 4px; font-weight: 500; }
+.card .label .req { color: var(--c-error); margin-left: 2px; }
+.card .field-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--c-text-1); display: flex; align-items: center; gap: 6px; }
+.card textarea, .card input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 6px; font-size: 13px; font-family: inherit; resize: vertical; outline: none; transition: border-color .15s; min-height: 60px; line-height: 1.6; }
+.card textarea:focus, .card input[type="text"]:focus { border-color: var(--c-primary); }
+.card textarea { min-height: 80px; }
+.card .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card .tier-grid .tier-row { display: flex; align-items: flex-start; gap: 8px; }
+.card .tier-grid .tier-row .tier-label { font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 6px; color: #fff; min-width: 32px; text-align: center; flex-shrink: 0; }
+.card .tier-grid .tier-row .tier-S { background: var(--c-tier-s); }
+.card .tier-grid .tier-row .tier-A { background: var(--c-tier-a); }
+.card .tier-grid .tier-row .tier-B { background: var(--c-tier-b); color: #333; }
+.card .tier-grid .tier-row .tier-C { background: var(--c-tier-c); }
+.card .tier-grid .tier-row textarea { flex: 1; min-height: 70px; font-size: 12px; }
+.card .history { font-size: 12px; color: var(--c-text-3); background: var(--c-bg-soft); padding: 10px 14px; border-radius: 6px; }
+.card .history .item { padding: 4px 0; border-bottom: 1px dashed var(--c-border); display: flex; gap: 8px; }
+.card .history .item:last-child { border-bottom: none; }
+.card .history .item .at { color: var(--c-text-3); }
+.card .history .item .source { padding: 1px 6px; border-radius: 3px; font-size: 10px; }
+.card .history .item .source.auto_optimized_judge { background: #e6f4ff; color: var(--c-primary); }
+.card .history .item .source.auto_optimized_feedback { background: #f6ffed; color: var(--c-success); }
+.card .history .item .source.auto_optimized_seed { background: #fff7e6; color: var(--c-warning); }
+.card .history .item .source.manual { background: #f5f5f5; color: var(--c-text-2); }
+.card .history .empty { color: var(--c-text-3); font-style: italic; }
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 6px; font-size: 13px; z-index: 10000; box-shadow: 0 4px 16px rgba(0,0,0,0.15); animation: toastSlide 0.2s ease; }
+.toast.success { background: var(--c-success); color: #fff; }
+.toast.error { background: var(--c-error); color: #fff; }
+.toast.warn { background: var(--c-warning); color: #fff; }
+.toast.info { background: var(--c-primary); color: #fff; }
+@keyframes toastSlide { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.modal-box { background: #fff; border-radius: 12px; width: 480px; max-width: 92vw; padding: 24px 28px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.modal-box h3 { font-size: 16px; margin-bottom: 12px; }
+.modal-box p { color: var(--c-text-2); font-size: 13px; margin-bottom: 16px; }
+.modal-box .actions { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-box .actions .btn { padding: 8px 16px; border: 1px solid var(--c-border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.modal-box .actions .btn.primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.modal-box .actions .btn.danger { background: var(--c-error); color: #fff; border-color: var(--c-error); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-dark { border-color: var(--c-text-2); border-top-color: transparent; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🦅 鹰眼 · 意向判断规则 <span class="ver">V2.7</span></h1>
+  <div class="nav">
+    <a href="/intent-judge.html">🎯 意向追踪</a>
+    <a href="/intent-rules.html" class="active">📐 判断规则</a>
+  </div>
+  <div class="right" style="font-size:12px;color:var(--c-text-3);">从意向追踪页跳转过来, 编辑本活动的判断规则</div>
+</div>
+
+<div class="layout">
+  <div class="editor" id="editor">
+    <div class="empty">👈 请从左侧选择一个活动</div>
+  </div>
+</div>
+
+<script>
+// =================== 状态 ===================
+const State = {
+  campaigns: [],   // [{id, name, emoji, has_rule}]
+  rules: {},       // {cid: ruleObj}
+  currentCid: null,
+  currentRule: null,
+  dirty: false,
+};
+
+const API_BASE = "/api/centers/intent";
+
+const API = {
+  getToken() { return localStorage.getItem("openclaw_token") || ""; },
+  async req(sub, method = "GET", body = null, qs = "") {
+    const headers = { "Content-Type": "application/json" };
+    const token = this.getToken();
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const url = API_BASE + "/" + sub + (qs ? "?" + qs : "");
+    const opts = { method, headers };
+    if (body && method === "POST") opts.body = JSON.stringify(body);
+    const r = await fetch(url, opts);
+    return await r.json();
+  },
+  listRules() { return this.req("rule/list", "GET"); },
+  getRule(cid) { return this.req("rule/get", "GET", null, "campaign_id=" + encodeURIComponent(cid)); },
+  saveRule(cid, rule, source = "manual", reason = "") { return this.req("rule/save", "POST", { campaign_id: cid, rule, source, reason }); },
+  deleteRule(cid) { return this.req("rule/delete", "POST", { campaign_id: cid }); },
+  optimizeRule(cid, trigger, context) { return this.req("rule/optimize", "POST", { campaign_id: cid, trigger, context }); },
+  seedAll(force = false) { return this.req("rule/seed-all", "POST", { force }); },
+};
+
+// =================== 工具 ===================
+function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg, type = "info") {
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+function timeAgo(t) {
+  if (!t) return "—";
+  const d = new Date(t.replace(" ", "T"));
+  if (isNaN(d.getTime())) return t;
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "刚刚";
+  if (diff < 3600) return Math.floor(diff / 60) + " 分钟前";
+  if (diff < 86400) return Math.floor(diff / 3600) + " 小时前";
+  return Math.floor(diff / 86400) + " 天前";
+}
+
+// =================== 渲染 ===================
+// 单活动模式: 列表渲染函数已移除 (从 judge 页跳转过来, 只编辑一个活动)
+
+async function selectCampaign(cid, skipDirtyCheck = false) {
+  if (!skipDirtyCheck && State.dirty && !confirm("当前规则有未保存修改, 切换将丢失, 继续?")) return;
+  State.currentCid = cid;
+  State.dirty = false;
+  await loadRule(cid);
+  renderEditor();
+}
+
+async function loadRule(cid) {
+  const r = await API.getRule(cid);
+  if (r.success) {
+    State.currentRule = r.rule;
+    State.rules[cid] = r.rule;
+  } else {
+    State.currentRule = null;
+  }
+}
+
+function renderEditor() {
+  const editor = document.getElementById("editor");
+  const camp = State.campaigns.find(c => c.id === State.currentCid);
+  if (!camp) { editor.innerHTML = '<div class="empty">👈 请从左侧选择一个活动</div>'; return; }
+  const r = State.currentRule || {};
+  const tier = r.tier_criteria || {};
+  const history = r.optimize_history || [];
+  const historyHtml = history.length ? history.slice().reverse().map(h => `
+    <div class="item">
+      <span class="at">${esc(h.at || "")}</span>
+      <span class="source ${esc(h.source || "manual")}">${esc((h.source || "?").replace("auto_optimized_", "🤖 "))}</span>
+      <span>v${h.version_before || "?"} → v${(h.version_before || 0) + 1}</span>
+      <span style="flex:1;">${esc(h.reason || "")}</span>
+    </div>`).join("") : '<div class="empty">暂无优化历史</div>';
+
+  editor.innerHTML = `
+    <h2><span class="emoji">${esc(camp.emoji || "🎯")}</span> ${esc(camp.name)}</h2>
+    <div class="meta">
+      <span>活动 ID: <code>${esc(camp.id)}</code></span>
+      <span class="sep">|</span>
+      <span>规则版本: <b>v${r.version || "(未生成)"}</b></span>
+      <span class="sep">|</span>
+      <span>来源: ${esc(r.source || "未生成")}</span>
+      <span class="sep">|</span>
+      <span>最后更新: ${timeAgo(r.updated_at)}</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="saveRule()">💾 保存</button>
+      <button class="btn" onclick="resetRule()">↩ 撤销修改</button>
+      ${r.source ? '<button class="btn" onclick="copyAsTemplate()">📋 复制为模板</button>' : ''}
+    </div>
+
+    <div class="card">
+      <div class="field-title">🎯 目标客户画像</div>
+      <textarea id="f-target_customer" placeholder="例如: 北京地区有代记账需求的小微企业主, 月营收 50-500 万, 行业以服务业/科技/商贸为主">${esc(r.target_customer || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">💔 客户痛点</div>
+      <textarea id="f-pain_points" placeholder="每行一个痛点, 例如:&#10;人工成本高&#10;报税容易出错&#10;没有专业会计&#10;对政策不熟悉">${esc(r.pain_points || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">✅ 购买信号 (命中提升等级)</div>
+      <textarea id="f-buying_signals" placeholder="每行一个, 例如:&#10;主动询问价格&#10;询问服务流程&#10;提到急需处理&#10;询问发票开具">${esc(r.buying_signals || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">❌ 非购买信号 (命中降低等级)</div>
+      <textarea id="f-not_buying_signals" placeholder="每行一个, 例如:&#10;只是比价&#10;暂时不需要&#10;已经找了别家&#10;纯分享">${esc(r.not_buying_signals || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">🏆 等级标准 (S > A > B > C)</div>
+      <div class="tier-grid">
+        <div class="tier-row">
+          <div class="tier-label tier-S">S</div>
+          <textarea id="f-tier-S" placeholder="S 级标准: 极强意向, 30 天内高概率成交">${esc(tier.S || "")}</textarea>
+        </div>
+        <div class="tier-row">
+          <div class="tier-label tier-A">A</div>
+          <textarea id="f-tier-A" placeholder="A 级标准: 强意向, 90 天内可能成交">${esc(tier.A || "")}</textarea>
+        </div>
+        <div class="tier-row">
+          <div class="tier-label tier-B">B</div>
+          <textarea id="f-tier-B" placeholder="B 级标准: 中等意向, 3-6 个月可能成交">${esc(tier.B || "")}</textarea>
+        </div>
+        <div class="tier-row">
+          <div class="tier-label tier-C">C</div>
+          <textarea id="f-tier-C" placeholder="C 级标准: 弱意向, 6 个月以上才可能">${esc(tier.C || "")}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-title">⚖️ 关键决策因素</div>
+      <textarea id="f-decision_factors" placeholder="每行一个, 例如:&#10;价格敏感度&#10;决策周期&#10;是否对比竞品&#10;决策人是谁">${esc(r.decision_factors || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">🚫 排除关键词 (命中直接 D 级)</div>
+      <textarea id="f-negative_keywords" placeholder="每行一个, 例如:&#10;同行调研&#10;纯学术讨论&#10;友商">${esc(r.negative_keywords || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">📝 附加给 LLM 的提示</div>
+      <textarea id="f-system_prompt_append" placeholder="行业背景说明、特别注意事项等">${esc(r.system_prompt_append || "")}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="field-title">📜 优化历史 (最近 5 次)</div>
+      <div class="history">${historyHtml}</div>
+    </div>
+  `;
+
+  // 绑定 dirty 检测
+  editor.querySelectorAll("textarea").forEach(el => {
+    el.addEventListener("input", () => { State.dirty = true; });
+  });
+}
+
+// =================== 操作 ===================
+function collectForm() {
+  return {
+    target_customer: document.getElementById("f-target_customer").value.trim(),
+    pain_points: document.getElementById("f-pain_points").value.trim(),
+    buying_signals: document.getElementById("f-buying_signals").value.trim(),
+    not_buying_signals: document.getElementById("f-not_buying_signals").value.trim(),
+    tier_criteria: {
+      S: document.getElementById("f-tier-S").value.trim(),
+      A: document.getElementById("f-tier-A").value.trim(),
+      B: document.getElementById("f-tier-B").value.trim(),
+      C: document.getElementById("f-tier-C").value.trim(),
+    },
+    decision_factors: document.getElementById("f-decision_factors").value.trim(),
+    negative_keywords: document.getElementById("f-negative_keywords").value.trim(),
+    system_prompt_append: document.getElementById("f-system_prompt_append").value.trim(),
+  };
+}
+
+async function saveRule() {
+  if (!State.currentCid) return;
+  const data = collectForm();
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner spinner-dark"></span> 保存中...';
+  const r = await API.saveRule(State.currentCid, data, "manual");
+  btn.disabled = false;
+  btn.innerHTML = '💾 保存';
+  if (r.success) {
+    toast("✅ 已保存 v" + r.version, "success");
+    State.dirty = false;
+    await loadRule(State.currentCid);
+    State.rules[State.currentCid] = State.currentRule;
+    renderEditor();
+  } else {
+    toast("❌ 保存失败: " + (r.error || "未知"), "error");
+  }
+}
+
+function resetRule() {
+  if (!confirm("撤销所有未保存修改?")) return;
+  loadRule(State.currentCid).then(() => {
+    State.dirty = false;
+    renderEditor();
+    toast("已重载", "info");
+  });
+}
+
+function copyAsTemplate() {
+  const data = collectForm();
+  const text = "=== 意向判断规则模板 ===\n\n目标客户: " + data.target_customer + "\n\n痛点:\n" + data.pain_points + "\n\n购买信号:\n" + data.buying_signals + "\n\n非购买信号:\n" + data.not_buying_signals + "\n\n等级标准:\nS: " + data.tier_criteria.S + "\nA: " + data.tier_criteria.A + "\nB: " + data.tier_criteria.B + "\nC: " + data.tier_criteria.C + "\n\n决策因素:\n" + data.decision_factors + "\n\n排除关键词:\n" + data.negative_keywords + "\n\n附加 prompt:\n" + data.system_prompt_append;
+  navigator.clipboard.writeText(text).then(() => toast("📋 已复制到剪贴板", "success")).catch(() => {
+    // 兜底
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast("📋 已复制 (兼容模式)", "success");
+  });
+}
+
+// =================== 初始化 ===================
+// 单活动模式: 从 URL 读 campaign_id, 直接加载
+async function loadCurrentCampaign() {
+  const url = new URL(location.href);
+  const cid = url.searchParams.get("campaign_id") || "";
+  if (!cid) {
+    document.getElementById("editor").innerHTML = '<div class="empty">⚠️ 缺少 campaign_id 参数<br><br>请从「🎯 意向追踪」页面点击 📐 判断规则 链接进入</div>';
+    return;
+  }
+  // 拿活动元信息 (用 listRules 拿到 campaigns 列表, 再 find 匹配)
+  const r = await API.listRules();
+  if (!r.success) {
+    toast("加载活动失败: " + (r.error || ""), "error");
+    return;
+  }
+  State.campaigns = r.campaigns || [];
+  (r.rules || []).forEach(rule => {
+    State.rules[rule.campaign_id] = rule;
+  });
+  const camp = State.campaigns.find(c => c.id === cid);
+  if (!camp) {
+    document.getElementById("editor").innerHTML = `<div class="empty">⚠️ 活动 <code>${esc(cid)}</code> 不存在</div>`;
+    return;
+  }
+  // 自动定位
+  await selectCampaign(cid, true);  // true = skipDirtyCheck
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // 拿 token
+  const match = document.cookie.match(/auth_token=([^;]+)/);
+  if (match) localStorage.setItem("openclaw_token", match[1]);
+  loadCurrentCampaign();
+});
+
+// 离开页面提示
+window.addEventListener("beforeunload", (e) => {
+  if (State.dirty) {
+    e.preventDefault();
+    e.returnValue = "有未保存修改, 确定离开?";
+  }
+});
+</script>
+
+</body>
+</html>

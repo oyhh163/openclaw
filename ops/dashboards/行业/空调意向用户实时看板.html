@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空调意向用户采集 · 实时看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1117;
+  color: #e1e4e8;
+  min-height: 100vh;
+  padding: 20px;
+}
+.dashboard {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid #21262d;
+}
+.header h1 {
+  font-size: 24px; font-weight: 700;
+  background: linear-gradient(135deg, #ff6b6b, #ffa94d);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header .meta { color: #8b949e; font-size: 14px; }
+.header .meta span { margin-left: 16px; }
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: #161b22; border: 1px solid #21262d; border-radius: 12px;
+  padding: 20px; text-align: center;
+}
+.stat-card .number { font-size: 36px; font-weight: 700; margin-bottom: 4px; }
+.stat-card .label { font-size: 13px; color: #8b949e; }
+.stat-card.high .number { color: #ff6b6b; }
+.stat-card.medium .number { color: #ffa94d; }
+.stat-card.low .number { color: #6bcbff; }
+.stat-card.total .number { color: #7ee787; }
+.main-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;
+}
+.panel {
+  background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 20px;
+}
+.panel h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #e1e4e8; }
+.panel h2 .badge {
+  font-size: 12px; background: #21262d; padding: 2px 8px; border-radius: 10px; color: #8b949e; margin-left: 8px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 8px 12px; border-bottom: 1px solid #21262d;
+  color: #8b949e; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+td { padding: 10px 12px; border-bottom: 1px solid #1c2128; }
+tr:hover td { background: #1c2128; }
+.level-tag {
+  display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600;
+}
+.level-tag.high { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+.level-tag.medium { background: rgba(255,169,77,0.15); color: #ffa94d; }
+.level-tag.low { background: rgba(107,203,255,0.15); color: #6bcbff; }
+.score-bar { display: inline-block; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.score-bar.high { background: #ff6b6b; }
+.score-bar.medium { background: #ffa94d; }
+.score-bar.low { background: #6bcbff; }
+.content-cell { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8b949e; }
+.chart-container { position: relative; height: 200px; margin-bottom: 16px; }
+.sourcing-info { margin-top: 8px; padding: 12px 16px; background: #0d1117; border-radius: 8px; font-size: 13px; color: #8b949e; }
+.sourcing-info .row { display: flex; justify-content: space-between; padding: 4px 0; }
+.sourcing-info .row .val { color: #e1e4e8; }
+.full-width { grid-column: 1 / -1; }
+.file-drop {
+  border: 2px dashed #30363d; border-radius: 12px; padding: 20px;
+  text-align: center; color: #484f58; cursor: pointer; transition: all 0.2s;
+}
+.file-drop:hover { border-color: #484f58; color: #8b949e; }
+.file-drop input { display: none; }
+.btn {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid #30363d;
+  background: #21262d; color: #e1e4e8; font-size: 13px; cursor: pointer; transition: all 0.2s;
+}
+.btn:hover { background: #30363d; }
+.btn.primary { background: #238636; border-color: #2ea043; }
+.btn.primary:hover { background: #2ea043; }
+.controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.empty-state { text-align: center; padding: 40px 20px; color: #484f58; }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  padding: 8px 16px; border-radius: 8px 8px 0 0; border: none;
+  background: #0d1117; color: #484f58; cursor: pointer; font-size: 13px;
+}
+.tab.active { background: #161b22; color: #e1e4e8; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <h1>🧊 空调意向用户 · 实时看板</h1>
+    <div class="meta">
+      <span id="updateTime">最近更新：--</span>
+      <span>数据源：小红书</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="btn primary" style="cursor:pointer">
+      📂 拖放或点击导入报告
+      <input type="file" id="fileInput" accept=".txt">
+    </label>
+    <button class="btn" onclick="loadDemoData()">📊 加载样例数据</button>
+    <button class="btn" onclick="resetDashboard()">🗑️ 清空</button>
+    <button class="btn" onclick="exportXLS()">📥 导出 Excel</button>
+    <button class="btn" onclick="exportCSV()">📥 导出 CSV</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card total">
+      <div class="number" id="totalComments">0</div>
+      <div class="label">评论总数</div>
+    </div>
+    <div class="stat-card high">
+      <div class="number" id="highCount">0</div>
+      <div class="label">🔥 高意向</div>
+    </div>
+    <div class="stat-card medium">
+      <div class="number" id="mediumCount">0</div>
+      <div class="label">👀 中意向</div>
+    </div>
+    <div class="stat-card low">
+      <div class="number" id="lowCount">0</div>
+      <div class="label">💬 低意向</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <h2>📊 意向分布</h2>
+      <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+      <div class="sourcing-info">
+        <div class="row"><span>采集帖子</span><span class="val" id="postCount">0 篇</span></div>
+        <div class="row"><span>搜索关键词</span><span class="val" id="keywordCount">0 个</span></div>
+        <div class="row"><span>数据日期</span><span class="val" id="dataDate">--</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>📈 评分分布</h2>
+      <div class="chart-container"><canvas id="scoreChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('high')">🔥 高意向 <span id="highBadge">0</span></button>
+    <button class="tab" onclick="switchTab('medium')">👀 中意向 <span id="mediumBadge">0</span></button>
+    <button class="tab" onclick="switchTab('low')">💬 低意向 <span id="lowBadge">0</span></button>
+  </div>
+  <div class="panel" style="border-radius:0 0 12px 12px;border-top:0">
+    <div class="tab-content active" id="tab-high">
+      <div id="highTableContainer"><div class="empty-state"><div class="icon">📭</div><p>拖入报告文件或点击「导入报告」</p></div></div>
+    </div>
+    <div class="tab-content" id="tab-medium">
+      <div id="mediumTableContainer"><div class="empty-state"><div class="icon">📭</div><p>暂无中意向用户数据</p></div></div>
+    </div>
+    <div class="tab-content" id="tab-low">
+      <div id="lowTableContainer"><div class="empty-state"><div class="icon">📭</div><p>暂无低意向用户数据</p></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let distChart, scoreChart;
+
+function initCharts() {
+  distChart = new Chart(document.getElementById('distributionChart'), {
+    type: 'doughnut',
+    data: { labels: ['🔥 高意向', '👀 中意向', '💬 低意向'], datasets: [{ data: [0,0,0], backgroundColor: ['#ff6b6b','#ffa94d','#6bcbff'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#8b949e', padding: 16, font: { size: 12 } } } } }
+  });
+  scoreChart = new Chart(document.getElementById('scoreChart'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: '意向评分', data: [], backgroundColor: [], borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, grid: { color: '#21262d' }, ticks: { color: '#484f58', font: { size: 10 } } }, y: { grid: { display: false }, ticks: { color: '#8b949e', font: { size: 10 } } } } }
+  });
+}
+
+function getScoreColor(s) { return s >= 70 ? '#ff6b6b' : s >= 40 ? '#ffa94d' : '#6bcbff'; }
+
+function parseReport(text) {
+  if (!text || !text.trim()) return null;
+  const lines = text.split('\n');
+  const report = { keywords: [], totalComments: 0, postCount: 0, dataDate: '', high: [], medium: [], low: [] };
+  let section = null;
+  
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const dm = l.match(/生成时间:\s*(.+)/); if (dm) report.dataDate = dm[1].trim();
+    const km = l.match(/关键词:\s*(.+)/); if (km) report.keywords = km[1].split(/,\s*/).filter(Boolean);
+    const cm = l.match(/评论:\s*(\d+)条/); if (cm) report.totalComments = parseInt(cm[1]);
+    const pm = l.match(/评论:.*?(\d+)篇/); if (pm) report.postCount = parseInt(pm[1]);
+    
+    if (l.includes('高意向用户')) section = 'high';
+    else if (l.includes('中意向用户')) section = 'medium';
+    else if (l.includes('低意向用户')) section = 'low';
+    else if (l.includes('报告完毕')) section = null;
+
+    if (section && l.match(/^\s*\d+\.\s*@/)) {
+      const nm = l.match(/@(\S+)/);
+      const name = nm ? nm[1] : '未知';
+      let score = 0, content = '', userId = '';
+      if (i + 1 < lines.length) {
+        const nl = lines[i + 1];
+        const sm = nl.match(/(\d+)%/); if (sm) score = parseInt(sm[1]);
+        const cm = nl.match(/%\s*\|\s*(.+)/); if (cm) content = cm[1].trim();
+        const im = nl.match(/ID:(\S+)/); if (im) userId = im[1];
+      }
+      report[section].push({ name, userId, score, content });
+    }
+  }
+  return report;
+}
+
+function renderReport(report) {
+  if (!report) return;
+  ['totalComments','highCount','mediumCount','lowCount'].forEach((id,i)=>document.getElementById(id).textContent=[report.totalComments,report.high.length,report.medium.length,report.low.length][i]);
+  document.getElementById('postCount').textContent = report.postCount + ' 篇';
+  document.getElementById('keywordCount').textContent = report.keywords.length + ' 个';
+  document.getElementById('dataDate').textContent = report.dataDate;
+  document.getElementById('highBadge').textContent = report.high.length;
+  document.getElementById('mediumBadge').textContent = report.medium.length;
+  document.getElementById('lowBadge').textContent = report.low.length;
+  document.getElementById('updateTime').textContent = '最近更新：' + new Date().toLocaleString('zh-CN');
+
+  distChart.data.datasets[0].data = [report.high.length, report.medium.length, report.low.length];
+  distChart.update();
+
+  const all = [...report.high, ...report.medium, ...report.low].sort((a,b)=>b.score-a.score).slice(0,15);
+  scoreChart.data.labels = all.map(u => '@' + u.name.substring(0,8));
+  scoreChart.data.datasets[0].data = all.map(u => u.score);
+  scoreChart.data.datasets[0].backgroundColor = all.map(u => getScoreColor(u.score));
+  scoreChart.update();
+
+  renderTable('highTableContainer', report.high, '🔥 暂无高意向用户');
+  renderTable('mediumTableContainer', report.medium, '👀 暂无中意向用户');
+  renderTable('lowTableContainer', report.low, '💬 暂无低意向用户');
+}
+
+function renderTable(cid, users, empty) {
+  const el = document.getElementById(cid);
+  if (!users.length) { el.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>${empty}</p></div>`; return; }
+  let h = `<table><thead><tr><th style="width:40px">#</th><th style="width:100px">用户</th><th style="width:70px">评分</th><th style="width:50px">等级</th><th>评论内容</th></tr></thead><tbody>`;
+  users.forEach((u,i)=>{
+    const lc = u.score>=70?'high':(u.score>=40?'medium':'low');
+    h += `<tr><td style="color:#484f58">${i+1}</td><td><strong>@${u.name}</strong></td><td><span class="score-bar ${lc}" style="width:${Math.max(4,u.score/100*60)}px"></span>${u.score}%</td><td><span class="level-tag ${lc}">${lc==='high'?'高':(lc==='medium'?'中':'低')}</span></td><td class="content-cell" title="${u.content.replace(/"/g,'&quot;')}">${u.content||'-'}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  el.innerHTML = h;
+}
+
+// ===== Export functions =====
+function getReportData() {
+  const extractRows = (containerId) => {
+    const container = document.getElementById(containerId);
+    if (!container) return [];
+    const rows = container.querySelectorAll('table tbody tr');
+    const result = [];
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells.length >= 5) {
+        result.push({
+          user: cells[1].textContent.trim(),
+          score: cells[2].textContent.trim(),
+          level: cells[3].textContent.trim(),
+          content: cells[4].textContent.trim()
+        });
+      }
+    });
+    return result;
+  };
+
+  const meta = {
+    dataDate: (document.getElementById('dataDate')||{}).textContent || '--',
+    totalComments: (document.getElementById('totalComments')||{}).textContent || '0',
+    postCount: (document.getElementById('postCount')||{}).textContent || '0 篇',
+    keywordCount: (document.getElementById('keywordCount')||{}).textContent || '0 个',
+  };
+
+  const high = extractRows('highTableContainer').map(r => ({...r, levelText: '高意向'}));
+  const medium = extractRows('mediumTableContainer').map(r => ({...r, levelText: '中意向'}));
+  const low = extractRows('lowTableContainer').map(r => ({...r, levelText: '低意向'}));
+
+  return { meta, high, medium, low, all: [...high, ...medium, ...low] };
+}
+
+function exportCSV() {
+  const data = getReportData();
+  if (!data.all.length) { alert('没有数据可导出，请先导入报告'); return; }
+
+  const BOM = '\uFEFF';
+  const headers = ['序号','用户','意向评分','意向等级','评论内容'];
+  const rows = data.all.map((r, i) => [i+1, r.user.replace(/^@/,''), r.score.replace(/%/g,''), r.levelText||r.level, r.content]);
+  
+  let csv = BOM + headers.join(',') + '\n';
+  csv += ['数据日期', data.meta.dataDate, '', '', ''].join(',') + '\n';
+  csv += ['评论总数', data.meta.totalComments, '', '', ''].join(',') + '\n';
+  csv += ['采集帖子', data.meta.postCount, '', '', ''].join(',') + '\n';
+  csv += ['搜索关键词', data.meta.keywordCount, '', '', ''].join(',') + '\n\n';
+  csv += rows.map(row => row.map(cell => {
+    const s = String(cell);
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }).join(',')).join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = '空调意向用户_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
+}
+
+function exportXLS() {
+  const data = getReportData();
+  if (!data.all.length) { alert('没有数据可导出，请先导入报告'); return; }
+
+  let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+  html += '<head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>意向用户</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>';
+  html += '<body><table>';
+
+  html += '<tr><th colspan="5" style="font-size:16px;background:#ff6b6b;color:#fff;padding:8px">🧊 空调意向用户采集报告</th></tr>';
+  html += '<tr><td colspan="5" style="padding:4px"></td></tr>';
+  html += '<tr><td><b>数据日期</b></td><td>'+data.meta.dataDate+'</td><td></td><td><b>评论总数</b></td><td>'+data.meta.totalComments+'</td></tr>';
+  html += '<tr><td><b>采集帖子</b></td><td>'+data.meta.postCount+'</td><td></td><td><b>搜索关键词</b></td><td>'+data.meta.keywordCount+'</td></tr>';
+  html += '<tr><td colspan="5" style="padding:8px"></td></tr>';
+
+  html += '<tr style="background:#21262d;color:#e1e4e8">';
+  ['序号','用户','意向评分','意向等级','评论内容'].forEach(h => { html += '<th style="padding:8px;border:1px solid #333">'+h+'</th>'; });
+  html += '</tr>';
+
+  let rank = 0;
+  const groups = [
+    { items: data.high, label: '🔥 高意向 ('+data.high.length+'人)', color: '#ff6b6b' },
+    { items: data.medium, label: '👀 中意向 ('+data.medium.length+'人)', color: '#ffa94d' },
+    { items: data.low, label: '💬 低意向 ('+data.low.length+'人)', color: '#6bcbff' },
+  ];
+
+  for (const g of groups) {
+    if (!g.items.length) continue;
+    html += '<tr><td colspan="5" style="background:'+g.color+'22;color:'+g.color+';padding:6px;font-weight:bold">'+g.label+'</td></tr>';
+    for (const item of g.items) {
+      rank++;
+      html += '<tr><td style="padding:6px;border:1px solid #333;text-align:center">'+rank+'</td>';
+      html += '<td style="padding:6px;border:1px solid #333">'+item.user.replace(/^@/,'')+'</td>';
+      html += '<td style="padding:6px;border:1px solid #333;text-align:center">'+item.score+'</td>';
+      html += '<td style="padding:6px;border:1px solid #333;text-align:center">'+item.level+'</td>';
+      html += '<td style="padding:6px;border:1px solid #333">'+item.content+'</td></tr>';
+    }
+  }
+
+  html += '</table></body></html>';
+
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = '空调意向用户报告_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'.xls';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab:nth-child(${{high:1,medium:2,low:3}[tab]})`).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function loadDemoData() {
+  const demo = `============================================================
+小红书空调购买意向用户分析报告
+生成时间: 2026-05-15 09:58:43
+关键词: 空调推荐, 空调选购, 空调 哪款好, 空调 求推荐
+评论: 30条 / 3篇
+============================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔥 高意向用户（准备购买）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. @不要和二五八万计较  |  ID:60f1685b...
+     意向: 80% | 昨天刚下单的酷省电
+
+  2. @吃土豆长大的马铃薯  |  ID:5630cbe7...
+     意向: 80% | 省流看这里。别买❌美的新静风...
+
+  3. @风的颜色  |  ID:56505b87...
+     意向: 85% | 海信璀璨新风空调C310怎么样？准备入手
+
+  4. @绾绾  |  ID:600fa4bd...
+     意向: 75% | 预算2000以内推荐哪款呀
+
+  5. @一小只  |  ID:5d431267...
+     意向: 80% | 老师你在哪里买的小米2199
+
+  6. @小杰叔叔(暖通)  |  ID:5e493df4...
+     意向: 75% | 格力悦省电性价比高
+
+  7. @顺顺利利  |  ID:593a0920...
+     意向: 71% | 这价格买不到
+
+  8. @阳光  |  ID:60500e35...
+     意向: 80% | 从哪里买
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+👀 中意向用户（对比/研究）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. @莉莉娅jl  |  ID:591dd7c6...
+     意向: 65% | 统帅的价格报错了吧 京东是1799啊
+
+  2. @ramon  |  ID:62842dbf...
+     意向: 65% | 云佳和云锦，1.5和3匹挂机，选哪个
+
+  3. @Tsuki-ani  |  ID:5c128ac3...
+     意向: 50% | 奥克斯1.5的可以吗？
+
+  4. @在深秋  |  ID:617fa803...
+     意向: 55% | 已装酷省电二代，还不错
+
+  5. @💋小白  |  ID:5fbcdb51...
+     意向: 40% | 刚刚买的奥克斯
+
+  6. @陈住气  |  ID:5b658959...
+     意向: 40% | 刚买这个
+
+  7. @今天不吃螺蛳粉  |  ID:5dad2c00...
+     意向: 55% | 刚买海信智省电1.5p
+
+============================================================
+报告完毕 | 20260515_095843`;
+
+  const report = parseReport(demo);
+  if (report) renderReport(report);
+}
+
+function resetDashboard() {
+  ['totalComments','highCount','mediumCount','lowCount'].forEach(id => document.getElementById(id).textContent = '0');
+  ['postCount','keywordCount'].forEach(id => document.getElementById(id).textContent = /Count/.test(id) ? '0 个' : '0 篇');
+  document.getElementById('dataDate').textContent = '--';
+  ['highBadge','mediumBadge','lowBadge'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('updateTime').textContent = '最近更新：--';
+  
+  distChart.data.datasets[0].data = [0,0,0]; distChart.update();
+  scoreChart.data.labels = []; scoreChart.data.datasets[0].data = []; scoreChart.update();
+  
+  ['highTableContainer','mediumTableContainer','lowTableContainer'].forEach(id => {
+    document.getElementById(id).innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>数据已清空</p></div>';
+  });
+}
+
+// File input handler
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const report = parseReport(ev.target.result);
+    if (report) renderReport(report);
+    else alert('无法解析报告文件，请确认是空调意向用户报告的 .txt 文件');
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// Drag and drop
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.name.endsWith('.txt')) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const report = parseReport(ev.target.result);
+    if (report) renderReport(report);
+  };
+  reader.readAsText(file);
+});
+
+initCharts();
+</script>
+</body>
+</html>

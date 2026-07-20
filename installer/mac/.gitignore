@@ -1,0 +1,7 @@
+# PyInstaller 产物 (本地打包残留)
+OpenClaw.spec
+OpenClaw-test.spec
+build/
+dist/
+.venv/
+__pycache__/

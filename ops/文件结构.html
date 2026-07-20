@@ -1,0 +1,375 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🦐 龙虾 · 文件结构</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8fafc;
+    --fg: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --panel: #fff;
+    --accent: #6366f1;
+    --dir: #0ea5e9;
+    --file: #64748b;
+    --hl: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --panel: #1e293b;
+      --accent: #818cf8;
+      --hl: #312e81;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
+  }
+  header {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    overflow-x: auto;
+  }
+  .toolbar input {
+    flex: 1;
+    min-width: 160px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 12px;
+  }
+  .toolbar button {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--fg);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .toolbar button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(300px, 42%) 1fr;
+  }
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .tree-panel, .detail-panel {
+    overflow: auto;
+    padding: 10px 12px;
+  }
+  .tree-panel { border-right: 1px solid var(--border); background: var(--panel); }
+  .root-block { margin-bottom: 16px; }
+  .root-head { margin-bottom: 6px; cursor: pointer; user-select: none; }
+  .root-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .root-desc, .node-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  .root-desc { margin-top: 3px; padding-left: 18px; }
+  .tree ul { list-style: none; padding-left: 14px; }
+  .tree > .root-block > ul { padding-left: 0; }
+  .node-wrap { margin: 2px 0; }
+  .node {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .node:hover, .node.active { background: var(--hl); }
+  .node .icon { width: 14px; text-align: center; flex-shrink: 0; }
+  .node.dir .name { color: var(--dir); font-weight: 500; }
+  .node.file .name { color: var(--file); }
+  .node .meta { font-size: 10px; color: var(--muted); margin-left: 4px; }
+  .node-desc {
+    padding: 0 4px 4px 22px;
+    white-space: normal;
+    max-width: 520px;
+  }
+  .detail-panel { background: var(--bg); }
+  .detail-panel h2 { font-size: 14px; margin-bottom: 8px; }
+  .desc-box {
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    background: var(--hl);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    color: var(--fg);
+  }
+  .path-box {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    word-break: break-all;
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .stats { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .loading, .error { padding: 20px; color: var(--muted); }
+  .error { color: #ef4444; }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--hl);
+    color: var(--accent);
+    margin-left: 6px;
+  }
+</style>
+<body>
+  <header>
+    <h1>🦐 龙虾 · 文件结构</h1>
+    <p>浏览 OpenClaw 全部目录；每个文件夹与文件均附有作用说明 · 运营中心「龙虾」Tab</p>
+    <div class="toolbar">
+      <input type="search" id="filter" placeholder="搜索文件名或说明…" />
+      <button type="button" id="expandAll">全部展开</button>
+      <button type="button" id="collapseAll">全部折叠</button>
+      <button type="button" class="primary" id="refresh">刷新</button>
+    </div>
+  </header>
+  <div class="layout">
+    <div class="tree-panel">
+      <div id="tree" class="tree"><div class="loading">加载目录树…</div></div>
+    </div>
+    <div class="detail-panel">
+      <div id="detail">
+        <h2>说明</h2>
+        <p class="stats">点击左侧目录或文件查看路径与作用说明。结构总览见 <code>workspace/STRUCTURE.md</code>。</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const treeEl = document.getElementById("tree");
+    const detailEl = document.getElementById("detail");
+    const filterEl = document.getElementById("filter");
+    let snapshot = null;
+
+    function fmtSize(n) {
+      if (n == null || n < 0) return "";
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      return (n / 1024 / 1024).toFixed(1) + " MB";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function nodeMatches(node, q) {
+      if (!q) return true;
+      const hay = (node.name + " " + (node.desc || "")).toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderDetail(node) {
+      if (!node) {
+        detailEl.innerHTML = "<h2>说明</h2><p class=\"stats\">点击左侧目录或文件。</p>";
+        return;
+      }
+      const lines = [
+        "<h2>" + (node.type === "dir" ? "📁 目录" : "📄 文件") + "</h2>",
+      ];
+      if (node.desc) {
+        lines.push("<div class=\"desc-box\">" + escapeHtml(node.desc) + "</div>");
+      }
+      lines.push("<div class=\"path-box\">" + escapeHtml(node.path) + "</div>");
+      lines.push("<div class=\"stats\">名称：<strong>" + escapeHtml(node.name) + "</strong><br>");
+      if (node.size != null) lines.push("大小：" + fmtSize(node.size) + "<br>");
+      if (node.dirSizeHint != null) lines.push("目录内文件约：" + fmtSize(node.dirSizeHint) + "<br>");
+      if (node.truncated) lines.push("<span class=\"badge\">子项已截断</span><br>");
+      if (node.error) lines.push("错误：" + escapeHtml(node.error) + "<br>");
+      lines.push("</div>");
+      detailEl.innerHTML = lines.join("");
+    }
+
+    function buildNodeLi(node, q, depth) {
+      if (!nodeMatches(node, q)) {
+        if (node.type !== "dir" || !node.children) return null;
+        const anyChild = node.children.some((ch) => subtreeMatches(ch, q));
+        if (!anyChild) return null;
+      }
+
+      const isDir = node.type === "dir";
+      const li = document.createElement("li");
+      const wrap = document.createElement("div");
+      wrap.className = "node-wrap";
+
+      const row = document.createElement("div");
+      row.className = "node " + (isDir ? "dir" : "file");
+      const icon = document.createElement("span");
+      icon.className = "icon";
+      icon.textContent = isDir ? "▸" : "·";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = node.name;
+      row.appendChild(icon);
+      row.appendChild(name);
+      if (node.size != null && !isDir) {
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = fmtSize(node.size);
+        row.appendChild(meta);
+      }
+      row.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".node.active").forEach((n) => n.classList.remove("active"));
+        row.classList.add("active");
+        renderDetail(node);
+        if (isDir) {
+          const ul = li.querySelector(":scope > ul");
+          if (ul) {
+            const open = ul.style.display !== "none";
+            ul.style.display = open ? "none" : "block";
+            icon.textContent = open ? "▸" : "▾";
+          }
+        }
+      });
+      wrap.appendChild(row);
+
+      if (node.desc) {
+        const nd = document.createElement("div");
+        nd.className = "node-desc";
+        nd.textContent = node.desc;
+        wrap.appendChild(nd);
+      }
+      li.appendChild(wrap);
+
+      if (isDir && node.children && node.children.length) {
+        const ul = document.createElement("ul");
+        ul.style.display = depth < 1 ? "block" : "none";
+        if (depth < 1) icon.textContent = "▾";
+        for (const ch of node.children) {
+          const childLi = buildNodeLi(ch, q, depth + 1);
+          if (childLi) ul.appendChild(childLi);
+        }
+        if (ul.children.length) li.appendChild(ul);
+      }
+      return li;
+    }
+
+    function subtreeMatches(node, q) {
+      if (nodeMatches(node, q)) return true;
+      if (node.children) {
+        return node.children.some((ch) => subtreeMatches(ch, q));
+      }
+      return false;
+    }
+
+    function renderTree(data) {
+      const q = filterEl.value.trim().toLowerCase();
+      treeEl.innerHTML = "";
+      for (const block of data.trees) {
+        const wrap = document.createElement("div");
+        wrap.className = "root-block";
+
+        const head = document.createElement("div");
+        head.className = "root-head";
+        const title = document.createElement("div");
+        title.className = "root-title";
+        title.textContent = "▾ " + block.title;
+        head.appendChild(title);
+        if (block.desc) {
+          const rd = document.createElement("div");
+          rd.className = "root-desc";
+          rd.textContent = block.desc;
+          head.appendChild(rd);
+        }
+
+        const ul = document.createElement("ul");
+        ul.style.display = "block";
+        const root = block.root;
+        if (root.children) {
+          for (const ch of root.children) {
+            const li = buildNodeLi(ch, q, 0);
+            if (li) ul.appendChild(li);
+          }
+        }
+
+        head.addEventListener("click", () => {
+          const hidden = ul.style.display === "none";
+          ul.style.display = hidden ? "block" : "none";
+          title.textContent = (hidden ? "▾ " : "▸ ") + block.title;
+        });
+
+        wrap.appendChild(head);
+        wrap.appendChild(ul);
+        treeEl.appendChild(wrap);
+      }
+      const foot = document.createElement("p");
+      foot.className = "stats";
+      foot.style.marginTop = "12px";
+      foot.textContent = "生成于 " + data.generatedAt;
+      treeEl.appendChild(foot);
+    }
+
+    async function load() {
+      treeEl.innerHTML = "<div class=\"loading\">加载中…</div>";
+      try {
+        const res = await fetch("/api/openclaw/file-tree");
+        if (!res.ok) throw new Error(res.status + " " + res.statusText);
+        snapshot = await res.json();
+        renderTree(snapshot);
+      } catch (e) {
+        treeEl.innerHTML = "<div class=\"error\">加载失败：" + escapeHtml(e.message) + "</div>";
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", load);
+    filterEl.addEventListener("input", () => snapshot && renderTree(snapshot));
+    document.getElementById("expandAll").addEventListener("click", () => {
+      treeEl.querySelectorAll("ul").forEach((u) => (u.style.display = "block"));
+      treeEl.querySelectorAll(".node.dir .icon").forEach((i) => (i.textContent = "▾"));
+    });
+    document.getElementById("collapseAll").addEventListener("click", () => {
+      treeEl.querySelectorAll(".root-block > ul").forEach((u) => (u.style.display = "none"));
+      treeEl.querySelectorAll(".root-title").forEach((t) => {
+        t.textContent = "▸ " + t.textContent.replace(/^[▾▸]\s*/, "");
+      });
+    });
+
+    load();
+  </script>
+</body>

@@ -1,0 +1,3646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👤 账号中心 · 龙虾看板</title>
+<style>
+:root {
+  --bg: #eef1f6;
+  --bg-accent: linear-gradient(165deg, #eef2f8 0%, #f5f6fa 42%, #e8ecf4 100%);
+  --surface: #fff;
+  --surface-2: #f8f9fb;
+  --border: #e4e7ed;
+  --border-light: #f0f2f5;
+  --text: #1a1a2e;
+  --text-secondary: #5f6368;
+  --muted: #888;
+  --primary: #1a73e8;
+  --primary-soft: #e8f0fe;
+  --primary-hover: #1557b0;
+  --success: #2e7d32;
+  --warning: #e65100;
+  --danger: #c62828;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, .06);
+  --shadow-panel: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  background-image: var(--bg-accent);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 18px 22px 28px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-shell { max-width: 1440px; margin: 0 auto; }
+
+/* 顶栏 */
+.top-bar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
+}
+.top-bar-brand h1 {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.25;
+}
+.top-bar-desc {
+  font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400;
+}
+.top-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.update-pill {
+  font-size: 11px; color: var(--muted);
+  padding: 5px 10px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.btn-link {
+  font-size: 12px; color: var(--primary); text-decoration: none;
+  padding: 6px 12px; border: 1px solid #d2e3fc; border-radius: var(--radius-sm);
+  background: var(--surface); transition: background .15s, border-color .15s;
+}
+.btn-link:hover { background: var(--primary-soft); border-color: #b8d4fb; }
+.btn-link.muted { color: var(--text-secondary); border-color: var(--border); }
+.btn-link.muted:hover { background: var(--surface-2); }
+.btn-link.accent-green { color: var(--success); border-color: #c8e6c9; }
+.btn-link.accent-green:hover { background: #e8f5e9; }
+.btn-ghost {
+  padding: 6px 14px; background: var(--surface); border: 1px solid #d2e3fc;
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 12px;
+  color: var(--primary); font-weight: 500; transition: background .15s;
+}
+.btn-ghost:hover { background: var(--primary-soft); }
+
+/* 平台 Tab */
+.platform-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  padding: 4px; background: rgba(255,255,255,.65); border-radius: var(--radius-lg);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.platform-tab {
+  padding: 8px 16px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid transparent; background: transparent;
+  transition: all .18s ease; user-select: none; color: var(--text-secondary);
+}
+.platform-tab:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+.platform-tab.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(26, 115, 232, .28);
+}
+.platform-tab .count {
+  display: inline-block; min-width: 18px; padding: 0 6px; text-align: center;
+  background: rgba(0,0,0,.06); border-radius: var(--radius-pill); font-size: 10px;
+  margin-left: 6px; font-variant-numeric: tabular-nums;
+}
+.platform-tab.active .count { background: rgba(255,255,255,.22); }
+
+/* 统计卡片 */
+.stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--radius-md); padding: 14px 16px;
+  box-shadow: var(--shadow-panel); border: 1px solid var(--border);
+  position: relative; overflow: hidden; transition: transform .15s, box-shadow .15s;
+}
+.stat-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--stat-accent, var(--primary)); border-radius: 4px 0 0 4px;
+}
+.stat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.stat-card.accent-blue { --stat-accent: #1a73e8; }
+.stat-card.accent-green { --stat-accent: #43a047; }
+.stat-card.accent-purple { --stat-accent: #7b1fa2; }
+.stat-card .label { font-size: 11px; color: var(--muted); font-weight: 500; padding-left: 6px; }
+.stat-card .value {
+  font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px;
+  padding-left: 6px; font-variant-numeric: tabular-nums;
+}
+.stat-card .sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; padding-left: 6px; }
+
+/* ===== 三列布局 ===== */
+.row3 { display: flex; gap: 14px; align-items: flex-start; }
+.col-left { width: 260px; flex-shrink: 0; }
+.col-mid { flex: 1; min-width: 0; }
+.col-right { width: 300px; flex-shrink: 0; }
+
+@media (max-width: 1100px) {
+  .row3 { flex-direction: column; }
+  .col-left, .col-right { width: 100%; }
+  .account-list-scroll { max-height: 280px; }
+}
+
+/* 面板（统一） */
+.panel {
+  background: var(--surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel); border: 1px solid var(--border);
+  margin-bottom: 14px; overflow: hidden;
+}
+.panel-header {
+  padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #fafbfc 0%, var(--surface) 100%);
+}
+.panel-header .title {
+  font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+}
+.panel-content { padding: 12px 16px; }
+.panel-content.compact { padding: 8px 10px; }
+.panel-toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.panel-toolbar button {
+  padding: 5px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 11px; cursor: pointer; color: var(--text-secondary);
+  font-weight: 500; transition: background .12s, border-color .12s, color .12s;
+}
+.panel-toolbar button:hover { background: var(--surface-2); border-color: #c5c9d2; color: var(--text); }
+.panel-toolbar button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.panel-toolbar button.primary:hover { background: var(--primary-hover); }
+.panel-toolbar button.green { background: #43a047; color: #fff; border-color: #43a047; }
+.panel-toolbar button.green:hover { background: #388e3c; }
+.panel-toolbar button.red { background: #e53935; color: #fff; border-color: #e53935; }
+.panel-toolbar button.red:hover { background: #c62828; }
+.panel-toolbar button.icon-only {
+  min-width: 30px; padding: 5px 8px; font-size: 14px; line-height: 1;
+}
+
+/* ===== 账号列表 ===== */
+.account-list-scroll { max-height: calc(100vh - 320px); overflow-y: auto; padding-right: 2px; }
+.account-list-scroll::-webkit-scrollbar { width: 5px; }
+.account-list-scroll::-webkit-scrollbar-thumb { background: #d0d4dd; border-radius: 4px; }
+.account-list { list-style: none; }
+.account-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; cursor: pointer; border-radius: var(--radius-sm);
+  transition: background .12s, box-shadow .12s; margin-bottom: 4px;
+  border: 1px solid transparent;
+}
+.account-item:hover { background: var(--surface-2); }
+.account-item.active {
+  background: var(--primary-soft); border-color: #c5d9f7;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.account-avatar {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #5c9ce6, #1a73e8);
+}
+.account-item .account-meta { flex: 1; min-width: 0; }
+.account-item .name {
+  font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: block;
+}
+.account-item .task-badge {
+  font-size: 10px; color: var(--muted); margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.account-item.active .task-badge { color: #1565c0; }
+
+/* 健康圆点 */
+.dot-healthy { background: #4caf50; }
+.dot-cooling { background: #ff9800; }
+.dot-blocked { background: #e53935; }
+.dot-banned  { background: #9c27b0; }
+.dot-disabled { background: #bbb; }
+.dot-unknown { background: #bbb; }
+
+.account-avatar-wrap { position: relative; flex-shrink: 0; }
+.account-avatar-wrap .dot {
+  position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px;
+  border: 2px solid var(--surface); margin: 0; box-shadow: none;
+}
+
+/* ===== 任务卡片 ===== */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task-card {
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 0; transition: box-shadow .15s, border-color .15s;
+  background: var(--surface); overflow: hidden;
+}
+.task-card:hover { border-color: #c5d0e0; box-shadow: var(--shadow-sm); }
+.task-card.running { border-color: #ffe082; box-shadow: 0 0 0 1px rgba(255, 193, 7, .25); }
+.task-card-header {
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  border-bottom: 1px solid var(--border-light); background: #fafbfc;
+}
+.task-card-title-row {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.task-card-title-row .type-badge { flex-shrink: 0; }
+.task-card-title-row .task-name-text {
+  flex: 1; min-width: 0; font-size: 14px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.task-card-title-row .task-desc-inline {
+  flex-shrink: 1; min-width: 0; font-size: 11px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.task-card-meta-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
+}
+.task-chip {
+  display: inline-flex; align-items: center; max-width: 100%;
+  padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task-chip.runtime.server { background: #e3f2fd; color: #1565c0; }
+.task-chip.runtime.local { background: #e8f5e9; color: #2e7d32; }
+.task-chip.project { background: #eef2f7; color: #5f6368; max-width: 220px; }
+.task-chip.state.on { background: #e8f5e9; color: #2e7d32; }
+.task-chip.state.off { background: #f0f2f5; color: #757575; }
+.task-chip.state.run { background: #fff3e0; color: #e65100; }
+.task-chip.tabs { background: #f3e5f5; color: #6a1b9a; font-variant-numeric: tabular-nums; }
+.task-chip.tabs.full { background: #ffebee; color: #c62828; }
+.task-chip.mode.manual { background: #f3e5f5; color: #6a1b9a; }
+.task-chip.mode.cron { background: #e8eaf6; color: #3949ab; }
+.task-chip.mode.hook { background: #fce4ec; color: #c2185b; }
+.task-hook-row { font-size: 11px; color: #666; margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.task-hook-row code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+
+/* 添加任务 · 运行方式（筛选 + 紧凑配置） */
+.run-mode-field > .field-heading {
+  display: block; font-size: 11px; color: #888; margin-bottom: 6px; font-weight: 500;
+}
+.run-mode-filter {
+  display: flex; gap: 4px; padding: 3px; background: #eef1f6; border-radius: 8px;
+}
+.run-mode-filter-btn {
+  flex: 1; border: none; background: transparent; padding: 6px 8px;
+  font-size: 12px; line-height: 1.2; border-radius: 6px; cursor: pointer;
+  color: #555; white-space: nowrap; transition: background .12s, color .12s;
+}
+.run-mode-filter-btn:hover { color: #1a73e8; }
+.run-mode-filter-btn.active {
+  background: #fff; color: #1a73e8; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,.07);
+}
+.run-mode-filter input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+.run-mode-compact {
+  margin-top: 8px; padding: 8px 10px;
+  background: #f8f9fb; border: 1px solid #e8eaef; border-radius: 6px;
+}
+.run-mode-panel-section { display: none; }
+.run-mode-panel-section.active { display: block; }
+.run-mode-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.run-mode-row label { font-size: 11px; color: #666; flex-shrink: 0; margin: 0; }
+.run-mode-row input[type="number"] {
+  width: 72px; padding: 5px 8px; border: 1px solid #ddd; border-radius: 5px;
+  font-size: 12px; box-sizing: border-box;
+}
+.run-mode-row input[type="text"] {
+  flex: 1; min-width: 140px; padding: 5px 8px; border: 1px solid #ddd; border-radius: 5px;
+  font-size: 12px; box-sizing: border-box;
+}
+.run-mode-row input:focus { border-color: #1a73e8; outline: none; }
+.run-mode-unit { font-size: 11px; color: #888; }
+.run-mode-panel-hint {
+  margin: 6px 0 0; font-size: 10px; color: #888; line-height: 1.45;
+}
+.run-mode-panel-hint code { background: #fff; padding: 0 4px; border-radius: 3px; font-size: 10px; }
+.run-mode-cron-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.run-mode-cron-presets button {
+  padding: 2px 7px; font-size: 10px; border: 1px solid #d2e3fc; border-radius: 999px;
+  background: #fff; color: #1a73e8; cursor: pointer;
+}
+.run-mode-cron-presets button:hover { background: #e8f0fe; }
+.task-card-body { padding: 8px 12px 10px; }
+.task-card .type-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.type-comment { background: #e3f2fd; color: #1565c0; }
+.type-reply   { background: #e8f5e9; color: #2e7d32; }
+.type-reply_comment { background: #e8f5e9; color: #1b5e20; }
+.type-reply_dm { background: #f3e5f5; color: #6a1b9a; }
+.type-search  { background: #f3e5f5; color: #6a1b9a; }
+.type-like    { background: #fce4ec; color: #c62828; }
+.type-collect { background: #fff7e0; color: #f57f17; }
+.type-follow  { background: #e0f7fa; color: #00838f; }
+.type-page_view { background: #f5f5f5; color: #616161; }
+
+.task-card .status-row {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11px; color: var(--text-secondary);
+}
+.task-card .actions {
+  display: flex; gap: 6px; margin-left: auto; align-items: center; flex-shrink: 0;
+}
+.task-card .actions button {
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 11px; cursor: pointer; white-space: nowrap;
+  font-weight: 500; color: var(--text-secondary);
+}
+.task-card .actions button.btn-danger {
+  padding: 5px 8px; min-width: 28px; border-color: #ffcdd2; color: var(--danger);
+}
+.task-card .actions button.btn-danger:hover { background: #ffebee; }
+.task-card .actions button:hover { background: #f0f2f5; }
+.task-card .actions button.on { background: #4caf50; color: #fff; border-color: #4caf50; }
+.task-card .actions button.on:hover { background: #388e3c; }
+.task-card .actions button.off { background: #e0e0e0; color: #555; border-color: #bbb; }
+.task-card .actions button.off:hover { background: #bdbdbd; }
+.task-log-lines { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e8eaed; font-size: 10px; line-height: 1.45; }
+.task-log-line { display: flex; gap: 6px; padding: 2px 0; color: #555; }
+.task-log-line .ts { color: #999; flex-shrink: 0; font-family: ui-monospace, monospace; }
+.task-log-line.warn { color: #e65100; }
+.task-log-line.error { color: #c62828; }
+.task-log-line.info { color: #555; }
+.task-exec-log { max-height: 280px; overflow-y: auto; font-size: 11px; }
+.task-exec-log .log-row {
+  display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f2f5;
+  align-items: flex-start;
+}
+.task-exec-log .log-row:last-child { border-bottom: none; }
+.task-exec-log .log-ts { color: #999; font-size: 10px; flex-shrink: 0; font-family: ui-monospace, monospace; }
+.task-exec-log .log-msg { flex: 1; word-break: break-word; }
+.task-exec-log .log-tag {
+  font-size: 9px; padding: 1px 5px; border-radius: 3px; flex-shrink: 0;
+  background: #e8f0fe; color: #1a73e8;
+}
+.task-exec-log .log-row.warn .log-msg { color: #e65100; }
+.task-exec-log .log-row.error .log-msg { color: #c62828; }
+.task-card .actions button.log-btn { border-color: #1a73e8; color: #1a73e8; }
+.task-card .actions button.log-btn:hover { background: #e8f0fe; }
+.task-card .task-log-link {
+  margin-top: 4px; font-size: 10px; color: #1a73e8; cursor: pointer; text-align: right;
+}
+.task-card .task-log-link:hover { text-decoration: underline; }
+.panel.task-log-focused {
+  box-shadow: 0 0 0 2px #1a73e8, 0 2px 8px rgba(26,115,232,.15);
+}
+.modal-box.modal-task-log {
+  width: 780px; max-width: 96vw; max-height: 90vh; display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+}
+.modal-task-log-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 10px 18px; background: #fafbfc; border-bottom: 1px solid #eef0f3; flex-shrink: 0;
+}
+.modal-task-log-toolbar input[type="search"] {
+  flex: 1; min-width: 140px; padding: 6px 10px; border: 1px solid #d0d4dd;
+  border-radius: 6px; font-size: 12px;
+}
+.modal-task-log-toolbar select {
+  padding: 5px 8px; border: 1px solid #d0d4dd; border-radius: 6px;
+  font-size: 11px; background: #fff; color: #444;
+}
+.modal-task-log-toolbar .tb-btn {
+  padding: 5px 10px; border: 1px solid #d0d4dd; border-radius: 6px;
+  background: #fff; font-size: 11px; cursor: pointer; color: #555; white-space: nowrap;
+}
+.modal-task-log-toolbar .tb-btn:hover { background: #f0f2f5; }
+.modal-task-log-toolbar .tb-btn.active { background: #e8f0fe; border-color: #1a73e8; color: #1a73e8; }
+.modal-task-log-count {
+  font-size: 10px; color: #888; width: 100%; margin-top: 2px;
+}
+.modal-task-log-meta {
+  padding: 8px 18px; background: #f5f8ff; border-bottom: 1px solid #e8f0fe;
+  font-size: 11px; color: #1557b0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.modal-task-log-meta .meta-left { flex: 1; min-width: 0; word-break: break-all; }
+.modal-task-log-meta .content-link-bar {
+  margin-top: 6px; padding-top: 6px; border-top: 1px dashed #c5d9f5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.modal-task-log-meta .content-link-bar a {
+  color: #1a73e8; text-decoration: none; font-weight: 500;
+}
+.modal-task-log-meta .content-link-bar a:hover { text-decoration: underline; }
+.modal-task-log-meta .content-link-label { color: #5f6368; font-size: 10px; }
+.modal-task-log-body-wrap .modal-task-log-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px; max-height: none;
+  background: #f3f4f6;
+}
+.task-exec-log .log-list { display: flex; flex-direction: column; gap: 8px; }
+.task-exec-log .log-item {
+  background: #fff; border: 1px solid #e8eaed; border-radius: 8px;
+  padding: 10px 12px; border-left-width: 3px; border-left-style: solid;
+  border-left-color: #cfd8dc;
+}
+.task-exec-log .log-item.info { border-left-color: #90a4ae; }
+.task-exec-log .log-item.warn { border-left-color: #fb8c00; background: #fffbf5; }
+.task-exec-log .log-item.error { border-left-color: #e53935; background: #fff8f8; }
+.task-exec-log .log-item-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px;
+}
+.task-exec-log .log-ts {
+  font-size: 10px; color: #888; font-family: ui-monospace, monospace; flex-shrink: 0;
+}
+.task-exec-log .log-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+  background: #e8f0fe; color: #1a73e8; font-weight: 500;
+}
+.task-exec-log .log-tag.phase-failed, .task-exec-log .log-tag.phase-qr { background: #ffebee; color: #c62828; }
+.task-exec-log .log-tag.phase-done { background: #e8f5e9; color: #2e7d32; }
+.task-exec-log .log-tag.phase-login { background: #fff3e0; color: #e65100; }
+.task-exec-log .log-lv {
+  font-size: 9px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase;
+  background: #f0f2f5; color: #888;
+}
+.task-exec-log .log-item.error .log-lv { background: #ffcdd2; color: #b71c1c; }
+.task-exec-log .log-item.warn .log-lv { background: #ffe0b2; color: #e65100; }
+.task-exec-log .log-item-body {
+  font-size: 12px; line-height: 1.55; color: #333; word-break: break-word;
+}
+.task-exec-log .log-item.error .log-item-body { color: #c62828; }
+.task-exec-log .log-item.warn .log-item-body { color: #e65100; }
+.task-exec-log .log-item-body mark {
+  background: #fff59d; color: inherit; padding: 0 2px; border-radius: 2px;
+}
+.task-exec-log .log-item-extra { margin-top: 8px; }
+.task-exec-log .log-details {
+  font-size: 11px; border: 1px solid #e8eaed; border-radius: 6px; background: #fafbfc;
+}
+.task-exec-log .log-details summary {
+  cursor: pointer; padding: 6px 10px; color: #666; user-select: none;
+}
+.task-exec-log .log-details pre {
+  margin: 0; padding: 8px 10px; border-top: 1px solid #eee;
+  font-size: 10px; line-height: 1.45; overflow-x: auto; white-space: pre-wrap;
+  word-break: break-all; color: #555; max-height: 160px; overflow-y: auto;
+}
+.task-exec-log .log-empty-filter {
+  text-align: center; padding: 32px 16px; color: #888; font-size: 12px;
+}
+.modal-task-log-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid #f0f2f5; flex-shrink: 0;
+}
+.modal-task-log-header h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.task-name-text { font-weight: 600; color: var(--text); }
+.modal-task-log-header .close-btn {
+  border: none; background: #f0f2f5; width: 28px; height: 28px; border-radius: 6px;
+  cursor: pointer; font-size: 14px; color: #666; line-height: 1;
+}
+.modal-task-log-header .close-btn:hover { background: #e4e7ed; }
+.task-log-live-badge {
+  font-size: 10px; border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; cursor: default;
+  border: 1px solid #e0e0e0; background: #f5f5f5; color: #757575;
+}
+.task-log-live-badge .live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #9e9e9e; flex-shrink: 0;
+}
+.task-log-live-badge.on {
+  color: #1b5e20; background: #e8f5e9; border-color: #a5d6a7;
+}
+.task-log-live-badge.on .live-dot {
+  background: #43a047; animation: log-live-pulse 1.2s ease-in-out infinite;
+}
+.task-log-live-badge.paused {
+  color: #e65100; background: #fff3e0; border-color: #ffcc80;
+}
+.task-log-live-badge.paused .live-dot { background: #fb8c00; }
+.task-log-live-badge.idle .live-dot { background: #bdbdbd; }
+@keyframes log-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+.modal-task-log-body-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.task-log-new-banner {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 5;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid #1a73e8; background: #fff;
+  color: #1a73e8; font-size: 11px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(26,115,232,.2); transition: opacity .2s, transform .2s;
+}
+.task-log-new-banner:hover { background: #e8f0fe; }
+.task-exec-log .log-item.log-item-new {
+  animation: log-row-highlight 2s ease-out;
+  box-shadow: 0 0 0 2px rgba(26,115,232,.12);
+}
+@keyframes log-row-highlight {
+  0% { background: #e8f0fe; }
+  100% { background: inherit; }
+}
+.tb-btn.tb-follow.on { background: #e8f0fe; border-color: #1a73e8; color: #1a73e8; }
+.modal-task-log-footer {
+  padding: 10px 18px; border-top: 1px solid #f0f2f5; display: flex;
+  justify-content: flex-end; gap: 8px; flex-shrink: 0;
+}
+.modal-task-log-footer button {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  border: 1px solid #d0d4dd; background: #fff; color: #555;
+}
+.modal-task-log-footer button:hover { background: #f0f2f5; }
+.modal-task-log-footer button.primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.task-log-focus-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; margin-bottom: 8px; background: #e8f0fe; border-radius: 6px;
+  font-size: 11px; color: #1557b0;
+}
+.task-log-focus-bar button {
+  padding: 2px 8px; border: 1px solid #1a73e8; border-radius: 4px;
+  background: #fff; color: #1a73e8; font-size: 10px; cursor: pointer;
+}
+.task-log-focus-bar button:hover { background: #f0f6ff; }
+.task-exec-log .log-extra {
+  font-size: 10px; color: #888; margin-top: 2px; padding-left: 0;
+  font-family: ui-monospace, monospace; word-break: break-all;
+}
+.task-exec-log .log-qr-wrap {
+  margin-top: 8px; padding: 12px; background: #fff; border: 1px solid #e8eaed;
+  border-radius: 8px; display: inline-block; max-width: 100%; cursor: zoom-in;
+}
+.task-exec-log .log-qr-wrap img {
+  display: block; max-width: min(100%, 360px); width: 100%; height: auto; border-radius: 4px;
+}
+.task-exec-log .log-qr-zoom-link {
+  display: inline-block; margin-top: 8px; font-size: 11px; color: #1a73e8;
+  cursor: pointer; font-weight: 500;
+}
+.task-exec-log .log-qr-zoom-link:hover { text-decoration: underline; }
+.task-exec-log .log-wait-duration {
+  font-size: 10px; color: #1565c0; margin-top: 4px; font-weight: 500;
+}
+.task-exec-log .log-qr-hint {
+  font-size: 10px; color: #888; margin-top: 6px;
+}
+.runtime-choice {
+  display: flex; gap: 10px; margin-top: 4px;
+}
+.runtime-choice label {
+  flex: 1; display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  border: 1px solid #d0d4dd; border-radius: 8px; cursor: pointer; font-size: 12px;
+  color: #333; background: #fafbfc; transition: border-color .15s, background .15s;
+}
+.runtime-choice label:has(input:checked) {
+  border-color: #1a73e8; background: #f0f6ff; color: #1557b0;
+}
+.runtime-choice input { accent-color: #1a73e8; }
+.runtime-hint {
+  font-size: 10px; color: #888; margin-top: 4px; line-height: 1.4;
+}
+.task-runtime-tag {
+  display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 8px;
+  margin-right: 4px;
+}
+.task-runtime-tag.server { background: #e3f2fd; color: #1565c0; }
+.task-runtime-tag.local { background: #e8f5e9; color: #2e7d32; }
+.local-runner-hint {
+  font-size: 11px; color: #2e7d32; background: #e8f5e9; border: 1px solid #c8e6c9;
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; line-height: 1.5;
+}
+.local-runner-hint code {
+  font-size: 10px; background: #fff; padding: 1px 4px; border-radius: 3px;
+}
+
+/* 扫码登录弹层 */
+.modal-box.modal-login-qr {
+  width: 560px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+}
+.modal-login-qr-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid #f0f2f5;
+}
+.modal-login-qr-header h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.modal-login-qr-body {
+  flex: 1; overflow-y: auto; padding: 16px 18px; text-align: center;
+  background: #f8f9fb;
+}
+.modal-login-qr-body .qr-loading {
+  padding: 40px 0; color: #888; font-size: 13px;
+}
+.modal-login-qr-body .qr-shot-wrap {
+  display: inline-block; background: #fff; border: 1px solid #e0e4ea;
+  border-radius: 10px; padding: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  max-width: 100%; cursor: zoom-in;
+}
+.modal-login-qr-body .qr-shot-wrap img {
+  display: block; width: min(100%, 420px); max-width: 100%; height: auto;
+  max-height: 62vh; border-radius: 6px; margin: 0 auto;
+}
+.qr-zoom-hint-click {
+  font-size: 11px; color: #1a73e8; margin-top: 8px; cursor: pointer;
+}
+.qr-zoom-hint-click:hover { text-decoration: underline; }
+
+/* 二维码全屏放大 */
+.qr-zoom-overlay {
+  z-index: 12000; background: rgba(0,0,0,.88); display: none;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.qr-zoom-overlay.show { display: flex; }
+.qr-zoom-panel {
+  width: 100%; max-width: 96vw; max-height: 96vh; display: flex; flex-direction: column;
+}
+.qr-zoom-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 12px; background: rgba(255,255,255,.12); border-radius: 10px 10px 0 0;
+  color: #fff; font-size: 12px;
+}
+.qr-zoom-toolbar span { flex: 1; font-weight: 600; min-width: 120px; }
+.qr-zoom-toolbar button {
+  padding: 6px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px;
+  background: rgba(255,255,255,.1); color: #fff; font-size: 12px; cursor: pointer;
+}
+.qr-zoom-toolbar button:hover { background: rgba(255,255,255,.22); }
+.qr-zoom-toolbar button.primary { background: #1a73e8; border-color: #1a73e8; }
+.qr-zoom-viewport {
+  flex: 1; overflow: auto; background: #fff; display: flex;
+  align-items: center; justify-content: center; min-height: 50vh; padding: 20px;
+  border-radius: 0 0 10px 10px;
+}
+.qr-zoom-viewport img {
+  transform-origin: center center; transition: transform .15s ease;
+  max-width: none; width: auto; height: auto;
+  image-rendering: -webkit-optimize-contrast;
+}
+.qr-zoom-tip {
+  text-align: center; color: rgba(255,255,255,.75); font-size: 11px; margin-top: 10px;
+}
+.modal-login-qr-hint {
+  margin-top: 12px; font-size: 12px; color: #555; line-height: 1.55; text-align: left;
+  background: #fff; border: 1px solid #e8eaed; border-radius: 8px; padding: 10px 12px;
+}
+.modal-login-qr-hint strong { color: #e65100; }
+.qr-shot-warn {
+  margin: 0 0 10px; padding: 10px 12px; background: #fff8e1; border: 1px solid #ffe082;
+  border-radius: 8px; color: #e65100; font-size: 12px; line-height: 1.5;
+}
+.qr-history-panel {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid #e8eaed;
+}
+.qr-history-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; font-size: 12px; color: #666;
+}
+.qr-history-head strong { color: #333; font-size: 13px; }
+.qr-history-strip {
+  display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px;
+  scroll-snap-type: x mandatory;
+}
+.qr-history-item {
+  flex: 0 0 auto; width: 96px; cursor: pointer; scroll-snap-align: start;
+  border: 2px solid transparent; border-radius: 8px; padding: 4px;
+  background: #f8f9fb; transition: border-color .15s, box-shadow .15s;
+}
+.qr-history-item:hover { border-color: #c5d7f2; box-shadow: 0 2px 8px rgba(26,115,232,.12); }
+.qr-history-item.active { border-color: #1a73e8; background: #eef4fd; }
+.qr-history-item img {
+  display: block; width: 100%; height: 72px; object-fit: cover;
+  border-radius: 4px; background: #fff;
+}
+.qr-history-meta {
+  margin-top: 4px; font-size: 10px; color: #888; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.qr-history-empty {
+  font-size: 11px; color: #aaa; padding: 8px 0;
+}
+.modal-login-qr-footer {
+  padding: 10px 18px; border-top: 1px solid #f0f2f5;
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.modal-login-qr-footer button {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  border: 1px solid #d0d4dd; background: #fff; color: #555;
+}
+.modal-login-qr-header .close-btn {
+  border: none; background: #f0f2f5; width: 28px; height: 28px; border-radius: 6px;
+  cursor: pointer; font-size: 14px; color: #666; line-height: 1;
+}
+.modal-login-qr-header .close-btn:hover { background: #e4e7ed; }
+
+/* 执行次数 */
+.exec-count-input {
+  width: 48px; padding: 2px 6px; border: 1px solid #d0d4dd; border-radius: 4px;
+  font-size: 11px; text-align: center;
+}
+.exec-count-input:focus { border-color: #1a73e8; outline: none; }
+.exec-count-box { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.exec-current { color: #1a73e8; font-weight: 600; }
+.exec-current strong { font-size: 13px; min-width: 1em; display: inline-block; text-align: center; }
+.exec-current.running strong { color: #e65100; animation: exec-pulse 1s ease-in-out infinite; }
+@keyframes exec-pulse { 50% { opacity: .55; } }
+.exec-count-bar {
+  display: inline-block; height: 4px; width: 48px; background: #e8eaed; border-radius: 2px;
+  vertical-align: middle; overflow: hidden;
+}
+.exec-count-bar i { display: block; height: 100%; background: #1a73e8; border-radius: 2px; transition: width .3s; }
+.exec-count-bar.running i { background: #ff9800; }
+
+/* ===== 添加任务弹窗 ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 999; justify-content: center; align-items: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #fff; border-radius: 12px; padding: 20px; width: 480px; max-width: 92vw;
+  box-shadow: 0 8px 30px rgba(0,0,0,.15);
+}
+.modal-box .project-preview {
+  font-size: 11px; line-height: 1.5; color: #555;
+  background: #f5f8ff; border: 1px solid #d2e3fc; border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 10px; max-height: 160px; overflow-y: auto;
+}
+.modal-box .project-preview.empty { color: #999; background: #f5f6fa; border-color: #e8eaef; }
+.modal-box .project-preview .pv-title { font-weight: 600; color: #1a73e8; margin-bottom: 4px; }
+.modal-box .project-preview .pv-sub { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d2e3fc; }
+.modal-box .project-preview .pv-metrics { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; font-size: 10px; color: #666; }
+.task-project-tag {
+  display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 8px;
+  background: #e8f0fe; color: #1565c0; margin-right: 4px;
+}
+.task-tab-badge {
+  display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 8px;
+  background: #e8f5e9; color: #2e7d32; margin-right: 4px; font-variant-numeric: tabular-nums;
+}
+.task-tab-badge.full { background: #ffebee; color: #c62828; }
+.modal-box.modal-add-task {
+  width: 520px; max-height: 90vh; overflow-y: auto;
+}
+.modal-box .field-task-name input {
+  font-size: 13px; font-weight: 500; border-color: #1a73e8;
+  background: #f8fbff;
+}
+.modal-box h2 { font-size: 15px; margin-bottom: 14px; }
+.modal-box .field-task-name label::after {
+  content: ' *'; color: #c62828; font-weight: 600;
+}
+.modal-box .field { margin-bottom: 10px; }
+.modal-box .field label { display: block; font-size: 11px; color: #888; margin-bottom: 3px; }
+.modal-box .field select, .modal-box .field input {
+  width: 100%; padding: 6px 10px; border: 1px solid #d0d4dd; border-radius: 6px;
+  font-size: 12px;
+}
+.modal-box .field select:focus, .modal-box .field input:focus { border-color: #1a73e8; outline: none; }
+.modal-box .btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.modal-box .btn-row button {
+  padding: 6px 18px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.modal-box .btn-row .cancel { background: #f0f2f5; border: 1px solid #ddd; color: #555; }
+.modal-box .btn-row .cancel:hover { background: #e4e7ed; }
+.modal-box .btn-row .confirm { background: #1a73e8; border: none; color: #fff; }
+.modal-box .btn-row .confirm:hover { background: #1557b0; }
+
+/* Info grid */
+.info-grid {
+  display: grid; grid-template-columns: 72px 1fr; gap: 8px 14px; font-size: 12px;
+  padding: 4px 0;
+}
+.info-grid .key { color: var(--muted); font-size: 11px; }
+.info-grid .value { font-weight: 500; word-break: break-all; color: var(--text); }
+
+/* ===== 账号详情内页 ===== */
+.detail-section + .detail-section { border-top: 1px solid #f0f2f5; padding-top: 10px; margin-top: 10px; }
+.detail-section .sec-title { font-size: 11px; font-weight: 600; color: #555; margin-bottom: 6px; }
+
+/* 侧栏组件 */
+.metric-grid {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+}
+.metric-grid .metric-chip { flex: 1 1 calc(33.33% - 6px); min-width: 52px; }
+.metric-chip {
+  text-align: center; padding: 8px 4px; background: var(--surface-2);
+  border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
+.metric-chip .ico { font-size: 14px; display: block; margin-bottom: 2px; }
+.metric-chip .num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.metric-chip .lbl { font-size: 9px; color: var(--muted); margin-top: 2px; }
+.daily-total {
+  font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-total-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.alert-card {
+  padding: 12px 14px; border-radius: var(--radius-sm); border-left: 4px solid;
+  font-size: 12px; line-height: 1.5;
+}
+.alert-card.warn { background: #fff8e1; border-left-color: #ff9800; }
+.alert-card.danger { background: #ffebee; border-left-color: var(--danger); }
+.alert-card.ok { background: #e8f5e9; border-left-color: #43a047; text-align: center; }
+.alert-card .alert-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.alert-card .alert-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.health-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+  border-radius: var(--radius-pill); font-size: 11px; font-weight: 500;
+}
+.health-badge.healthy { background: #e8f5e9; color: var(--success); }
+.health-badge.cooling { background: #fff3e0; color: var(--warning); }
+.health-badge.blocked { background: #ffebee; color: var(--danger); }
+.health-badge.banned { background: #f3e5f5; color: #6a1b9a; }
+.health-badge.disabled { background: #f5f5f5; color: #757575; }
+.sidebar-link {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;
+  font-size: 11px; color: var(--primary); text-decoration: none; font-weight: 500;
+}
+.sidebar-link:hover { text-decoration: underline; }
+
+/* 本地执行器 */
+.local-runner-panel {
+  margin-bottom: 14px; padding: 12px 16px; border-radius: var(--radius-md);
+  border: 1px solid #c8e6c9; background: linear-gradient(135deg, #f1f8f4 0%, #fff 100%);
+  box-shadow: var(--shadow-sm);
+}
+.local-runner-panel.offline { border-color: #ffe082; background: linear-gradient(135deg, #fffde7 0%, #fff 100%); }
+.local-runner-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+.local-runner-head .title { font-size: 13px; font-weight: 600; }
+.local-runner-status {
+  font-size: 10px; padding: 2px 8px; border-radius: var(--radius-pill); font-weight: 600;
+}
+.local-runner-status.on { background: #e8f5e9; color: #2e7d32; }
+.local-runner-status.off { background: #fff3e0; color: #e65100; }
+.local-runner-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 8px; }
+.local-runner-cmd {
+  display: block; font-size: 10px; padding: 8px 10px; background: #1e1e1e; color: #e0e0e0;
+  border-radius: var(--radius-sm); overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+  margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.local-runner-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.local-runner-actions button {
+  padding: 5px 10px; font-size: 11px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); font-weight: 500;
+}
+.local-runner-actions button.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+.local-runner-actions button.primary:hover { background: #1b5e20; }
+
+.empty {
+  color: var(--muted); font-size: 12px; text-align: center; padding: 28px 16px;
+  line-height: 1.6;
+}
+.empty-icon { font-size: 28px; display: block; margin-bottom: 8px; opacity: .85; }
+.empty .empty-action {
+  margin-top: 12px; padding: 6px 16px; background: var(--primary); color: #fff;
+  border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px;
+  font-weight: 500;
+}
+.empty .empty-action:hover { background: var(--primary-hover); }
+.loading { text-align: center; padding: 24px; color: #bbb; }
+.loading::after {
+  content: ''; display: inline-block; width: 18px; height: 18px; margin-left: 8px;
+  border: 2px solid #e0e0e0; border-top-color: var(--primary); border-radius: 50%;
+  animation: spin .7s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: #2d2d2d; color: #fff; padding: 10px 22px; border-radius: var(--radius-pill);
+  font-size: 12px; z-index: 1000; opacity: 0; transition: opacity .25s, transform .25s;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  var p = location.pathname || '';
+  if (p.indexOf('account-center') === -1 && (p.indexOf('账号中心') !== -1 || p.endsWith('%E8%B4%A6%E5%8F%B7%E4%B8%AD%E5%BF%83.html'))) {
+    location.replace('/account-center.html' + location.search + location.hash);
+  }
+})();
+</script>
+
+<div class="page-shell">
+<header class="top-bar">
+  <div class="top-bar-brand">
+    <h1>账号中心</h1>
+    <p class="top-bar-desc">多账号管理 · 任务调度 · 运行监控</p>
+  </div>
+  <div class="top-actions">
+    <span class="update-pill" id="lastUpdate">同步中…</span>
+    <a class="btn-link accent-green" href="/账号日志.html">操作日志</a>
+    <a class="btn-link" href="/douyin-active-dm.html">主动私信</a>
+    <a class="btn-link" href="/batch-tasks.html">批量任务</a>
+    <a class="btn-link muted" href="/dashboard.html">返回看板</a>
+    <button type="button" class="btn-ghost" onclick="loadAll()">刷新</button>
+  </div>
+</header>
+
+<!-- 平台标签页 -->
+<div class="platform-tabs" id="platformTabs"></div>
+
+<!-- 总览 -->
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="local-runner-panel offline" id="localRunnerPanel" style="display:none;">
+  <div class="local-runner-head">
+    <span class="title">💻 本地任务执行器</span>
+    <span class="local-runner-status off" id="localRunnerBadge">未连接</span>
+  </div>
+  <div class="local-runner-desc" id="localRunnerDesc">
+    创建任务时选择「本地 Mac」，在本机终端运行下方命令后，任务会在你电脑的 Chrome 中执行。
+  </div>
+  <code class="local-runner-cmd" id="localRunnerCmd">bash ops/run-local-tasks.sh</code>
+  <div class="local-runner-actions">
+    <button type="button" class="primary" onclick="copyLocalRunnerCmd()">复制启动命令</button>
+    <button type="button" onclick="refreshLocalRunnerStatus()">检测状态</button>
+  </div>
+</div>
+
+<!-- 三列布局 -->
+<div class="row3">
+  <!-- 左：账号列表 -->
+  <div class="col-left">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="title">👥 账号列表</span>
+        <div class="panel-toolbar">
+          <button class="primary icon-only" onclick="showAddAccount()" title="添加账号">＋</button>
+        </div>
+      </div>
+      <div class="panel-content compact account-list-scroll" id="accountListContent">
+        <div class="loading">加载中</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中：选中账号的详情 + 任务 -->
+  <div class="col-mid">
+    <!-- 账号详情 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="title" id="detailTitle">📋 账号详情</span>
+        <div class="panel-toolbar" id="detailToolbar"></div>
+      </div>
+      <div class="panel-content" id="accountDetailContent">
+        <div class="empty">← 请选择一个账号</div>
+      </div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="title">⚡ 任务列表</span>
+        <div class="panel-toolbar" id="taskToolbar">
+          <a class="btn-link" href="/batch-tasks.html" style="margin-right:6px;">批量任务</a>
+          <a class="btn-link" id="douyinActiveDmEntry" href="/douyin-active-dm.html" style="display:none;margin-right:6px;">主动私信</a>
+          <button onclick="showAddTask()" class="primary">＋ 添加任务</button>
+        </div>
+      </div>
+      <div class="panel-content" id="taskListContent">
+        <div class="empty">← 请选择一个账号</div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- 右：冷却 + 今日统计 -->
+  <div class="col-right">
+    <div class="panel">
+      <div class="panel-header"><span class="title">⏳ 冷却状态</span></div>
+      <div class="panel-content" id="cooldownContent"><div class="empty">-</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="title">📊 今日操作统计</span></div>
+      <div class="panel-content" id="dailyStatsContent"><div class="empty">-</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="title">⚙️ 平台规则配置</span></div>
+      <div class="panel-content" id="ruleConfigContent"><div class="empty">-</div></div>
+    </div>
+  </div>
+</div>
+</div><!-- /.page-shell -->
+
+<!-- 弹窗：添加账号 -->
+<div class="modal-overlay" id="modalAddAccount">
+  <div class="modal-box">
+    <h2>➕ 添加账号</h2>
+    <div class="field"><label>平台</label><select id="addAccPlatform" onchange="syncAddAccIdLabel()"><option value="xiaohongshu">📱 小红书</option><option value="douyin">🎬 抖音</option><option value="pengyouquan">📸 朋友圈</option><option value="gongzhonghao">📢 公众号</option></select></div>
+    <div class="field"><label>昵称</label><input type="text" id="addAccNickname" placeholder="例如：主号"></div>
+    <div class="field"><label id="addAccIdLabel">平台账号 ID</label><input type="text" id="addAccId" placeholder="平台的用户 ID（可选）"></div>
+    <div class="field"><label>备注</label><input type="text" id="addAccDesc" placeholder="用途说明"></div>
+    <div class="btn-row">
+      <button class="cancel" onclick="hideModal('modalAddAccount')">取消</button>
+      <button class="confirm" onclick="doAddAccount()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：添加任务 -->
+<div class="modal-overlay" id="modalAddTask">
+  <div class="modal-box modal-add-task">
+    <h2>⚡ 添加任务</h2>
+    <div class="field field-task-name">
+      <label for="addTaskName">任务名称</label>
+      <input type="text" id="addTaskName" placeholder="例如：主号每日评论引流" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>运行环境</label>
+      <div class="runtime-choice">
+        <label><input type="radio" name="addTaskRuntime" id="addTaskRuntimeServer" value="server" checked onchange="updateAddTaskRuntimeHint()"> ☁️ 云服务器</label>
+        <label><input type="radio" name="addTaskRuntime" id="addTaskRuntimeLocal" value="local" onchange="updateAddTaskRuntimeHint()"> 💻 本地 Mac</label>
+      </div>
+      <div class="runtime-hint" id="addTaskRuntimeHint">在云服务器 Chrome 中执行；未登录时会显示二维码，每 30 秒检测一次登录状态。</div>
+    </div>
+    <div class="field"><label>任务类型</label>
+      <select id="addTaskType" onchange="onAddTaskTypeChange()"></select>
+    </div>
+    <div class="field"><label>关联项目</label>
+      <select id="addTaskProject" onchange="onAddTaskProjectChange()"></select>
+    </div>
+    <div class="field" id="addTaskSubTaskField" style="display:none;"><label>子任务（项目内）</label>
+      <select id="addTaskSubTask" onchange="renderAddTaskProjectPreview(); fillAddTaskNameIfEmpty();"></select>
+    </div>
+    <div id="addTaskProjectPreview" class="project-preview empty">选择项目后显示说明与评论引流等信息</div>
+    <div class="field" id="addTaskCountField">
+      <label>执行次数</label>
+      <input type="number" id="addTaskCount" value="1" min="1" placeholder="例如 10">
+    </div>
+    <div class="field" id="addTaskPublishField" style="display:none;">
+      <label>发表文案</label>
+      <div class="run-mode-compact" style="margin-top:0;">
+        <div class="run-mode-row" style="margin-bottom:6px;">
+          <label for="addTaskContentAngle">角度</label>
+          <select id="addTaskContentAngle" style="flex:1;padding:5px 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;">
+            <option value="A">A · 展示方案型</option>
+            <option value="B">B · 用户有解型</option>
+            <option value="C">C · 用户无解型</option>
+          </select>
+        </div>
+        <div class="run-mode-row" style="margin-bottom:6px;">
+          <label for="addTaskContentDate">文案日期</label>
+          <input type="date" id="addTaskContentDate" style="flex:1;padding:5px 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;">
+          <span class="run-mode-unit">留空=当天/最新</span>
+        </div>
+        <div class="run-mode-row">
+          <label for="addTaskContentGenId">内容任务ID</label>
+          <input type="text" id="addTaskContentGenId" placeholder="选填，如 xiaohongshu_20260517…" style="flex:1;padding:5px 8px;border:1px solid #ddd;border-radius:5px;font-size:12px;">
+        </div>
+        <p class="run-mode-panel-hint">从「内容生产」生成的 <code>小红书.md</code> 读取文案；无当日文件时自动触发生成。</p>
+      </div>
+    </div>
+    <div class="field" id="addTaskActiveHoursField" style="display:none;">
+      <label>生效时间段</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="time" id="addTaskActiveStart" value="09:00" style="flex:1;min-width:120px;padding:8px;border:1px solid #ddd;border-radius:6px;">
+        <span style="color:#666;">至</span>
+        <input type="time" id="addTaskActiveEnd" value="22:00" style="flex:1;min-width:120px;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      </div>
+      <div class="runtime-hint" style="margin-top:6px;">仅在此时段内轮询并自动回复；需点击「开始运行」后生效</div>
+    </div>
+    <div class="field" id="addTaskMaxRepliesField" style="display:none;">
+      <label>每轮最多回复</label>
+      <input type="number" id="addTaskMaxReplies" value="5" min="1" max="20" placeholder="例如 5">
+    </div>
+    <div class="field run-mode-field" id="addTaskRunModeField">
+      <span class="field-heading">运行方式</span>
+      <div class="run-mode-filter" role="tablist" aria-label="运行方式">
+        <input type="radio" name="addTaskRunMode" id="addTaskRunModeManual" value="manual" checked>
+        <input type="radio" name="addTaskRunMode" id="addTaskRunModeCron" value="cron">
+        <input type="radio" name="addTaskRunMode" id="addTaskRunModeHook" value="hook">
+        <button type="button" class="run-mode-filter-btn active" data-mode="manual" onclick="selectAddTaskRunMode('manual')">▶️ 手动</button>
+        <button type="button" class="run-mode-filter-btn" data-mode="cron" onclick="selectAddTaskRunMode('cron')">⏰ Cron</button>
+        <button type="button" class="run-mode-filter-btn" data-mode="hook" onclick="selectAddTaskRunMode('hook')">🔗 钩子</button>
+      </div>
+      <div class="run-mode-compact" id="addTaskRunModePanel">
+        <div id="runModePanelManual" class="run-mode-panel-section active">
+          <div id="runModeManualInterval" class="run-mode-row">
+            <label for="addTaskIntervalMin">重复间隔</label>
+            <input type="number" id="addTaskIntervalMin" value="60" min="1" max="10080" placeholder="60">
+            <span class="run-mode-unit">分钟 · 开启后生效</span>
+          </div>
+          <p id="runModeManualPassive" class="run-mode-panel-hint" style="display:none;">被动回复请点「开始运行」，无需间隔。</p>
+        </div>
+        <div id="runModePanelCron" class="run-mode-panel-section">
+          <div class="run-mode-row">
+            <label for="addTaskCron">Cron</label>
+            <input type="text" id="addTaskCron" value="0 9 * * *" placeholder="分 时 日 月 周" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="run-mode-cron-presets">
+            <button type="button" onclick="setAddTaskCronPreset('0 9 * * *')">9:00/天</button>
+            <button type="button" onclick="setAddTaskCronPreset('0 */2 * * *')">每2h</button>
+            <button type="button" onclick="setAddTaskCronPreset('30 8 * * 1-5')">工作日8:30</button>
+          </div>
+        </div>
+        <div id="runModePanelHook" class="run-mode-panel-section">
+          <p class="run-mode-panel-hint" style="margin:0;">生成 <code>hook_id</code>，POST <code>/api/centers/account/task/hook</code> 触发。</p>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>备注说明</label>
+      <input type="text" id="addTaskDesc" placeholder="选填">
+    </div>
+    <div style="font-size:11px;color:#888;background:#f5f6fa;padding:8px;border-radius:6px;" id="addTaskHint">
+      💡 添加后默认空闲；回复类任务需手动点「开始运行」，且仅在生效时间段内轮询
+    </div>
+    <div class="btn-row">
+      <button class="cancel" onclick="hideModal('modalAddTask')">取消</button>
+      <button class="confirm" onclick="doAddTask()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：任务详细日志 -->
+<div class="modal-overlay" id="modalTaskLog" onclick="if(event.target===this)closeTaskLogModal()">
+  <div class="modal-box modal-task-log">
+    <div class="modal-task-log-header">
+      <h2 id="modalTaskLogTitle">任务详细日志</h2>
+      <button type="button" class="close-btn" onclick="closeTaskLogModal()" title="关闭">✕</button>
+    </div>
+    <div class="modal-task-log-meta">
+      <div class="meta-left" id="modalTaskLogMeta"></div>
+      <span class="task-tab-badge" id="modalTaskLogTabBadge" style="display:none;" title="当前浏览器 Tab 数"></span>
+      <span class="task-log-live-badge" id="modalTaskLogLive" style="display:none;" title="任务执行中时自动拉取新日志">
+        <span class="live-dot"></span><span id="modalTaskLogLiveText">实时</span>
+      </span>
+    </div>
+    <div class="modal-task-log-toolbar">
+      <input type="search" id="taskLogSearch" placeholder="🔍 搜索日志内容…" oninput="onTaskLogFilterChange()">
+      <select id="taskLogLevelFilter" onchange="onTaskLogFilterChange()" title="级别">
+        <option value="all">全部级别</option>
+        <option value="info">信息</option>
+        <option value="warn">警告</option>
+        <option value="error">错误</option>
+      </select>
+      <select id="taskLogPhaseFilter" onchange="onTaskLogFilterChange()" title="阶段">
+        <option value="all">全部阶段</option>
+      </select>
+      <button type="button" class="tb-btn" id="taskLogOrderBtn" onclick="toggleTaskLogOrder()">⇅ 最新在上</button>
+      <button type="button" class="tb-btn tb-follow on" id="taskLogFollowBtn" onclick="toggleTaskLogFollow()" title="新日志出现时自动滚到最新">📌 跟随最新</button>
+      <button type="button" class="tb-btn" onclick="scrollTaskLogBottom()">⬇ 底部</button>
+      <div class="modal-task-log-count" id="modalTaskLogCount"></div>
+    </div>
+    <div class="modal-task-log-body-wrap">
+      <button type="button" class="task-log-new-banner" id="taskLogNewBanner" style="display:none;" onclick="jumpToLatestTaskLogs()"></button>
+      <div class="modal-task-log-body task-exec-log" id="modalTaskLogContent" onscroll="onTaskLogBodyScroll()">
+        <div class="empty">加载中…</div>
+      </div>
+    </div>
+    <div class="modal-task-log-footer">
+      <button type="button" onclick="refreshTaskLogs(true)">🔄 刷新</button>
+      <button type="button" class="primary" onclick="closeTaskLogModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：扫码登录（浏览器截图） -->
+<div class="modal-overlay" id="modalLoginQr" onclick="if(event.target===this)closeLoginQrModal()">
+  <div class="modal-box modal-login-qr">
+    <div class="modal-login-qr-header">
+      <h2 id="modalLoginQrTitle">📷 云服务器登录页</h2>
+      <button type="button" class="close-btn" onclick="closeLoginQrModal()" title="关闭">✕</button>
+    </div>
+    <div class="modal-login-qr-body" id="modalLoginQrBody">
+      <div class="qr-loading">正在截取浏览器登录页…</div>
+    </div>
+    <div class="modal-login-qr-footer">
+      <button type="button" onclick="openLoginQrFullscreen()">🔍 全屏放大扫码</button>
+      <button type="button" id="modalLoginQrRefreshBtn" onclick="retryLoginQrModal()">🔄 重新截图</button>
+      <button type="button" onclick="openLoginQrTaskLog()">📜 查看任务日志</button>
+      <button type="button" class="primary" onclick="closeLoginQrModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 二维码全屏放大 -->
+<div class="modal-overlay qr-zoom-overlay" id="modalQrZoom" onclick="if(event.target===this)closeQrZoom()">
+  <div class="qr-zoom-panel" onclick="event.stopPropagation()">
+    <div class="qr-zoom-toolbar">
+      <span id="qrZoomTitle">登录二维码</span>
+      <button type="button" onclick="qrZoomSetScale(1)">100%</button>
+      <button type="button" onclick="qrZoomSetScale(1.5)">150%</button>
+      <button type="button" onclick="qrZoomSetScale(2)">200%</button>
+      <button type="button" onclick="qrZoomSetScale(2.5)">250%</button>
+      <button type="button" class="primary" onclick="closeQrZoom()">✕ 关闭</button>
+    </div>
+    <div class="qr-zoom-viewport" id="qrZoomViewport">
+      <img id="qrZoomImg" src="" alt="登录二维码放大">
+    </div>
+    <div class="qr-zoom-tip">滚轮可缩放 · 按 Esc 关闭 · 用手机小红书 App 扫描屏幕</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastMsg"></div>
+
+<script>
+function $(id) { return document.getElementById(id); }
+
+async function fetchJSON(url, body, third) {
+  const opts = { headers: {'Content-Type':'application/json'} };
+  if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+  let timeoutMs = body ? 15000 : 8000;
+  let externalSignal = null;
+  if (typeof third === 'number') {
+    timeoutMs = third;
+  } else if (third && typeof third === 'object') {
+    if (third.timeoutMs != null) timeoutMs = third.timeoutMs;
+    externalSignal = third.signal || null;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  opts.signal = ctrl.signal;
+  if (externalSignal) {
+    externalSignal.addEventListener('abort', () => ctrl.abort(), { once: true });
+  }
+  try {
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+    return r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function toast(msg) {
+  const el = $('toastMsg');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function showModal(id) { $(id).classList.add('show'); }
+function hideModal(id) { $(id).classList.remove('show'); }
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  return iso.replace('T', ' ').slice(0, 19);
+}
+
+const PLAT_LABELS = {xiaohongshu:'📱 小红书',douyin:'🎬 抖音',pengyouquan:'📸 朋友圈',gongzhonghao:'📢 公众号'};
+const PLAT_ORDER = ['xiaohongshu','douyin','pengyouquan','gongzhonghao'];
+const TASK_LABELS = {comment:'💬 评论',reply:'↩️ 拉取通知',reply_comment:'💬 回复评论',reply_dm:'✉️ 回复私信',search:'🔍 搜索',like:'👍 点赞',collect:'⭐ 收藏',follow:'👤 关注',page_view:'👁️ 浏览',publish:'📝 发表',active_dm_scan:'主动私信扫描',active_dm_send:'主动私信发送'};
+const TASK_CLASSES = {comment:'type-comment',reply:'type-reply',reply_comment:'type-reply_comment',reply_dm:'type-reply_dm',search:'type-search',like:'type-like',collect:'type-collect',follow:'type-follow',page_view:'type-page_view',publish:'type-search',active_dm_scan:'type-search',active_dm_send:'type-reply_dm'};
+/** 各平台「添加任务」可选类型（点赞/关注等请用批量任务页） */
+const PLATFORM_TASK_TYPES = {
+  xiaohongshu: ['comment', 'reply_comment', 'reply_dm', 'publish'],
+  douyin: ['comment', 'reply_comment', 'reply_dm', 'publish'],
+  pengyouquan: ['comment', 'publish'],
+  gongzhonghao: ['comment', 'publish'],
+};
+const DEFAULT_TASK_TYPES = ['comment', 'reply_comment', 'reply_dm', 'publish'];
+const RUN_MODE_LABELS = { manual: '▶️ 手动', cron: '⏰ Cron', hook: '🔗 钩子', scheduled: '▶️ 手动' };
+
+function getRunMode(task) {
+  const m = task.run_mode || (task.config && task.config.run_mode) || 'manual';
+  return m === 'scheduled' ? 'manual' : m;
+}
+
+function getTaskCronExpr(task) {
+  return (task.schedule && task.schedule.cron) || '';
+}
+
+function getTaskHookId(task) {
+  return (task.config && task.config.hook_id) || '';
+}
+
+function getSelectedAddTaskRunMode() {
+  const el = document.querySelector('input[name="addTaskRunMode"]:checked');
+  return el ? el.value : 'manual';
+}
+
+function setAddTaskCronPreset(expr) {
+  const input = $('addTaskCron');
+  if (input) input.value = expr;
+}
+
+function selectAddTaskRunMode(mode) {
+  const radio = document.querySelector(`input[name="addTaskRunMode"][value="${mode}"]`);
+  if (radio) radio.checked = true;
+  updateAddTaskRunMode();
+}
+
+function updateAddTaskRunMode() {
+  const mode = getSelectedAddTaskRunMode();
+  document.querySelectorAll('.run-mode-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+  });
+  const panels = { manual: $('runModePanelManual'), cron: $('runModePanelCron'), hook: $('runModePanelHook') };
+  Object.keys(panels).forEach(k => {
+    if (panels[k]) panels[k].classList.toggle('active', k === mode);
+  });
+  const type = $('addTaskType').value;
+  const passive = isPassivePollTask(type);
+  const manualInterval = $('runModeManualInterval');
+  const manualPassive = $('runModeManualPassive');
+  if (mode === 'manual') {
+    if (manualInterval) manualInterval.style.display = passive ? 'none' : '';
+    if (manualPassive) manualPassive.style.display = passive ? '' : 'none';
+  }
+  const hint = $('addTaskHint');
+  if (hint) {
+    hint.textContent = passive && mode !== 'cron'
+      ? '💡 添加后默认空闲；点「开始运行」后在生效时段内轮询'
+      : '💡 添加后可在任务卡片开启、调整或查看日志';
+  }
+}
+
+async function copyTaskHook(tid) {
+  const tasks = (currentAccount && currentAccount.tasks) || {};
+  const t = tasks[tid];
+  if (!t) { toast('任务不存在'); return; }
+  try {
+    const r = await fetchJSON('/api/centers/account/task/hook/info', {
+      platform: currentPlatform,
+      account_id: currentAccountId,
+      task_id: tid,
+    });
+    const hookId = (r.hook_id || getTaskHookId(t) || '').trim();
+    const body = JSON.stringify({
+      hook_id: hookId,
+      platform: currentPlatform,
+      account_id: currentAccountId,
+      task_id: tid,
+      payload: { action: 'run' },
+    }, null, 2);
+    await navigator.clipboard.writeText(body);
+    toast('✅ 已复制钩子调用示例');
+  } catch (e) {
+    toast('复制失败: ' + e.message);
+  }
+}
+
+function getAllowedTaskTypes(platform) {
+  return PLATFORM_TASK_TYPES[platform] || DEFAULT_TASK_TYPES;
+}
+
+function fillAddTaskTypeSelect() {
+  const sel = $('addTaskType');
+  if (!sel) return;
+  const allowed = getAllowedTaskTypes(currentPlatform);
+  const prev = sel.value;
+  sel.innerHTML = allowed.map(t => {
+    const label = TASK_LABELS[t] || t;
+    return `<option value="${t}">${label}</option>`;
+  }).join('');
+  if (allowed.includes(prev)) sel.value = prev;
+  else sel.value = allowed[0] || 'comment';
+}
+let taskRunningMap = {};
+let taskLogsByTask = {};
+let taskLogsFlat = [];
+let taskLogSince = {};
+let taskLogRenderedCount = {};
+let taskLogRenderedKeys = {};
+let taskLogFetchInFlight = false;
+let taskLogFetchQueued = false;
+let taskLogFetchAbort = null;
+let taskLogPhaseOptionsKey = '';
+let lastAccountPollAt = 0;
+let lastLogPollAt = 0;
+let taskLogLiveFollow = true;
+let taskLogLivePaused = false;
+let taskLogPendingNew = 0;
+let taskLogLastFetchAt = 0;
+let focusedTaskLogId = null;
+let pendingTaskLogId = null;
+let pendingAccountId = null;
+let taskLogFilter = { q: '', level: 'all', phase: 'all', order: 'desc' };
+
+const LOG_PHASE_LABELS = {
+  toggle: '开关', skip: '跳过', queued: '排队', start: '开始',
+  stop: '停止', done: '完成', failed: '失败', browser: '浏览器', login: '登录', qr: '扫码登录',
+};
+const RUNTIME_LABELS = { server: '☁️ 云服务器', local: '💻 本地 Mac' };
+
+let currentPlatform = 'xiaohongshu';
+let currentAccountId = null;
+let globalData = {};
+let projectsData = { projects: [] };
+
+/** 拉取账号数据 */
+async function loadAccountData() {
+  try {
+    const data = await fetchJSON('/api/centers/account');
+    if (data && data.error) throw new Error(data.error);
+    globalData = data;
+    return true;
+  } catch (e) {
+    console.error('loadAccountData failed', e);
+    return false;
+  }
+}
+
+function isAccountListLoading() {
+  const el = $('accountListContent');
+  if (!el) return true;
+  const t = (el.textContent || '').trim();
+  return t.includes('加载中');
+}
+
+function ensureCurrentAccountSelected() {
+  if (currentAccountId && getCurrentAccount()) return;
+  currentAccountId = getFirstAccount();
+}
+
+function countLocalTasksGlobal() {
+  let n = 0;
+  PLAT_ORDER.forEach(name => {
+    const p = globalData[name] || {};
+    Object.values(p.accounts || {}).forEach(acc => {
+      Object.values(acc.tasks || {}).forEach(t => {
+        if ((t.config || {}).runtime === 'local') n++;
+      });
+    });
+  });
+  return n;
+}
+
+async function refreshLocalRunnerStatus() {
+  const panel = $('localRunnerPanel');
+  if (!panel) return;
+  const n = countLocalTasksGlobal();
+  if (!n) {
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = '';
+  const badge = $('localRunnerBadge');
+  const desc = $('localRunnerDesc');
+  try {
+    const r = await fetchJSON('/api/centers/local/status', null, 8000);
+    const online = !!(r.runner && r.runner.online);
+    panel.classList.toggle('offline', !online);
+    badge.textContent = online ? '运行中' : '未启动';
+    badge.className = 'local-runner-status ' + (online ? 'on' : 'off');
+    desc.textContent = online
+      ? `本地执行器已连接，共 ${n} 个本地任务，正在本机 Chrome 调度。`
+      : `共 ${n} 个本地任务。请在 Mac 终端进入项目目录后执行下方命令，并在任务上点「开始运行」。`;
+  } catch (_) {
+    panel.classList.add('offline');
+    badge.textContent = '未启动';
+    badge.className = 'local-runner-status off';
+    desc.textContent = `共 ${n} 个本地任务。请在 Mac 终端执行下方命令启动本地执行器。`;
+  }
+}
+
+function copyLocalRunnerCmd() {
+  const cmd = ($('localRunnerCmd') && $('localRunnerCmd').textContent) || 'bash ops/run-local-tasks.sh';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cmd).then(() => toast('已复制启动命令')).catch(() => toast('请手动复制: ' + cmd));
+  } else {
+    toast('请手动复制: ' + cmd);
+  }
+}
+
+function renderDashboardPanels(opts) {
+  opts = opts || {};
+  renderTabs();
+  renderStatsBar();
+  refreshLocalRunnerStatus();
+  renderRuleConfig();
+  ensureCurrentAccountSelected();
+  renderAccountList();
+  if (currentAccountId) {
+    renderDetail();
+    if (opts.includeTasks !== false && !isTaskLogModalOpen()) renderTasks();
+    renderCooldown();
+    renderDailyStats();
+  } else {
+    $('cooldownContent').innerHTML = '<div class="empty">-</div>';
+    $('dailyStatsContent').innerHTML = '<div class="empty">-</div>';
+  }
+}
+
+function applyTaskEnabled(taskId, enabled) {
+  const acc = getCurrentAccount();
+  if (acc && acc.tasks && acc.tasks[taskId]) {
+    acc.tasks[taskId].enabled = !!enabled;
+    if (isPassivePollTask(acc.tasks[taskId].type)) {
+      acc.tasks[taskId].run_state = enabled ? 'running' : 'paused';
+    }
+  }
+}
+
+function applyTaskRunState(taskId, runState) {
+  const acc = getCurrentAccount();
+  if (acc && acc.tasks && acc.tasks[taskId]) {
+    acc.tasks[taskId].run_state = runState;
+    acc.tasks[taskId].enabled = (runState === 'running' || runState === 'scheduled');
+  }
+}
+
+const TASK_RUN_STATE_LABELS = {
+  idle: '⚪ 空闲',
+  running: '🟢 运行中',
+  paused: '⏸️ 已暂停',
+  scheduled: '⏰ 定时待命',
+};
+
+function taskRunStateLabel(state) {
+  return TASK_RUN_STATE_LABELS[state] || state || TASK_RUN_STATE_LABELS.idle;
+}
+
+/** 日志里出现自动关闭时，同步本地 enabled 并刷新任务卡片 */
+function syncTaskStateFromLogs(logs) {
+  let changed = false;
+  (logs || []).forEach(l => {
+    const tid = l.task_id;
+    if (!tid) return;
+    const msg = l.message || '';
+    if (/自动关闭|任务已关闭|停止运行|已暂停/.test(msg)) {
+      const acc = getCurrentAccount();
+      if (acc && acc.tasks && acc.tasks[tid]) {
+        if (isPassivePollTask(acc.tasks[tid].type)) {
+          if (acc.tasks[tid].run_state === 'running') {
+            applyTaskRunState(tid, 'paused');
+            changed = true;
+          }
+        } else if (acc.tasks[tid].enabled) {
+          applyTaskEnabled(tid, false);
+          changed = true;
+        }
+      }
+    }
+  });
+  if (changed) {
+    updateTaskCardsLightweight();
+    renderStatsBar();
+  }
+}
+
+const ACCOUNT_PLAT_TO_PROJECT_PLAT = {
+  xiaohongshu: ['xiaohongshu'],
+  douyin: ['douyin'],
+  pengyouquan: ['wechat-moment', 'pengyouquan'],
+  gongzhonghao: ['wechat-official', 'gongzhonghao'],
+};
+const TASK_TYPE_TO_SUB_IDS = {
+  comment: ['comment_ops', 'comment'],
+  reply: ['comment_ops', 'reply'],
+  reply_comment: ['comment_ops', 'reply'],
+  reply_dm: ['comment_ops', 'reply'],
+  search: ['acquisition', 'comment_ops', 'search'],
+  like: ['comment_ops'],
+  collect: ['comment_ops'],
+  follow: ['comment_ops'],
+  page_view: ['acquisition', 'realtime_dashboard'],
+  publish: ['copywriting', 'publish'],
+};
+const CONTENT_ANGLE_LABELS = { A: 'A方案', B: 'B有解', C: 'C无解' };
+const DEFAULT_PROJECT_BY_TYPE = {
+  comment: 'comment-ops',
+  reply: 'comment-ops',
+  reply_comment: 'comment-ops',
+  reply_dm: 'comment-ops',
+  search: 'central-ac',
+  publish: 'content-creation',
+};
+
+function isPassivePollTask(type) {
+  return type === 'reply_comment' || type === 'reply_dm';
+}
+
+function isReplyTask(type) {
+  return type === 'reply' || type === 'reply_comment' || type === 'reply_dm';
+}
+
+function formatActiveHours(config) {
+  const h = (config && config.active_hours) || {};
+  if (h.start && h.end) return h.start + '–' + h.end;
+  return '09:00–22:00';
+}
+
+function updateAddTaskFieldsForType() {
+  const type = $('addTaskType').value;
+  const reply = isReplyTask(type);
+  const passive = isPassivePollTask(type);
+  const isPublish = type === 'publish';
+  const countField = $('addTaskCountField');
+  const publishField = $('addTaskPublishField');
+  const hoursField = $('addTaskActiveHoursField');
+  const maxField = $('addTaskMaxRepliesField');
+  const hint = $('addTaskHint');
+  if (countField) countField.style.display = (reply || isPublish) ? 'none' : '';
+  if (publishField) publishField.style.display = isPublish ? '' : 'none';
+  if (hoursField) hoursField.style.display = reply ? '' : 'none';
+  if (maxField) maxField.style.display = passive ? '' : 'none';
+  if (hint && isPublish) {
+    hint.textContent = '💡 发表将使用「内容生产」生成的小红书文案（默认角度 A），请先确保已生成或留空自动触发生成';
+  }
+  updateAddTaskRunMode();
+}
+
+function passivePollIntervalSec(task) {
+  const cfg = task.config || {};
+  const sch = task.schedule || {};
+  const raw = cfg.poll_interval_seconds != null ? cfg.poll_interval_seconds : (sch.every != null ? sch.every : 60);
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) && n >= 15 ? Math.min(n, 3600) : 60;
+}
+
+function formatPollIntervalLabel(sec) {
+  if (sec < 60) return sec + '秒/次';
+  if (sec % 60 === 0) return (sec / 60) + '分钟/次';
+  return sec + '秒/次';
+}
+
+function projectMatchesPlatform(proj) {
+  const aliases = ACCOUNT_PLAT_TO_PROJECT_PLAT[currentPlatform] || [currentPlatform];
+  return (proj.platforms || []).some(pl => aliases.includes(pl));
+}
+
+function projectsForCurrentPlatform() {
+  const all = projectsData.projects || [];
+  const matched = all.filter(projectMatchesPlatform);
+  return matched.length ? matched : all;
+}
+
+function getProjectById(pid) {
+  return (projectsData.projects || []).find(p => p.id === pid);
+}
+
+function cnProjectStatus(s) {
+  return ({planning:'规划中',running:'进行中',paused:'已暂停',completed:'已完成',archived:'已归档'})[s] || s;
+}
+
+function fillAddTaskProjectSelect() {
+  const sel = $('addTaskProject');
+  const list = projectsForCurrentPlatform();
+  let html = '<option value="">— 不关联项目 —</option>';
+  list.forEach(p => {
+    html += `<option value="${p.id}">${p.name}</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+function fillAddTaskSubTaskSelect(proj) {
+  const field = $('addTaskSubTaskField');
+  const sel = $('addTaskSubTask');
+  const subTasks = proj ? (proj.sub_tasks || []) : [];
+  const type = $('addTaskType').value;
+  const preferIds = TASK_TYPE_TO_SUB_IDS[type] || [];
+  const filtered = subTasks.filter(st => !preferIds.length || preferIds.includes(st.id));
+  const shown = filtered.length ? filtered : subTasks;
+  if (!shown.length) {
+    field.style.display = 'none';
+    sel.innerHTML = '';
+    return;
+  }
+  field.style.display = 'block';
+  let html = '<option value="">— 不指定子任务 —</option>';
+  shown.forEach(st => {
+    html += `<option value="${st.id}">${st.name}</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+function renderAddTaskProjectPreview() {
+  const box = $('addTaskProjectPreview');
+  const pid = $('addTaskProject').value;
+  if (!pid) {
+    box.className = 'project-preview empty';
+    box.innerHTML = '选择项目后显示说明与评论引流等信息';
+    return;
+  }
+  const proj = getProjectById(pid);
+  if (!proj) {
+    box.className = 'project-preview empty';
+    box.innerHTML = '项目不存在';
+    return;
+  }
+  const subId = $('addTaskSubTask').value;
+  const sub = (proj.sub_tasks || []).find(s => s.id === subId);
+  let html = `<div class="pv-title">📋 ${proj.name} <span style="font-weight:400;color:#888;">(${cnProjectStatus(proj.status)})</span></div>`;
+  if (proj.description) html += `<div>${proj.description}</div>`;
+  if (sub) {
+    html += `<div class="pv-sub"><strong>子任务 · ${sub.name}</strong>`;
+    if (sub.script) html += `<br><span style="color:#888;">脚本：</span><code style="font-size:10px;">${sub.script}</code>`;
+    html += `</div>`;
+  } else if (proj.sub_tasks && proj.sub_tasks.length) {
+    html += `<div class="pv-sub"><strong>子任务：</strong> ${proj.sub_tasks.map(s => s.name).join(' · ')}</div>`;
+  }
+  const metrics = proj.metrics || {};
+  const mk = Object.keys(metrics);
+  if (mk.length) {
+    html += '<div class="pv-metrics">' + mk.map(k => `<span>${k} ${metrics[k]}</span>`).join('') + '</div>';
+  }
+  if (proj.blockers) html += `<div style="margin-top:6px;color:#c62828;">⚠️ ${proj.blockers}</div>`;
+  if (proj.notes) html += `<div style="margin-top:4px;color:#888;">📝 ${proj.notes}</div>`;
+  box.className = 'project-preview';
+  box.innerHTML = html;
+}
+
+function onAddTaskProjectChange() {
+  const proj = getProjectById($('addTaskProject').value);
+  fillAddTaskSubTaskSelect(proj);
+  const type = $('addTaskType').value;
+  const preferIds = TASK_TYPE_TO_SUB_IDS[type] || [];
+  if (proj && preferIds.length) {
+    const match = (proj.sub_tasks || []).find(s => preferIds.includes(s.id));
+    if (match) $('addTaskSubTask').value = match.id;
+  }
+  renderAddTaskProjectPreview();
+  fillAddTaskNameIfEmpty();
+}
+
+function onAddTaskTypeChange() {
+  const type = $('addTaskType').value;
+  const defPid = DEFAULT_PROJECT_BY_TYPE[type];
+  if (defPid && getProjectById(defPid) && projectMatchesPlatform(getProjectById(defPid))) {
+    $('addTaskProject').value = defPid;
+  }
+  if (!isReplyTask(type)) {
+    $('addTaskCount').placeholder = '例如 10';
+  }
+  updateAddTaskFieldsForType();
+  onAddTaskProjectChange();
+  fillAddTaskNameIfEmpty();
+}
+
+async function refreshTaskLogs(showToast, opts) {
+  opts = opts || {};
+  if (!currentAccountId) {
+    taskLogsByTask = {};
+    taskLogsFlat = [];
+    taskLogSince = {};
+    taskLogRenderedCount = {};
+    taskLogRenderedKeys = {};
+    return;
+  }
+  if (taskLogFetchInFlight) {
+    taskLogFetchQueued = { showToast: !!showToast, opts: { ...opts } };
+    if (taskLogFetchAbort) {
+      try { taskLogFetchAbort.abort(); } catch (_) {}
+    }
+    return;
+  }
+  taskLogFetchInFlight = true;
+  if (taskLogFetchAbort) {
+    try { taskLogFetchAbort.abort(); } catch (_) {}
+  }
+  taskLogFetchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const signal = taskLogFetchAbort ? taskLogFetchAbort.signal : undefined;
+  try {
+    const incremental = !showToast && opts.incremental !== false;
+    const limit = incremental
+      ? (focusedTaskLogId ? 120 : 40)
+      : (focusedTaskLogId ? 300 : 100);
+    const tid = focusedTaskLogId;
+    let q = `?platform=${encodeURIComponent(currentPlatform)}&account_id=${encodeURIComponent(currentAccountId)}&limit=${limit}`;
+    if (tid) q += `&task_id=${encodeURIComponent(tid)}`;
+    const hadSince = !!(tid && incremental && taskLogSince[tid]);
+    if (hadSince) {
+      q += `&since=${encodeURIComponent(taskLogSince[tid])}`;
+    }
+    const res = await fetchJSON('/api/centers/account/task/logs' + q, null, {
+      signal,
+      timeoutMs: incremental ? 6000 : 12000,
+    });
+    const logs = res.logs || [];
+    const isIncrementalResponse = !!res.incremental || hadSince;
+
+    if (tid) {
+      if (isIncrementalResponse) {
+        if (logs.length) {
+          mergeTaskLogs(tid, logs);
+          syncTaskStateFromLogs(logs);
+        } else if (!hadSince) {
+          taskLogsByTask[tid] = [];
+          taskLogRenderedCount[tid] = 0;
+          taskLogRenderedKeys[tid] = new Set();
+        }
+      } else {
+        taskLogsByTask[tid] = sortLogsAsc(logs);
+        taskLogRenderedCount[tid] = 0;
+        taskLogRenderedKeys[tid] = new Set();
+      }
+      updateTaskLogCursor(tid);
+      taskLogsFlat = taskLogsByTask[tid] || [];
+      if (tid && logs.length) taskLogLastFetchAt = Date.now();
+      renderTaskLogModal({
+        appendOnly: isIncrementalResponse && !hasActiveLogFilter(),
+      });
+      updateTaskLogLiveBadge();
+    } else {
+      taskLogsFlat = logs;
+      taskLogsByTask = {};
+      sortLogsAsc(logs).forEach(l => {
+        const lt = l.task_id || '_';
+        if (!taskLogsByTask[lt]) taskLogsByTask[lt] = [];
+        taskLogsByTask[lt].push(l);
+      });
+      Object.keys(taskLogsByTask).forEach(updateTaskLogCursor);
+      renderTasks();
+    }
+
+    if (showToast) toast('📜 日志已刷新');
+  } catch (e) {
+    if (e && (e.name === 'AbortError' || String(e.message || '').includes('abort'))) {
+      return;
+    }
+    if (showToast) toast('日志加载失败: ' + e.message);
+  } finally {
+    taskLogFetchInFlight = false;
+    taskLogFetchAbort = null;
+    if (taskLogFetchQueued) {
+      const queued = taskLogFetchQueued;
+      taskLogFetchQueued = false;
+      refreshTaskLogs(queued.showToast, queued.opts);
+    }
+  }
+}
+
+function sortLogsAsc(logs) {
+  return [...(logs || [])].sort((a, b) => (a.ts || '').localeCompare(b.ts || ''));
+}
+
+function logEntryKey(l) {
+  return `${l.ts || ''}|${l.phase || ''}|${l.message || ''}`;
+}
+
+function mergeTaskLogs(taskId, newLogs) {
+  const existing = taskLogsByTask[taskId] || [];
+  const seen = new Set(existing.map(logEntryKey));
+  sortLogsAsc(newLogs).forEach(l => {
+    const k = logEntryKey(l);
+    if (!seen.has(k)) {
+      existing.push(l);
+      seen.add(k);
+    }
+  });
+  taskLogsByTask[taskId] = existing;
+}
+
+function updateTaskLogCursor(taskId) {
+  const logs = taskLogsByTask[taskId] || [];
+  if (!logs.length) return;
+  const last = logs[logs.length - 1];
+  if (last && last.ts) taskLogSince[taskId] = last.ts;
+}
+
+function hasRunningTasksOnAccount() {
+  return Object.keys(taskRunningMap || {}).length > 0;
+}
+
+function isFocusedTaskRunning() {
+  return !!(focusedTaskLogId && taskRunningMap && taskRunningMap[focusedTaskLogId]);
+}
+
+function shouldPollFocusedTaskLog() {
+  return isTaskLogModalOpen() && isFocusedTaskRunning();
+}
+
+function shouldFastLogPoll() {
+  return shouldPollFocusedTaskLog() || hasRunningTasksOnAccount();
+}
+
+function getTaskLogPollInterval() {
+  if (shouldPollFocusedTaskLog()) return 900;
+  if (hasRunningTasksOnAccount()) return 1200;
+  return 0;
+}
+
+function isTaskLogAtLatest() {
+  const el = $('modalTaskLogContent');
+  if (!el) return true;
+  if (taskLogFilter.order === 'desc') return el.scrollTop < 72;
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 72;
+}
+
+function updateTaskLogNewBanner() {
+  const banner = $('taskLogNewBanner');
+  if (!banner) return;
+  if (!taskLogPendingNew || taskLogPendingNew <= 0 || isTaskLogAtLatest()) {
+    banner.style.display = 'none';
+    taskLogPendingNew = 0;
+    return;
+  }
+  banner.style.display = 'block';
+  banner.textContent = (taskLogFilter.order === 'desc' ? '↑ ' : '↓ ') +
+    taskLogPendingNew + ' 条新日志 · 点击查看';
+}
+
+function onTaskLogBodyScroll() {
+  if (isTaskLogAtLatest()) {
+    taskLogPendingNew = 0;
+    taskLogLivePaused = false;
+    updateTaskLogNewBanner();
+  } else if (isFocusedTaskRunning() && taskLogLiveFollow) {
+    taskLogLivePaused = true;
+  }
+  updateTaskLogLiveBadge();
+}
+
+function toggleTaskLogFollow() {
+  taskLogLiveFollow = !taskLogLiveFollow;
+  taskLogLivePaused = !taskLogLiveFollow;
+  const btn = $('taskLogFollowBtn');
+  if (btn) {
+    btn.classList.toggle('on', taskLogLiveFollow);
+    btn.textContent = taskLogLiveFollow ? '📌 跟随最新' : '📌 已暂停跟随';
+  }
+  if (taskLogLiveFollow) jumpToLatestTaskLogs();
+  updateTaskLogLiveBadge();
+}
+
+function jumpToLatestTaskLogs() {
+  const el = $('modalTaskLogContent');
+  if (!el) return;
+  taskLogPendingNew = 0;
+  taskLogLivePaused = false;
+  updateTaskLogNewBanner();
+  if (taskLogFilter.order === 'desc') el.scrollTop = 0;
+  else el.scrollTop = el.scrollHeight;
+  updateTaskLogLiveBadge();
+}
+
+function updateTaskLogLiveBadge() {
+  const liveEl = $('modalTaskLogLive');
+  const textEl = $('modalTaskLogLiveText');
+  if (!liveEl) return;
+  const open = isTaskLogModalOpen();
+  const running = open && isFocusedTaskRunning();
+  const followOn = taskLogLiveFollow && !taskLogLivePaused;
+
+  if (!open) {
+    liveEl.style.display = 'none';
+    updateTaskLogTabBadge();
+    return;
+  }
+
+  liveEl.style.display = 'inline-flex';
+  liveEl.classList.remove('on', 'idle', 'paused');
+
+  if (running && followOn) {
+    liveEl.classList.add('on');
+    const sec = taskLogLastFetchAt ? Math.max(0, Math.round((Date.now() - taskLogLastFetchAt) / 1000)) : 0;
+    if (textEl) textEl.textContent = sec <= 1 ? '实时更新' : '实时 · ' + sec + '秒前';
+  } else if (running && !followOn) {
+    liveEl.classList.add('paused');
+    if (textEl) textEl.textContent = '已暂停跟随';
+  } else {
+    liveEl.classList.add('idle');
+    if (textEl) textEl.textContent = '历史日志';
+    liveEl.title = '任务未在执行；点「刷新」获取最新记录';
+  }
+  updateTaskLogTabBadge();
+}
+
+function updateTaskLogTabBadge(runningInfo) {
+  const badge = $('modalTaskLogTabBadge');
+  if (!badge) return;
+  const tid = focusedTaskLogId;
+  const r = runningInfo || (tid ? taskRunningMap[tid] : null);
+  if (!r || !isTaskLogModalOpen()) {
+    badge.style.display = 'none';
+    return;
+  }
+  const count = r.tab_count != null ? r.tab_count : 0;
+  const max = r.tab_max != null ? r.tab_max : 4;
+  badge.textContent = '🗂️ Tab ' + count + '/' + max;
+  badge.classList.toggle('full', count >= max);
+  badge.style.display = 'inline-block';
+}
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightLogText(text, q) {
+  const safe = escapeHtml(text);
+  if (!q) return safe;
+  try {
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  } catch (_) {
+    return safe;
+  }
+}
+
+function fillTaskLogPhaseOptions(logs) {
+  const sel = $('taskLogPhaseFilter');
+  if (!sel) return;
+  const phases = new Set();
+  (logs || []).forEach(l => { if (l.phase) phases.add(l.phase); });
+  const key = Array.from(phases).sort().join(',');
+  if (key === taskLogPhaseOptionsKey && sel.options.length > 1) return;
+  taskLogPhaseOptionsKey = key;
+  const cur = sel.value || 'all';
+  let html = '<option value="all">全部阶段</option>';
+  Array.from(phases).sort().forEach(ph => {
+    const label = LOG_PHASE_LABELS[ph] || ph;
+    html += `<option value="${ph}">${label}</option>`;
+  });
+  sel.innerHTML = html;
+  if (cur !== 'all' && phases.has(cur)) sel.value = cur;
+}
+
+function readTaskLogFilterFromUI() {
+  taskLogFilter.q = ($('taskLogSearch')?.value || '').trim();
+  taskLogFilter.level = $('taskLogLevelFilter')?.value || 'all';
+  taskLogFilter.phase = $('taskLogPhaseFilter')?.value || 'all';
+}
+
+function getFilteredTaskLogs(logs) {
+  readTaskLogFilterFromUI();
+  let list = [...(logs || [])];
+  const q = taskLogFilter.q.toLowerCase();
+  if (taskLogFilter.level !== 'all') {
+    list = list.filter(l => (l.level || 'info') === taskLogFilter.level);
+  }
+  if (taskLogFilter.phase !== 'all') {
+    list = list.filter(l => (l.phase || '') === taskLogFilter.phase);
+  }
+  if (q) {
+    list = list.filter(l => {
+      const blob = [l.message, l.phase, l.level, JSON.stringify(l.extra || {})].join(' ').toLowerCase();
+      return blob.includes(q);
+    });
+  }
+  if (taskLogFilter.order === 'desc') list.reverse();
+  return list;
+}
+
+function onTaskLogFilterChange() {
+  if (focusedTaskLogId) {
+    taskLogRenderedCount[focusedTaskLogId] = 0;
+    taskLogRenderedKeys[focusedTaskLogId] = new Set();
+  }
+  renderTaskLogModal({ forceFull: true });
+}
+
+function toggleTaskLogOrder() {
+  taskLogFilter.order = taskLogFilter.order === 'desc' ? 'asc' : 'desc';
+  const btn = $('taskLogOrderBtn');
+  if (btn) {
+    btn.textContent = taskLogFilter.order === 'desc' ? '⇅ 最新在上' : '⇅ 时间正序';
+    btn.classList.toggle('active', taskLogFilter.order === 'desc');
+  }
+  onTaskLogFilterChange();
+}
+
+function scrollTaskLogBottom() {
+  const el = $('modalTaskLogContent');
+  if (!el) return;
+  if (taskLogFilter.order === 'desc') el.scrollTop = el.scrollHeight;
+  else el.scrollTop = 0;
+}
+
+function syncTaskLogFollowBtn() {
+  const btn = $('taskLogFollowBtn');
+  if (!btn) return;
+  btn.classList.toggle('on', taskLogLiveFollow);
+  btn.textContent = taskLogLiveFollow ? '📌 跟随最新' : '📌 已暂停跟随';
+}
+
+function resetTaskLogFilters() {
+  taskLogFilter = { q: '', level: 'all', phase: 'all', order: 'desc' };
+  if ($('taskLogSearch')) $('taskLogSearch').value = '';
+  if ($('taskLogLevelFilter')) $('taskLogLevelFilter').value = 'all';
+  if ($('taskLogPhaseFilter')) $('taskLogPhaseFilter').value = 'all';
+  const btn = $('taskLogOrderBtn');
+  if (btn) { btn.textContent = '⇅ 最新在上'; btn.classList.add('active'); }
+  const countEl = $('modalTaskLogCount');
+  if (countEl) countEl.textContent = '';
+}
+
+function renderLogRowHtml(l, q, isNew) {
+  const lv = l.level || 'info';
+  const ts = fmtTime(l.ts);
+  const phaseKey = l.phase || '';
+  const phase = LOG_PHASE_LABELS[phaseKey] || phaseKey || '-';
+  const phaseCls = 'phase-' + (phaseKey || 'info');
+  const msg = highlightLogText(l.message || '', q || taskLogFilter.q);
+  const extraHtml = renderTaskLogExtra(l.extra);
+  const newCls = isNew ? ' log-item-new' : '';
+  return `<div class="log-item ${lv}${newCls}">
+    <div class="log-item-head">
+      <span class="log-ts">${escapeHtml(ts)}</span>
+      <span class="log-tag ${phaseCls}">${escapeHtml(phase)}</span>
+      <span class="log-lv">${escapeHtml(lv)}</span>
+    </div>
+    <div class="log-item-body">${msg}</div>
+    ${extraHtml ? `<div class="log-item-extra">${extraHtml}</div>` : ''}
+  </div>`;
+}
+
+function renderTaskLogExtra(extra) {
+  if (!extra || typeof extra !== 'object') return '';
+  let parts = [];
+  if (extra.wait_duration) {
+    parts.push(`<div class="log-wait-duration">⏱ 等待时长：${escapeHtml(extra.wait_duration)}</div>`);
+  }
+  if (extra.qr_base64) {
+    const src = `data:image/png;base64,${extra.qr_base64}`;
+    const fileHint = extra.qr_file ? `<div class="log-qr-hint">文件：${escapeHtml(extra.qr_file)}</div>` : '';
+    parts.push(`<div class="log-qr-wrap" onclick="openQrZoomFromEl(this.querySelector('img'))">
+      <img src="${src}" alt="登录二维码">
+      ${fileHint}
+      <div class="log-qr-zoom-link">🔍 点击放大扫码</div>
+      <div class="log-qr-hint">请用小红书 App 扫码登录</div>
+    </div>`);
+  } else if (extra.qr_file) {
+    const src = '/api/centers/account/qr?file=' + encodeURIComponent(extra.qr_file);
+    parts.push(`<div class="log-qr-wrap" onclick="openQrZoomFromEl(this.querySelector('img'))">
+      <img src="${src}" alt="登录二维码" loading="lazy">
+      <div class="log-qr-hint">文件：${escapeHtml(extra.qr_file)} · 请用小红书 App 扫码</div>
+      <div class="log-qr-zoom-link">🔍 点击放大扫码</div>
+    </div>`);
+  }
+  const copy = { ...extra };
+  delete copy.qr_base64;
+  delete copy.wait_seconds;
+  delete copy.wait_duration;
+  delete copy.qr_file;
+  if (Object.keys(copy).length) {
+    try {
+      const pretty = JSON.stringify(copy, null, 2);
+      parts.push(`<details class="log-details"><summary>📎 查看详情数据</summary><pre>${escapeHtml(pretty)}</pre></details>`);
+    } catch (_) {}
+  }
+  return parts.join('');
+}
+
+function updateTaskCardLogPreview(taskId) {
+  const host = document.getElementById('task-log-preview-' + taskId);
+  if (!host) return;
+  host.innerHTML = renderTaskLogLines(taskId, 4);
+}
+
+function suggestTaskName() {
+  const type = TASK_LABELS[$('addTaskType').value] || $('addTaskType').value || '任务';
+  const proj = getProjectById($('addTaskProject').value);
+  const subId = $('addTaskSubTask').value;
+  const sub = subId && proj ? (proj.sub_tasks || []).find(s => s.id === subId) : null;
+  if (sub && sub.name) return `${type} · ${sub.name}`;
+  if (proj && proj.name) return `${type} · ${proj.name}`;
+  return type;
+}
+
+function getSelectedAddTaskRuntime() {
+  const el = document.querySelector('input[name="addTaskRuntime"]:checked');
+  return el ? el.value : 'server';
+}
+
+function updateAddTaskRuntimeHint() {
+  const hint = $('addTaskRuntimeHint');
+  if (!hint) return;
+  if (getSelectedAddTaskRuntime() === 'local') {
+    hint.textContent = '在本机 Mac Chrome 执行。添加任务后运行 bash ops/run-local-tasks.sh，被动类任务需点「开始运行」。';
+  } else {
+    hint.textContent = '在云服务器 Chrome 中执行；未登录时会显示二维码，每 30 秒检测一次登录状态。';
+  }
+}
+
+function getTaskRuntimeLabel(runtime) {
+  return RUNTIME_LABELS[runtime || 'server'] || runtime || '☁️ 云服务器';
+}
+
+function fillAddTaskNameIfEmpty() {
+  const el = $('addTaskName');
+  if (el && !el.value.trim()) el.value = suggestTaskName();
+}
+
+function getTaskName(taskId) {
+  const a = getCurrentAccount();
+  const t = a && a.tasks ? a.tasks[taskId] : null;
+  if (!t) return taskId;
+  const config = t.config || {};
+  if (config.name) return config.name;
+  const type = TASK_LABELS[t.type] || t.type || '任务';
+  const sub = config.sub_task_name || '';
+  const proj = config.project_name || '';
+  if (sub) return `${type} · ${sub}`;
+  if (proj) return `${type} · ${proj}`;
+  if (config.desc) return config.desc;
+  return type;
+}
+
+function getTaskLogLabel(taskId) {
+  return getTaskName(taskId);
+}
+
+function getTaskLogSubtitle(taskId) {
+  const a = getCurrentAccount();
+  const t = a && a.tasks ? a.tasks[taskId] : null;
+  if (!t) return '';
+  const config = t.config || {};
+  const parts = [];
+  const type = TASK_LABELS[t.type] || t.type;
+  if (type) parts.push(type);
+  if (config.project_name) parts.push(config.project_name);
+  if (config.sub_task_name) parts.push(config.sub_task_name);
+  parts.push(getTaskRuntimeLabel(config.runtime));
+  parts.push(taskId);
+  return parts.join(' · ');
+}
+
+function updateTaskLogUrl(taskId) {
+  const url = new URL(location.href);
+  url.searchParams.set('platform', currentPlatform);
+  url.searchParams.set('account_id', currentAccountId);
+  if (taskId) url.searchParams.set('task_id', taskId);
+  else url.searchParams.delete('task_id');
+  history.replaceState(null, '', url.pathname + url.search);
+}
+
+function isTaskLogModalOpen() {
+  const m = $('modalTaskLog');
+  return m && m.classList.contains('show');
+}
+
+function viewTaskLog(taskId) {
+  if (!currentAccountId || !taskId) return;
+  focusedTaskLogId = taskId;
+  taskLogPendingNew = 0;
+  taskLogLivePaused = false;
+  taskLogLiveFollow = true;
+  syncTaskLogFollowBtn();
+  updateTaskLogNewBanner();
+  resetTaskLogFilters();
+  updateTaskLogUrl(taskId);
+  showModal('modalTaskLog');
+
+  const cached = taskLogsByTask[taskId] || [];
+  if (cached.length) {
+    renderTaskLogModal({ forceFull: true });
+    refreshTaskLogs(false, { incremental: true });
+  } else {
+    taskLogRenderedCount[taskId] = 0;
+    taskLogRenderedKeys[taskId] = new Set();
+    delete taskLogSince[taskId];
+    $('modalTaskLogContent').innerHTML = '<div class="empty">加载中…</div>';
+    refreshTaskLogs(false, { incremental: false });
+  }
+}
+
+function closeTaskLogModal() {
+  hideModal('modalTaskLog');
+  focusedTaskLogId = null;
+  taskLogPendingNew = 0;
+  taskLogLivePaused = false;
+  updateTaskLogUrl(null);
+  updateTaskLogNewBanner();
+  const liveEl = $('modalTaskLogLive');
+  if (liveEl) liveEl.style.display = 'none';
+}
+
+function renderTaskLogLines(taskId, maxLines) {
+  const logs = (taskLogsByTask[taskId] || []).slice(-(maxLines || 4));
+  if (!logs.length) return '';
+  return '<div class="task-log-lines">' + logs.map(l => {
+    const lv = l.level || 'info';
+    const ts = fmtTime(l.ts).slice(11, 19);
+    const phase = LOG_PHASE_LABELS[l.phase] || l.phase || '';
+    return `<div class="task-log-line ${lv}"><span class="ts">${ts}</span><span>[${phase}] ${l.message || ''}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function hasActiveLogFilter() {
+  readTaskLogFilterFromUI();
+  return !!(taskLogFilter.q || taskLogFilter.level !== 'all' || taskLogFilter.phase !== 'all');
+}
+
+function contentProductionUrl(contentGenId) {
+  if (!contentGenId) return '/content-production.html';
+  return '/content-production.html?content_id=' + encodeURIComponent(contentGenId);
+}
+
+function renderTaskLogContentLink(taskId) {
+  const metaEl = $('modalTaskLogMeta');
+  if (!metaEl || !taskId) return;
+  const barId = 'taskLogContentLinkBar';
+  let bar = $(barId);
+  let textEl = $('taskLogMetaText');
+  if (!textEl) {
+    textEl = document.createElement('div');
+    textEl.id = 'taskLogMetaText';
+    metaEl.appendChild(textEl);
+  }
+  const base = metaEl.dataset.baseText || '';
+  textEl.textContent = base;
+  const a = getCurrentAccount();
+  const t = a && a.tasks ? a.tasks[taskId] : null;
+  const cfg = (t && t.config) || {};
+  const isPublish = t && t.type === 'publish';
+  const genId = (cfg.content_gen_id || '').trim();
+
+  if (!isPublish) {
+    if (bar) bar.remove();
+    return;
+  }
+
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = barId;
+    bar.className = 'content-link-bar';
+    metaEl.appendChild(bar);
+  }
+
+  if (genId) {
+    bar.innerHTML = '<span class="content-link-label">关联内容生成</span>' +
+      '<a href="' + escapeHtml(contentProductionUrl(genId)) + '" target="_blank" rel="noopener">📝 ' +
+      escapeHtml(genId) + '</a>' +
+      (cfg.content_angle ? ' <span class="content-link-label">角度 ' + escapeHtml(String(cfg.content_angle)) + '</span>' : '');
+    return;
+  }
+
+  bar.innerHTML = '<span class="content-link-label">正在查询内容生成关联…</span>';
+  const q = 'platform=' + encodeURIComponent(currentPlatform) +
+    '&account_id=' + encodeURIComponent(currentAccountId) +
+    '&task_id=' + encodeURIComponent(taskId);
+  fetchJSON('/api/centers/content/link?' + q, null, 8000).then(function(data) {
+    if (!isTaskLogModalOpen() || focusedTaskLogId !== taskId) return;
+    const link = data && data.success && data.link;
+    const cid = link && link.content_gen_id;
+    if (!cid) {
+      bar.innerHTML = '<span class="content-link-label">暂无关联的内容生成任务（执行发表后将自动关联）</span>';
+      return;
+    }
+    bar.innerHTML = '<span class="content-link-label">关联内容生成</span>' +
+      '<a href="' + escapeHtml(contentProductionUrl(cid)) + '" target="_blank" rel="noopener">📝 ' +
+      escapeHtml(cid) + '</a>' +
+      (link.content_angle ? ' <span class="content-link-label">角度 ' + escapeHtml(String(link.content_angle)) + '</span>' : '');
+  }).catch(function() {
+    if (bar) bar.innerHTML = '<span class="content-link-label">关联查询失败</span>';
+  });
+}
+
+function updateTaskLogModalMeta(allLogs, filtered) {
+  const titleEl = $('modalTaskLogTitle');
+  const metaEl = $('modalTaskLogMeta');
+  const countEl = $('modalTaskLogCount');
+  if (titleEl && focusedTaskLogId) titleEl.textContent = getTaskName(focusedTaskLogId);
+  if (metaEl && focusedTaskLogId) {
+    fillTaskLogPhaseOptions(allLogs);
+    const sub = getTaskLogSubtitle(focusedTaskLogId);
+    const base = allLogs.length ? `${sub} · 共 ${allLogs.length} 条` : sub;
+    metaEl.dataset.baseText = base;
+    renderTaskLogContentLink(focusedTaskLogId);
+  }
+  if (countEl) {
+    countEl.textContent = filtered.length === allLogs.length
+      ? `显示全部 ${allLogs.length} 条`
+      : `显示 ${filtered.length} / ${allLogs.length} 条（已筛选）`;
+  }
+  updateTaskLogLiveBadge();
+}
+
+function renderTaskLogModal(opts) {
+  opts = opts || {};
+  if (!isTaskLogModalOpen() || !focusedTaskLogId) return;
+  const el = $('modalTaskLogContent');
+  if (!el) return;
+
+  const allLogs = taskLogsByTask[focusedTaskLogId] || [];
+  const filtered = getFilteredTaskLogs(allLogs);
+  const q = taskLogFilter.q;
+
+  updateTaskLogModalMeta(allLogs, filtered);
+
+  if (!allLogs.length) {
+    el.innerHTML = '<div class="empty">该任务暂无执行记录。开启任务后会在此显示完整步骤。</div>';
+    taskLogRenderedCount[focusedTaskLogId] = 0;
+    taskLogRenderedKeys[focusedTaskLogId] = new Set();
+    return;
+  }
+  if (!filtered.length) {
+    el.innerHTML = '<div class="log-empty-filter">没有匹配的日志，请调整搜索或筛选条件</div>';
+    taskLogRenderedCount[focusedTaskLogId] = 0;
+    taskLogRenderedKeys[focusedTaskLogId] = new Set();
+    return;
+  }
+
+  const taskId = focusedTaskLogId;
+  if (!taskLogRenderedKeys[taskId]) taskLogRenderedKeys[taskId] = new Set();
+  const renderedKeys = taskLogRenderedKeys[taskId];
+  let listEl = el.querySelector('.log-list');
+
+  if (opts.appendOnly && !opts.forceFull && !hasActiveLogFilter() && listEl) {
+    const newRows = filtered.filter(l => !renderedKeys.has(logEntryKey(l)));
+    if (newRows.length) {
+      const atLatest = isTaskLogAtLatest();
+      const shouldStick = taskLogLiveFollow && !taskLogLivePaused && atLatest;
+      const appendRows = () => {
+        const html = newRows.map(l => renderLogRowHtml(l, q, true)).join('');
+        if (taskLogFilter.order === 'desc') {
+          listEl.insertAdjacentHTML('afterbegin', html);
+          if (shouldStick) el.scrollTop = 0;
+        } else {
+          listEl.insertAdjacentHTML('beforeend', html);
+          if (shouldStick) el.scrollTop = el.scrollHeight;
+        }
+        newRows.forEach(l => renderedKeys.add(logEntryKey(l)));
+        taskLogRenderedCount[taskId] = renderedKeys.size;
+        if (!shouldStick && isFocusedTaskRunning()) {
+          taskLogPendingNew += newRows.length;
+          updateTaskLogNewBanner();
+        }
+        setTimeout(function() {
+          listEl.querySelectorAll('.log-item-new').forEach(function(node) {
+            node.classList.remove('log-item-new');
+          });
+        }, 2200);
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(appendRows);
+      } else {
+        appendRows();
+      }
+      updateTaskLogLiveBadge();
+      return;
+    }
+    if (renderedKeys.size > 0) return;
+  }
+
+  el.innerHTML = '<div class="log-list">' + filtered.map(l => renderLogRowHtml(l, q)).join('') + '</div>';
+  taskLogRenderedKeys[taskId] = new Set(filtered.map(logEntryKey));
+  taskLogRenderedCount[taskId] = filtered.length;
+  if (opts.scrollTop) el.scrollTop = 0;
+  else if (taskLogFilter.order === 'asc' && !hasActiveLogFilter()) el.scrollTop = el.scrollHeight;
+  else if (taskLogFilter.order === 'desc') el.scrollTop = 0;
+}
+async function refreshTaskRunning() {
+  try {
+    const st = await fetchJSON('/api/centers/account/task/status');
+    taskRunningMap = {};
+    (st.running || []).forEach(r => {
+      if (r.platform === currentPlatform && r.account_id === currentAccountId) {
+        taskRunningMap[r.task_id] = r;
+      }
+    });
+  } catch (_) {}
+}
+
+// ===== 主加载 =====
+let _loadAllBusy = false;
+
+/** 先渲染账号列表，再后台拉任务状态/日志（避免一直卡在「加载中」） */
+function renderDashboardPanelsAfterAccountLoad() {
+  projectsData = projectsData || { projects: [] };
+  $('lastUpdate').textContent = '已同步 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  renderDashboardPanels();
+  if (pendingAccountId) {
+    currentAccountId = pendingAccountId;
+    pendingAccountId = null;
+    renderDashboardPanels();
+  }
+}
+
+async function refreshDashboardExtras() {
+  try {
+    await refreshTaskRunning();
+    await refreshTaskLogs(false);
+    if (currentAccountId) {
+      renderDashboardPanels({ includeTasks: !isTaskLogModalOpen() });
+    }
+    if (pendingTaskLogId && currentAccountId) {
+      const tid = pendingTaskLogId;
+      pendingTaskLogId = null;
+      viewTaskLog(tid);
+    }
+  } catch (e) {
+    console.warn('refreshDashboardExtras', e);
+  }
+}
+
+async function loadAll() {
+  if (_loadAllBusy) return;
+  _loadAllBusy = true;
+  try {
+    let accOk = false;
+    let proj;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        [accOk, proj] = await Promise.all([
+          loadAccountData(),
+          attempt === 0 ? fetchJSON('/api/centers/project', null, 12000) : Promise.resolve(projectsData),
+        ]);
+      } catch (e) {
+        accOk = false;
+        console.warn('loadAll attempt', attempt, e);
+      }
+      if (accOk) break;
+      await new Promise(r => setTimeout(r, 400));
+    }
+    if (!accOk) throw new Error('账号数据加载失败，请点刷新重试');
+    if (proj && proj.projects) projectsData = proj;
+    renderDashboardPanelsAfterAccountLoad();
+    refreshDashboardExtras();
+  } catch(e) {
+    console.error(e);
+    toast('加载失败: ' + e.message);
+    showAccountLoadError('加载失败：' + e.message);
+  } finally {
+    _loadAllBusy = false;
+  }
+}
+
+function getCurrentAccount() {
+  const p = globalData[currentPlatform];
+  if (!p || !p.accounts) return null;
+  return p.accounts[currentAccountId] || null;
+}
+
+function getFirstAccount() {
+  const p = globalData[currentPlatform];
+  if (!p || !p.accounts) return null;
+  const keys = Object.keys(p.accounts);
+  return keys.length ? keys[0] : null;
+}
+
+// ===== 平台标签 =====
+function renderTabs() {
+  let html = '';
+  PLAT_ORDER.forEach(name => {
+    const p = globalData[name] || {_account_count:0,_healthy_count:0};
+    const count = p._account_count || 0;
+    const healthy = p._healthy_count || 0;
+    const active = name === currentPlatform ? 'active' : '';
+    html += `<div class="platform-tab ${active}" data-platform="${name}" onclick="switchPlatform('${name}')">
+      ${PLAT_LABELS[name]||name}
+      <span class="count">${count}</span>
+      ${healthy < count ? `<span style="color:#e65100;margin-left:2px;">⚠️</span>` : ''}
+    </div>`;
+  });
+  $('platformTabs').innerHTML = html;
+}
+
+function switchPlatform(name) {
+  currentPlatform = name;
+  const activeDmEntry = $('douyinActiveDmEntry');
+  if (activeDmEntry) activeDmEntry.style.display = 'none';
+  fillAddTaskTypeSelect();
+  currentAccountId = null;
+  loadAll();
+}
+
+// ===== 统计 =====
+function renderStatsBar() {
+  const p = globalData[currentPlatform] || {};
+  const accounts = p.accounts || {};
+  let h=0, c=0, b=0, ban=0;
+  Object.values(accounts).forEach(a => {
+    const hl = a.health || 'unknown';
+    if (hl === 'healthy') h++;
+    else if (hl === 'cooling') c++;
+    else if (hl === 'blocked') b++;
+    else if (hl === 'banned') ban++;
+  });
+  const total = Object.keys(accounts).length;
+  const totalTasks = Object.values(accounts).reduce((s, a) => s + (a._task_count||0), 0);
+  const enabledTasks = Object.values(accounts).reduce((s, a) => s + (a._task_enabled_count||0), 0);
+  const healthParts = [];
+  if (h) healthParts.push(`${h} 健康`);
+  if (c) healthParts.push(`${c} 冷却`);
+  if (b) healthParts.push(`${b} 异常`);
+  if (ban) healthParts.push(`${ban} 封禁`);
+  $('statsBar').innerHTML = `
+    <div class="stat-card accent-blue"><div class="label">账号总数</div><div class="value">${total}</div><div class="sub">${healthParts.length ? healthParts.join(' · ') : '暂无账号'}</div></div>
+    <div class="stat-card accent-purple"><div class="label">任务总数</div><div class="value">${totalTasks}</div><div class="sub">${enabledTasks} 个已开启</div></div>
+    <div class="stat-card accent-green"><div class="label">健康账号</div><div class="value" style="${h>0?'color:var(--success);':''}">${h}</div><div class="sub">${total ? `占 ${total ? Math.round(h/total*100) : 0}%` : '—'}</div></div>`;
+}
+
+// ===== 账号列表 =====
+function renderAccountList() {
+  const p = globalData[currentPlatform] || {};
+  const accounts = p.accounts || {};
+  const keys = Object.keys(accounts);
+  if (!keys.length) {
+    $('accountListContent').innerHTML = `<div class="empty"><span class="empty-icon">👤</span>暂无账号<button type="button" class="empty-action" onclick="showAddAccount()">添加账号</button></div>`;
+    return;
+  }
+  let html = '<ul class="account-list">';
+  keys.forEach(aid => {
+    const a = accounts[aid];
+    const nick = a.nickname || aid;
+    const health = a.health || 'unknown';
+    const dot = 'dot-' + health;
+    const active = aid === currentAccountId ? 'active' : '';
+    const tasksOn = a._task_enabled_count || 0;
+    const tasksTotal = a._task_count || 0;
+    const initial = (nick.replace(/^[^\u4e00-\u9fa5a-zA-Z0-9]+/, '').charAt(0) || nick.charAt(0) || '?').toUpperCase();
+    const disabledMark = a.status === 'disabled' ? ' · 已停用' : '';
+    html += `<li class="account-item ${active}" onclick="selectAccount('${aid}')">
+      <div class="account-avatar-wrap">
+        <span class="account-avatar" aria-hidden="true">${initial}</span>
+        <span class="dot ${dot}" title="${health}"></span>
+      </div>
+      <div class="account-meta">
+        <span class="name">${nick}${disabledMark}</span>
+        <span class="task-badge">任务 ${tasksOn}/${tasksTotal}</span>
+      </div>
+    </li>`;
+  });
+  html += '</ul>';
+  $('accountListContent').innerHTML = html;
+}
+
+function selectAccount(aid) {
+  currentAccountId = aid;
+  renderAccountList();
+  renderDetail();
+  renderTasks();
+}
+
+// ===== 账号详情 =====
+function renderDetail() {
+  const a = getCurrentAccount();
+  if (!a) {
+    $('detailTitle').textContent = '📋 账号详情';
+    $('accountDetailContent').innerHTML = '<div class="empty"><span class="empty-icon">📋</span>请从左侧选择一个账号</div>';
+    $('detailToolbar').innerHTML = '';
+    return;
+  }
+  const nick = a.nickname || currentAccountId;
+  $('detailTitle').textContent = `📋 ${nick}`;
+
+  // 工具栏按钮
+  let tbHtml = '';
+  if (a.status === 'active') {
+    tbHtml += `<button onclick="toggleAccount('${currentAccountId}', false)" title="停用">⏸️ 停用</button>`;
+  } else {
+    tbHtml += `<button class="green" onclick="toggleAccount('${currentAccountId}', true)" title="启用">▶️ 启用</button>`;
+  }
+  tbHtml += `<button onclick="showRemoveAccount('${currentAccountId}')" class="red" title="删除">🗑️</button>`;
+  if (a.health !== 'healthy' && a.cooldown_until) {
+    tbHtml += `<button class="green" onclick="clearCooldown('${currentAccountId}')">🧹 解除冷却</button>`;
+  }
+  $('detailToolbar').innerHTML = tbHtml;
+
+  const health = a.health || 'unknown';
+  const healthLabels = {healthy:'健康',cooling:'冷却中',blocked:'异常',banned:'永久封禁',disabled:'停用'};
+  const healthBadgeCls = {healthy:'healthy',cooling:'cooling',blocked:'blocked',banned:'banned',disabled:'disabled'};
+  const cdUntil = a.cooldown_until || '-';
+  const cdReason = a.cooldown_reason || '-';
+  const accInfo = a.account_info || {};
+
+  const badgeCls = healthBadgeCls[health] || 'disabled';
+  const badgeLabel = healthLabels[health] || health;
+  let html = `<div style="margin-bottom:10px;"><span class="health-badge ${badgeCls}">${badgeLabel}</span></div>`;
+  const platformIdLabel =
+    currentPlatform === 'douyin' ? '抖音ID'
+    : currentPlatform === 'xiaohongshu' ? '小红书号'
+    : '平台ID';
+  const platformIdValue =
+    currentPlatform === 'douyin'
+      ? (a.account_id || accInfo.user_id || accInfo.unique_id || '-')
+      : currentPlatform === 'xiaohongshu'
+        ? (a.account_id || accInfo.red_id || accInfo.redId || '-')
+        : (a.account_id || '-');
+  html += `<div class="info-grid">
+    <span class="key">运行状态</span><span class="value">${a.status === 'active' ? '已启用' : '已停用'}</span>
+    <span class="key">${platformIdLabel}</span><span class="value">${platformIdValue}</span>
+    <span class="key">备注</span><span class="value">${a.desc || '-'}</span>
+    <span class="key">最后操作</span><span class="value">${fmtTime(a.last_operation)}</span>
+    <span class="key">创建时间</span><span class="value">${fmtTime(a.created_at)}</span>
+  </div>`;
+
+  $('accountDetailContent').innerHTML = html;
+}
+
+// ===== 任务列表 =====
+function renderTasks() {
+  const activeDmEntry = $('douyinActiveDmEntry');
+  if (activeDmEntry) {
+    const showActiveDm = currentPlatform === 'douyin' && !!currentAccountId;
+    activeDmEntry.style.display = showActiveDm ? '' : 'none';
+    if (showActiveDm) {
+      activeDmEntry.href = '/douyin-active-dm.html?account_id=' + encodeURIComponent(currentAccountId);
+    }
+  }
+  const a = getCurrentAccount();
+  if (!a) {
+    $('taskListContent').innerHTML = '<div class="empty"><span class="empty-icon">⚡</span>请从左侧选择一个账号</div>';
+    return;
+  }
+  const tasks = a.tasks || {};
+  const keys = Object.keys(tasks);
+  if (!keys.length) {
+    $('taskListContent').innerHTML = `<div class="empty"><span class="empty-icon">⚡</span>暂无任务<button type="button" class="empty-action" onclick="showAddTask()">添加第一个任务</button></div>`;
+    return;
+  }
+
+  let html = '<div class="task-list">';
+  const hasEnabledLocal = keys.some(tid => {
+    const cfg = (tasks[tid].config || {});
+    return cfg.runtime === 'local' && tasks[tid].enabled;
+  });
+  if (hasEnabledLocal) {
+    html += `<div class="local-runner-hint">💻 本账号有<strong>本地 Mac</strong>任务。请在项目目录执行：<code>bash ops/run-local-tasks.sh</code>（看板与执行器需在同一台 Mac）</div>`;
+  }
+  keys.forEach(tid => {
+    const t = tasks[tid];
+    const type = t.type || 'comment';
+    const label = TASK_LABELS[type] || type;
+    const cls = TASK_CLASSES[type] || '';
+    const enabled = t.enabled;
+    const runState = t.run_state || (enabled ? 'running' : 'idle');
+    const config = t.config || {};
+    const every = t.schedule ? (t.schedule.every || (isPassivePollTask(type) ? 60 : 3600)) : (isPassivePollTask(type) ? 60 : 3600);
+    const pollSec = passivePollIntervalSec(t);
+    const pollLabel = formatPollIntervalLabel(pollSec);
+    const everyMin = Math.round(every / 60);
+    const passivePoll = isPassivePollTask(type);
+    const replyTask = isReplyTask(type);
+    const hoursLabel = formatActiveHours(config);
+    const maxReplies = config.max_replies != null ? config.max_replies : 5;
+    const lastRun = fmtTime(t.last_run);
+    const nextRun = fmtTime(t.next_run);
+    const runCount = t.run_count || 0;
+    const errCount = t.error_count || 0;
+    const taskName = config.name || '';
+    const desc = config.desc || '';
+    const projName = config.project_name || '';
+    const subName = config.sub_task_name || '';
+    const execMax = config.execution_count != null ? config.execution_count : 1;
+    const execPct = execMax > 0 ? Math.min(100, Math.round(runCount / execMax * 100)) : 0;
+    const runtime = config.runtime || 'server';
+    const runMode = getRunMode(t);
+    const hookId = getTaskHookId(t);
+    const runtimeChip = runtime === 'local' ? '本地 Mac' : '云服务器';
+    const runtimeTag = `<span class="task-chip runtime ${runtime}" title="运行环境">${runtimeChip}</span>`;
+    const modeTag = `<span class="task-chip mode ${runMode}" title="运行方式">${RUN_MODE_LABELS[runMode] || runMode}</span>`;
+    const projFull = projName ? (subName ? `${projName} · ${subName}` : projName) : '';
+    const projTag = projFull
+      ? `<span class="task-chip project" title="${projFull}">${projFull}</span>`
+      : '';
+    const running = taskRunningMap[tid];
+    const runTag = running ? `<span class="task-chip state run">执行中</span>` : '';
+    const tabCount = running && running.tab_count != null ? running.tab_count : 0;
+    const tabMax = running && running.tab_max != null ? running.tab_max : 4;
+    const tabTag = running
+      ? `<span class="task-chip tabs${tabCount >= tabMax ? ' full' : ''}" id="task-tab-count-${tid}" title="浏览器 Tab">Tab ${tabCount}/${tabMax}</span>`
+      : '';
+    const qrBtn = (runtime === 'server' && currentPlatform === 'xiaohongshu')
+      ? `<button class="log-btn" onclick="requestLoginQr('${tid}')" title="获取服务器登录二维码">扫码</button>`
+      : '';
+    const runNowBtn = passivePoll
+      ? ''
+      : `<button class="log-btn" onclick="runTaskNow('${tid}')" title="立即执行">立即执行</button>`;
+    const runControlBtn = passivePoll
+      ? (runState === 'running'
+        ? `<button id="task-runstate-${tid}" class="on" onclick="setTaskRunState('${tid}', 'paused')" title="停止轮询">停止</button>`
+        : `<button id="task-runstate-${tid}" class="off" onclick="setTaskRunState('${tid}', 'running')" title="开始轮询">开始运行</button>`)
+      : `<button id="task-toggle-${tid}" class="${enabled?'on':'off'}" onclick="toggleTask('${tid}', ${!enabled})">
+            ${enabled ? '已开启' : '开启'}
+          </button>`;
+    const runStateTag = passivePoll
+      ? `<span class="task-chip state ${runState === 'running' ? 'on' : 'off'}">${taskRunStateLabel(runState)}</span>`
+      : (replyTask ? `<span class="task-chip project" title="生效时间段">${hoursLabel}</span>` : '');
+    const publishTag = type === 'publish'
+      ? `<span class="task-chip project" title="内容生成文案">📝 ${CONTENT_ANGLE_LABELS[config.content_angle] || config.content_angle || 'A方案'}${config.content_date ? ' · ' + config.content_date : ''}</span>`
+      : '';
+    const metaChips = [runtimeTag, modeTag, publishTag, runStateTag, runTag, tabTag, projTag].filter(Boolean).join('');
+    const hookRow = runMode === 'hook'
+      ? `<div class="task-hook-row">🔗 钩子 <code>${hookId || '创建后生成'}</code>
+          <button class="log-btn" onclick="copyTaskHook('${tid}')" title="复制钩子调用示例">复制调用</button></div>`
+      : '';
+    const displayName = taskName || getTaskName(tid);
+    const descHtml = desc ? `<span class="task-desc-inline" title="${desc}">· ${desc}</span>` : '';
+
+    html += `<div class="task-card${running ? ' running' : ''}">
+      <div class="task-card-header">
+        <div class="task-card-title-row">
+          <span class="type-badge ${cls}">${label}</span>
+          <span class="task-name-text" title="${displayName}">${displayName}</span>
+          ${descHtml}
+          <div class="actions">
+            <button class="log-btn" onclick="viewTaskLog('${tid}')" title="查看详细日志">日志</button>
+            ${runNowBtn}
+            ${qrBtn}
+            ${runControlBtn}
+            <button type="button" class="btn-danger" onclick="showRemoveTask('${tid}')" title="删除">✕</button>
+          </div>
+        </div>
+        ${metaChips ? `<div class="task-card-meta-row">${metaChips}</div>` : ''}
+        ${hookRow}
+      </div>
+      <div class="task-card-body">
+      <div class="status-row">
+        ${replyTask ? `<span title="生效时间段">🕐 生效 ${hoursLabel}</span>
+        ${passivePoll ? `<span title="每轮最多自动回复">🔢 每轮最多 <strong>${maxReplies}</strong> 条</span>` : ''}` : `<span class="exec-count-box">
+          🔢 执行次数
+          <span class="exec-current${running ? ' running' : ''}" id="task-run-wrap-${tid}">
+            当前 <strong id="task-run-cur-${tid}">${runCount}</strong>
+          </span>
+          / 共
+          <input class="exec-count-input" type="number" value="${execMax}" data-task-id="${tid}"
+            onchange="updateExecutionCount('${tid}', this.value)" min="1" max="9999" title="最多执行次数">
+          次
+          <span class="exec-count-bar${running ? ' running' : ''}" title="${runCount}/${execMax}"><i id="task-run-bar-${tid}" style="width:${execPct}%"></i></span>
+        </span>`}
+        <span>▶️ 上次 ${lastRun}</span>
+        ${passivePoll
+          ? (runState === 'running'
+            ? `<span style="color:#2e7d32;font-weight:600;">🔄 运行中 · 每 ${pollLabel} 扫描 · ${hoursLabel}</span>`
+            : `<span>运行状态 ${taskRunStateLabel(runState)} · 时段 ${hoursLabel} · 间隔 ${pollLabel}</span>`)
+          : (replyTask
+            ? `<span>⏭️ 下次 ${nextRun} · 时段 ${hoursLabel}</span>`
+            : (runMode === 'hook'
+              ? `<span>🔗 钩子触发，不自动调度</span>`
+              : (runMode === 'cron'
+                ? `<span>⏰ Cron <code style="font-size:10px;">${getTaskCronExpr(t) || '未配置'}</code> · 下次 ${nextRun}</span>`
+                : `<span>⏭️ 下次 ${nextRun}</span>
+        <span style="font-size:10px;color:#888;" title="开启后重复间隔">⏱️ ${everyMin}分钟/次</span>`)))}
+        ${errCount > 0 ? `<span style="color:#c62828;">❌ ${errCount}次失败</span>` : ''}
+      </div>
+      <div id="task-log-preview-${tid}">${renderTaskLogLines(tid, 4)}</div>
+      <div class="task-log-link" onclick="viewTaskLog('${tid}')">查看详细日志 →</div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  $('taskListContent').innerHTML = html;
+}
+
+// ===== 账号操作：添加 =====
+function syncAddAccIdLabel() {
+  const plat = $('addAccPlatform').value;
+  const label = $('addAccIdLabel');
+  const input = $('addAccId');
+  if (!label || !input) return;
+  if (plat === 'douyin') {
+    label.textContent = '抖音ID';
+    input.placeholder = '抖音号，如 weiyi4224012';
+  } else if (plat === 'xiaohongshu') {
+    label.textContent = '小红书号';
+    input.placeholder = '小红书号，如 6731025117';
+  } else {
+    label.textContent = '平台账号 ID';
+    input.placeholder = '平台的用户 ID（可选）';
+  }
+}
+function showAddAccount() {
+  showModal('modalAddAccount');
+  $('addAccNickname').value = '';
+  $('addAccId').value = '';
+  $('addAccDesc').value = '';
+  $('addAccPlatform').value = currentPlatform;
+  syncAddAccIdLabel();
+}
+function doAddAccount() {
+  const plat = $('addAccPlatform').value;
+  const nickname = $('addAccNickname').value.trim() || '新号';
+  const accountId = $('addAccId').value.trim();
+  const desc = $('addAccDesc').value.trim();
+  hideModal('modalAddAccount');
+  fetchJSON('/api/centers/account/add', {platform: plat, nickname, account_id: accountId, desc})
+    .then(r => { toast('✅ 添加成功'); currentPlatform = plat; return loadAll(); })
+    .catch(e => toast('❌ 添加失败: ' + e.message));
+}
+
+// ===== 账号操作：切换启用状态 =====
+function toggleAccount(aid, enabled) {
+  fetchJSON('/api/centers/account/toggle', {platform: currentPlatform, account_id: aid, enabled})
+    .then(r => { toast(enabled ? '✅ 已启用' : '⏸️ 已停用'); return loadAll(); })
+    .catch(e => toast('❌ 失败: ' + e.message));
+}
+
+// ===== 账号操作：解除冷却 =====
+function clearCooldown(aid) {
+  fetchJSON('/api/centers/account/cooldown/clear', {platform: currentPlatform, account_id: aid})
+    .then(r => { toast('🧹 冷却已解除'); return loadAll(); })
+    .catch(e => toast('❌ 失败: ' + e.message));
+}
+
+// ===== 账号操作：删除 =====
+function showRemoveAccount(aid) {
+  if (!confirm(`确定删除账号「${aid}」？不可恢复。`)) return;
+  fetchJSON('/api/centers/account/remove', {platform: currentPlatform, account_id: aid})
+    .then(r => { toast('🗑️ 已删除'); currentAccountId = null; return loadAll(); })
+    .catch(e => toast('❌ 失败: ' + e.message));
+}
+
+// ===== 任务操作：添加 =====
+function showAddTask() {
+  if (!currentAccountId) { toast('请先选择一个账号'); return; }
+  fillAddTaskProjectSelect();
+  fillAddTaskTypeSelect();
+  showModal('modalAddTask');
+  $('addTaskType').value = 'comment';
+  $('addTaskCount').value = '10';
+  $('addTaskActiveStart').value = '09:00';
+  $('addTaskActiveEnd').value = '22:00';
+  $('addTaskMaxReplies').value = '5';
+  $('addTaskDesc').value = '';
+  if (currentPlatform === 'xiaohongshu' && getProjectById('comment-ops')) {
+    $('addTaskProject').value = 'comment-ops';
+    fillAddTaskSubTaskSelect(getProjectById('comment-ops'));
+    const sub = (getProjectById('comment-ops').sub_tasks || []).find(s => s.id === 'comment_ops');
+    if (sub) $('addTaskSubTask').value = 'comment_ops';
+  } else {
+    $('addTaskProject').value = '';
+    $('addTaskSubTaskField').style.display = 'none';
+  }
+  renderAddTaskProjectPreview();
+  $('addTaskName').value = suggestTaskName();
+  const serverRt = $('addTaskRuntimeServer');
+  if (serverRt) serverRt.checked = true;
+  updateAddTaskRuntimeHint();
+  updateAddTaskFieldsForType();
+  selectAddTaskRunMode('manual');
+  if ($('addTaskCron')) $('addTaskCron').value = '0 9 * * *';
+  if ($('addTaskIntervalMin')) $('addTaskIntervalMin').value = '60';
+  updateAddTaskRunMode();
+  setTimeout(() => $('addTaskName')?.focus(), 100);
+}
+function doAddTask() {
+  const type = $('addTaskType').value;
+  const executionCount = Math.max(1, parseInt($('addTaskCount').value) || 1);
+  const name = ($('addTaskName').value || '').trim() || suggestTaskName();
+  const desc = $('addTaskDesc').value.trim();
+  const runtime = getSelectedAddTaskRuntime();
+  if (!name) {
+    toast('请填写任务名称');
+    return;
+  }
+  const projectId = $('addTaskProject').value;
+  const subTaskId = $('addTaskSubTask').value;
+  const proj = projectId ? getProjectById(projectId) : null;
+  const sub = subTaskId && proj ? (proj.sub_tasks || []).find(s => s.id === subTaskId) : null;
+  const config = { name, desc, runtime };
+  if (isReplyTask(type)) {
+    const start = $('addTaskActiveStart').value || '09:00';
+    const end = $('addTaskActiveEnd').value || '22:00';
+    if (start === end) {
+      toast('生效时间段开始与结束不能相同');
+      return;
+    }
+    config.active_hours = { start, end, tz: 'Asia/Shanghai' };
+    if (isPassivePollTask(type)) {
+      config.max_replies = Math.max(1, Math.min(20, parseInt($('addTaskMaxReplies').value) || 5));
+    }
+  } else {
+    config.execution_count = executionCount;
+  }
+  if (proj) {
+    config.project_id = proj.id;
+    config.project_name = proj.name;
+  }
+  if (sub) {
+    config.sub_task_id = sub.id;
+    config.sub_task_name = sub.name;
+    config.script = sub.script || '';
+  }
+  if (type === 'publish') {
+    config.publish_mode = 'generated';
+    config.auto_publish = config.auto_publish !== false;
+    config.content_angle = ($('addTaskContentAngle') && $('addTaskContentAngle').value) || 'A';
+    const contentDate = $('addTaskContentDate') && $('addTaskContentDate').value;
+    if (contentDate) config.content_date = contentDate;
+    const genId = $('addTaskContentGenId') && $('addTaskContentGenId').value.trim();
+    if (genId) config.content_gen_id = genId;
+    config.regenerate_content = true;
+    config.execution_count = 1;
+  }
+  const pollEvery = isPassivePollTask(type) ? 60 : 3600;
+  const runMode = getSelectedAddTaskRunMode();
+  let schedule = { every: pollEvery, tz: 'Asia/Shanghai' };
+  if (runMode === 'manual' && !isPassivePollTask(type)) {
+    schedule.every = Math.max(60, (parseInt($('addTaskIntervalMin').value, 10) || 60) * 60);
+  }
+  if (runMode === 'cron') {
+    const cronExpr = ($('addTaskCron').value || '').trim();
+    if (!cronExpr) { toast('请填写 Cron 表达式'); return; }
+    schedule = { cron: cronExpr, tz: 'Asia/Shanghai' };
+  }
+  if (isPassivePollTask(type)) {
+    config.poll_interval_seconds = pollEvery;
+  }
+  const enabled = runMode === 'cron';
+  const runState = runMode === 'cron' ? 'scheduled' : 'idle';
+  hideModal('modalAddTask');
+  fetchJSON('/api/centers/account/task/add', {
+    platform: currentPlatform,
+    account_id: currentAccountId,
+    type,
+    enabled,
+    run_state: runState,
+    run_mode: runMode,
+    schedule,
+    config,
+  }).then(r => {
+    const extra = runMode === 'hook' && r.hook && r.hook.hook_id ? '，hook_id: ' + r.hook.hook_id : '';
+    toast('✅ 任务已添加（' + getTaskRuntimeLabel(runtime) + ' · ' + (RUN_MODE_LABELS[runMode] || runMode) + '）' + extra);
+    return loadAll();
+  })
+    .catch(e => toast('❌ 失败: ' + e.message));
+}
+
+async function requestLoginQr(taskId) {
+  if (!currentAccountId) { toast('请先选择账号'); return; }
+  loginQrModalTaskId = taskId;
+  showLoginQrModalLoading(getTaskName(taskId));
+  try {
+    const r = await fetchJSON('/api/centers/account/task/request-login', {
+      platform: currentPlatform,
+      account_id: currentAccountId,
+      task_id: taskId,
+    });
+    if (r.already_logged_in) {
+      const extra = r.task_triggered ? '，已触发任务执行' : (r.task_trigger_reason ? '（' + r.task_trigger_reason + '）' : '，请点「立即执行」');
+      showLoginQrModalMessage('✅ ' + (r.message || '账号已登录，无需扫码') + extra);
+      toast('✅ ' + (r.message || '账号已登录') + extra);
+      await refreshTaskLogs(false);
+    } else if (r.qr_base64 || r.qr_file) {
+      showLoginQrModalImage(r);
+      toast(r.qr_detected === false ? '⚠️ 已截图，请查看并尝试扫码；扫完后点「立即执行」' : '✅ 已截取登录页，请扫码；扫完后点「立即执行」');
+      await refreshTaskLogs(false);
+    } else {
+      showLoginQrModalMessage('❌ ' + (r.error || r.message || '获取失败'));
+      toast('❌ ' + (r.error || r.message || '获取失败'));
+    }
+  } catch (e) {
+    showLoginQrModalMessage('❌ 获取失败: ' + e.message);
+    toast('❌ 获取二维码失败: ' + e.message);
+  }
+}
+
+async function runTaskNow(taskId) {
+  if (!currentAccountId) { toast('请先选择账号'); return; }
+  try {
+    const r = await fetchJSON('/api/centers/account/task/run', {
+      platform: currentPlatform,
+      account_id: currentAccountId,
+      task_id: taskId,
+    });
+    if (r.started) {
+      toast('✅ 任务已开始执行');
+      await loadAll();
+      await refreshTaskLogs(false);
+    } else {
+      toast('⚠️ ' + (r.reason || '未能启动'));
+    }
+  } catch (e) {
+    toast('❌ 启动失败: ' + e.message);
+  }
+}
+
+let loginQrModalTaskId = null;
+let loginQrActiveFile = null;
+let loginQrHistoryCache = [];
+let _qrZoomScale = 1.5;
+let _qrZoomKeyHandler = null;
+
+function fmtQrShotTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('zh-CN', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+  } catch (_) {
+    return String(iso);
+  }
+}
+
+function qrShotUrl(file, base64) {
+  if (base64) return `data:image/png;base64,${base64}`;
+  if (file) return '/api/centers/account/qr?file=' + encodeURIComponent(file);
+  return '';
+}
+
+function renderLoginQrHistoryStrip(activeFile) {
+  const strip = document.getElementById('loginQrHistoryStrip');
+  const countEl = document.getElementById('loginQrHistoryCount');
+  if (!strip) return;
+  const shots = loginQrHistoryCache || [];
+  if (countEl) countEl.textContent = shots.length ? `(${shots.length})` : '';
+  if (!shots.length) {
+    strip.innerHTML = '<div class="qr-history-empty">暂无历史截图</div>';
+    return;
+  }
+  const active = activeFile || loginQrActiveFile;
+  strip.innerHTML = shots.map(s => {
+    const url = s.url_path || qrShotUrl(s.file);
+    const ts = fmtQrShotTime(s.created_at);
+    const tag = s.qr_detected === false ? ' · 未识别' : '';
+    const safeFile = escapeHtml(s.file || '');
+    return `<div class="qr-history-item${s.file === active ? ' active' : ''}" data-file="${safeFile}" onclick="selectLoginQrHistoryItem(this.getAttribute('data-file'))" title="${safeFile}">
+      <img src="${url}" alt="历史截图" loading="lazy">
+      <div class="qr-history-meta">${escapeHtml(ts)}${escapeHtml(tag)}</div>
+    </div>`;
+  }).join('').replace('<div class="qr-history-meta">', '<div class="qr-history-meta">');
+}
+
+async function loadLoginQrHistory(activeFile, taskId) {
+  if (!currentAccountId) {
+    loginQrHistoryCache = [];
+    renderLoginQrHistoryStrip(activeFile);
+    return [];
+  }
+  const tid = taskId || loginQrModalTaskId || '';
+  let q = `?platform=${encodeURIComponent(currentPlatform)}&account_id=${encodeURIComponent(currentAccountId)}&limit=40`;
+  try {
+    const res = await fetchJSON('/api/centers/account/qr/history' + q);
+    loginQrHistoryCache = (res.shots || []).filter(s => s.exists !== false);
+    renderLoginQrHistoryStrip(activeFile || loginQrActiveFile);
+    return loginQrHistoryCache;
+  } catch (_) {
+    loginQrHistoryCache = [];
+    renderLoginQrHistoryStrip(activeFile);
+    return [];
+  }
+}
+
+function selectLoginQrHistoryItem(file) {
+  if (!file) return;
+  loginQrActiveFile = file;
+  const shot = (loginQrHistoryCache || []).find(s => s.file === file);
+  const url = shot?.url_path || qrShotUrl(file);
+  const mainImg = document.querySelector('#modalLoginQrBody .qr-main-shot img');
+  if (mainImg && url) mainImg.src = url;
+  renderLoginQrHistoryStrip(file);
+}
+
+function openQrZoom(src, title) {
+  const img = $('qrZoomImg');
+  const overlay = $('modalQrZoom');
+  if (!img || !overlay || !src) return;
+  $('qrZoomTitle').textContent = title || '登录二维码';
+  img.onload = () => {
+    _qrZoomScale = 1.5;
+    qrZoomApplyScale();
+  };
+  img.src = src;
+  overlay.classList.add('show');
+  if (!_qrZoomKeyHandler) {
+    _qrZoomKeyHandler = (e) => {
+      if (e.key === 'Escape') closeQrZoom();
+      if (e.key === '+' || e.key === '=') qrZoomSetScale(_qrZoomScale + 0.25);
+      if (e.key === '-') qrZoomSetScale(_qrZoomScale - 0.25);
+    };
+  }
+  document.addEventListener('keydown', _qrZoomKeyHandler);
+  const vp = $('qrZoomViewport');
+  if (vp && !vp._qrWheelBound) {
+    vp._qrWheelBound = true;
+    vp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      qrZoomSetScale(_qrZoomScale + (e.deltaY < 0 ? 0.15 : -0.15));
+    }, { passive: false });
+  }
+}
+
+function openQrZoomFromEl(imgEl) {
+  if (!imgEl || !imgEl.src) return;
+  openQrZoom(imgEl.src, '登录二维码');
+}
+
+function closeQrZoom() {
+  $('modalQrZoom')?.classList.remove('show');
+  if (_qrZoomKeyHandler) document.removeEventListener('keydown', _qrZoomKeyHandler);
+}
+
+function qrZoomSetScale(s) {
+  _qrZoomScale = Math.max(0.5, Math.min(3, s));
+  qrZoomApplyScale();
+}
+
+function qrZoomApplyScale() {
+  const img = $('qrZoomImg');
+  if (img) img.style.transform = `scale(${_qrZoomScale})`;
+}
+
+function openLoginQrFullscreen() {
+  const img = document.querySelector('#modalLoginQrBody .qr-main-shot img, #modalLoginQrBody .qr-shot-wrap img');
+  if (img && img.src) openQrZoom(img.src, $('modalLoginQrTitle')?.textContent || '登录二维码');
+  else toast('暂无二维码截图');
+}
+
+function showLoginQrModalLoading(taskName) {
+  $('modalLoginQrTitle').textContent = '📷 登录页截图 · ' + (taskName || '');
+  $('modalLoginQrBody').innerHTML = `<div class="qr-loading">正在打开云服务器 Chrome 并截取登录页…<br><span style="font-size:11px;color:#aaa;">约需 5–15 秒</span></div>
+    <div class="qr-history-panel">
+      <div class="qr-history-head"><strong>历史截图</strong> <span id="loginQrHistoryCount"></span></div>
+      <div class="qr-history-strip" id="loginQrHistoryStrip"><div class="qr-history-empty">加载中…</div></div>
+    </div>`;
+  showModal('modalLoginQr');
+  loadLoginQrHistory(null, loginQrModalTaskId);
+}
+
+function showLoginQrModalMessage(msg) {
+  const html = escapeHtml(String(msg || '')).replace(/\n/g, '<br>');
+  $('modalLoginQrBody').innerHTML = `<div class="modal-login-qr-hint">${html}</div>
+    <div class="qr-history-panel">
+      <div class="qr-history-head"><strong>历史截图</strong> <span id="loginQrHistoryCount"></span></div>
+      <div class="qr-history-strip" id="loginQrHistoryStrip"><div class="qr-history-empty">加载中…</div></div>
+    </div>`;
+  loadLoginQrHistory(null, loginQrModalTaskId);
+}
+
+function showLoginQrModalImage(r) {
+  const msg = r.message || '请使用小红书 App 扫描下方二维码登录';
+  const warn = r.warning || (r.qr_detected === false ? '未能自动识别二维码区域，请直接查看截图并尝试扫码' : '');
+  loginQrActiveFile = r.qr_file || loginQrActiveFile;
+  let imgHtml = '';
+  let qrSrc = '';
+  if (r.qr_base64) {
+    qrSrc = `data:image/png;base64,${r.qr_base64}`;
+    imgHtml = `<div class="qr-shot-wrap" onclick="openQrZoomFromEl(this.querySelector('img'))"><img src="${qrSrc}" alt="浏览器登录页截图"></div>`;
+  } else if (r.qr_file) {
+    qrSrc = '/api/centers/account/qr?file=' + encodeURIComponent(r.qr_file);
+    imgHtml = `<div class="qr-shot-wrap" onclick="openQrZoomFromEl(this.querySelector('img'))"><img src="${qrSrc}" alt="浏览器登录页截图"></div>`;
+  }
+  const warnHtml = warn
+    ? `<div class="qr-shot-warn">⚠️ ${escapeHtml(warn).replace(/\n/g, '<br>')}</div>`
+    : '';
+  const urlHint = r.url ? `<br><span style="color:#999;font-size:10px;">页面：${escapeHtml(r.url)}</span>` : '';
+  const mainBlock = imgHtml ? `<div class="qr-main-shot">${imgHtml}</div>` : '';
+  $('modalLoginQrBody').innerHTML = `${warnHtml}${mainBlock}
+    <div class="qr-zoom-hint-click" onclick="openLoginQrFullscreen()">🔍 点击图片或此处全屏放大扫码</div>
+    <div class="modal-login-qr-hint">
+      <strong>📱 扫码说明</strong><br>
+      ${escapeHtml(msg)}<br>
+      二维码有效期约 2 分钟；请在任务日志提示的 Chrome 端口窗口扫码（勿用其他浏览器）。任务执行时每 30 秒检测该进程内所有标签页。
+      ${r.qr_file ? `<br><span style="color:#999;font-size:10px;">截图文件：${escapeHtml(r.qr_file)}</span>` : ''}
+      ${urlHint}
+    </div>
+    <div class="qr-history-panel">
+      <div class="qr-history-head"><strong>历史截图</strong> <span id="loginQrHistoryCount"></span></div>
+      <div class="qr-history-strip" id="loginQrHistoryStrip"><div class="qr-history-empty">加载中…</div></div>
+    </div>`;
+  loadLoginQrHistory(r.qr_file || loginQrActiveFile, loginQrModalTaskId);
+  if (qrSrc) {
+    const img = document.querySelector('#modalLoginQrBody .qr-main-shot img, #modalLoginQrBody .qr-shot-wrap img');
+    if (img) {
+      const openWhenReady = () => openQrZoom(qrSrc, $('modalLoginQrTitle')?.textContent || '登录二维码');
+      if (img.complete) setTimeout(openWhenReady, 120);
+      else img.onload = () => setTimeout(openWhenReady, 120);
+    }
+  }
+}
+
+function closeLoginQrModal() {
+  hideModal('modalLoginQr');
+}
+
+function retryLoginQrModal() {
+  if (loginQrModalTaskId) requestLoginQr(loginQrModalTaskId);
+}
+
+function openLoginQrTaskLog() {
+  if (!loginQrModalTaskId) return;
+  closeLoginQrModal();
+  viewTaskLog(loginQrModalTaskId);
+}
+
+// ===== 任务操作：启用/关闭 =====
+function setTaskRunState(taskId, runState) {
+  applyTaskRunState(taskId, runState);
+  renderTasks();
+  if (runState === 'running') {
+    delete taskLogSince[taskId];
+    taskLogRenderedCount[taskId] = 0;
+    taskLogRenderedKeys[taskId] = new Set();
+  }
+
+  fetchJSON('/api/centers/account/task/run-state', {
+    platform: currentPlatform,
+    account_id: currentAccountId,
+    task_id: taskId,
+    run_state: runState,
+  }).then(async r => {
+    if (r.run_state) applyTaskRunState(taskId, r.run_state);
+    renderTasks();
+    if (runState === 'running') {
+      delete taskLogSince[taskId];
+      viewTaskLog(taskId);
+      await refreshTaskLogs(false, { incremental: false });
+      if (r.started) {
+        toast('✅ 任务已开始运行');
+      } else {
+        toast('⚠️ 未能启动: ' + (r.reason || '未知原因'));
+        applyTaskRunState(taskId, 'paused');
+        renderTasks();
+      }
+    } else {
+      toast(runState === 'paused' ? '⏸️ 已停止运行' : '✅ 状态已更新');
+    }
+    await refreshTaskLogs(false);
+    if (await loadAccountData()) {
+      renderTasks();
+      renderStatsBar();
+    }
+  }).catch(e => {
+    applyTaskRunState(taskId, runState === 'running' ? 'idle' : 'running');
+    renderTasks();
+    toast('❌ 失败: ' + e.message);
+  });
+}
+
+function toggleTask(taskId, enabled) {
+  applyTaskEnabled(taskId, enabled);
+  renderTasks();
+
+  fetchJSON('/api/centers/account/task/toggle', {
+    platform: currentPlatform,
+    account_id: currentAccountId,
+    task_id: taskId,
+    enabled,
+  }).then(async r => {
+    if (typeof r.enabled === 'boolean') {
+      applyTaskEnabled(taskId, r.enabled);
+    } else if (!r.started && enabled && r.reason && /自动关闭|上限/.test(r.reason)) {
+      applyTaskEnabled(taskId, false);
+    }
+    renderTasks();
+
+    if (enabled) {
+      if (r.started) {
+        toast('✅ 任务已开启，正在执行…');
+        viewTaskLog(taskId);
+      } else {
+        toast('⚠️ 任务已开启但未启动: ' + (r.reason || '未知原因'));
+      }
+    } else {
+      toast('⏸️ 任务已关闭');
+    }
+    await refreshTaskLogs(false);
+    if (await loadAccountData()) {
+      renderTasks();
+      renderStatsBar();
+    }
+  }).catch(e => {
+    applyTaskEnabled(taskId, !enabled);
+    renderTasks();
+    toast('❌ 失败: ' + e.message);
+  });
+}
+
+// ===== 任务操作：修改执行次数上限 =====
+function updateExecutionCount(taskId, value) {
+  const n = parseInt(value, 10);
+  if (!n || n < 1) { toast('🔢 执行次数至少为 1'); return; }
+  fetchJSON('/api/centers/account/task/execution_count', {
+    platform: currentPlatform,
+    account_id: currentAccountId,
+    task_id: taskId,
+    execution_count: n,
+  }).then(() => toast('🔢 执行次数已更新为 ' + n + ' 次'))
+    .catch(e => toast('❌ 更新失败: ' + e.message));
+}
+
+/** 仅刷新 Tab 数量，避免整页重绘 */
+function updateTaskTabCountsOnly() {
+  Object.keys(taskRunningMap).forEach(tid => {
+    const r = taskRunningMap[tid];
+    const el = document.getElementById('task-tab-count-' + tid);
+    if (!el || !r) return;
+    const count = r.tab_count != null ? r.tab_count : 0;
+    const max = r.tab_max != null ? r.tab_max : 4;
+    const text = 'Tab ' + count + '/' + max;
+    if (el.textContent !== text) el.textContent = text;
+    el.classList.toggle('full', count >= max);
+  });
+  updateTaskLogTabBadge();
+}
+
+/** 轻量刷新：执行次数 + 开关按钮（日志弹窗打开时也需同步 enabled） */
+function updateTaskCardsLightweight() {
+  const a = getCurrentAccount();
+  if (!a || !a.tasks) return;
+  Object.keys(a.tasks).forEach(tid => {
+    const t = a.tasks[tid];
+    const run = t.run_count || 0;
+    const max = (t.config && t.config.execution_count != null) ? t.config.execution_count : 1;
+    const enabled = !!t.enabled;
+    const curEl = document.getElementById('task-run-cur-' + tid);
+    const barEl = document.getElementById('task-run-bar-' + tid);
+    const wrapEl = document.getElementById('task-run-wrap-' + tid);
+    if (curEl && curEl.textContent !== String(run)) {
+      curEl.textContent = run;
+    }
+    if (barEl) {
+      const pct = max > 0 ? Math.min(100, Math.round(run / max * 100)) : 0;
+      barEl.style.width = pct + '%';
+      const barWrap = barEl.parentElement;
+      if (barWrap) barWrap.title = run + '/' + max;
+    }
+    const running = !!taskRunningMap[tid];
+    if (wrapEl) wrapEl.classList.toggle('running', running);
+    if (barEl && barEl.parentElement) barEl.parentElement.classList.toggle('running', running);
+    const btn = document.getElementById('task-toggle-' + tid);
+    if (btn) {
+      btn.className = enabled ? 'on' : 'off';
+      btn.textContent = enabled ? '已开启' : '开启';
+    }
+    const rsBtn = document.getElementById('task-runstate-' + tid);
+    if (rsBtn && isPassivePollTask(t.type)) {
+      const rs = t.run_state || 'idle';
+      if (rs === 'running') {
+        rsBtn.className = 'on';
+        rsBtn.textContent = '停止';
+        rsBtn.onclick = () => setTaskRunState(tid, 'paused');
+      } else {
+        rsBtn.className = 'off';
+        rsBtn.textContent = '开始运行';
+        rsBtn.onclick = () => setTaskRunState(tid, 'running');
+      }
+    }
+  });
+}
+
+/** @deprecated 使用 updateTaskCardsLightweight */
+function updateTaskRunCountsOnly() {
+  updateTaskCardsLightweight();
+}
+
+let _prevRunningKeys = '';
+
+function syncRunningUI() {
+  const keys = Object.keys(taskRunningMap).sort().join(',');
+  if (keys !== _prevRunningKeys) {
+    _prevRunningKeys = keys;
+    if (currentAccountId) renderTasks();
+  }
+}
+
+// ===== 任务操作：删除 =====
+function applyTaskRemovedLocally(taskId) {
+  const acc = getCurrentAccount();
+  if (acc && acc.tasks && acc.tasks[taskId]) {
+    delete acc.tasks[taskId];
+  }
+  delete taskRunningMap[taskId];
+  delete taskLogsByTask[taskId];
+  renderTasks();
+  renderStatsBar();
+}
+
+async function refreshAccountAfterMutation() {
+  const ok = await loadAccountData();
+  if (ok) {
+    renderDashboardPanels({ includeTasks: true });
+    await refreshTaskRunning();
+  }
+  return ok;
+}
+
+function showRemoveTask(taskId) {
+  if (!currentAccountId) { toast('请先选择账号'); return; }
+  if (!confirm('确定删除这个任务？')) return;
+  applyTaskRemovedLocally(taskId);
+  fetchJSON('/api/centers/account/task/remove', {
+    platform: currentPlatform,
+    account_id: currentAccountId,
+    task_id: taskId,
+  }, 12000).then(async r => {
+    if (r && r.success) {
+      toast('🗑️ 已删除');
+      await refreshAccountAfterMutation();
+      return;
+    }
+    throw new Error((r && r.error) || '删除失败');
+  }).catch(async e => {
+    const msg = e.name === 'AbortError' ? '请求超时，服务器可能繁忙，请稍后重试' : e.message;
+    toast('❌ ' + msg);
+    await refreshAccountAfterMutation();
+  });
+}
+
+// ===== 冷却 + 统计 + 规则 =====
+function renderCooldown() {
+  const a = getCurrentAccount();
+  if (!a || !a.cooldown_until) {
+    $('cooldownContent').innerHTML = '<div class="alert-card ok"><div class="alert-title">状态正常</div><div class="alert-meta">当前无冷却限制</div></div>';
+    return;
+  }
+  const isBan = a.cooldown_until === '永久';
+  const detail = a._cooldown_detail || {};
+  const remain = detail.display || '';
+  const reason = a.cooldown_reason || '未知';
+  const until = a.cooldown_until || '';
+  $('cooldownContent').innerHTML = `
+    <div class="alert-card ${isBan ? 'danger' : 'warn'}">
+      <div class="alert-title">${isBan ? '永久封禁' : '冷却中'}</div>
+      <div class="alert-meta">原因：${reason}</div>
+      ${remain ? `<div class="alert-meta" style="color:var(--warning);">剩余：${remain}</div>` : ''}
+      <div class="alert-meta">截止：${until}</div>
+    </div>`;
+}
+
+function renderDailyStats() {
+  const a = getCurrentAccount();
+  if (!a) { $('dailyStatsContent').innerHTML = '<div class="empty">-</div>'; return; }
+  const today = a._today_stats || {};
+  const c = today.comments || 0;
+  const rc = today.reply_comments || 0;
+  const rd = today.reply_dms || 0;
+  const l = today.likes || 0;
+  const cl = today.collects || 0;
+  const total = c + rc + rd + l + cl;
+  $('dailyStatsContent').innerHTML = `
+    <div class="metric-grid">
+      <div class="metric-chip"><span class="ico">💬</span><span class="num">${c}</span><span class="lbl">评论</span></div>
+      <div class="metric-chip"><span class="ico">↩️</span><span class="num">${rc}</span><span class="lbl">回复评论</span></div>
+      <div class="metric-chip"><span class="ico">✉️</span><span class="num">${rd}</span><span class="lbl">回复私信</span></div>
+      <div class="metric-chip"><span class="ico">👍</span><span class="num">${l}</span><span class="lbl">点赞</span></div>
+      <div class="metric-chip"><span class="ico">⭐</span><span class="num">${cl}</span><span class="lbl">收藏</span></div>
+    </div>
+    <div class="daily-total">${total}</div>
+    <div class="daily-total-label">今日操作总次数</div>`;
+}
+
+function renderRuleConfig() {
+  $('ruleConfigContent').innerHTML = '<div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">平台风控与操作上限在此统一配置。<a class="sidebar-link" href="/风控中心.html" target="_blank">查看完整风控规则 →</a></div>';
+}
+
+// ===== 自动刷新：任务到期检查（前端提示） =====
+function checkDueTasks() {
+  // 简单在后台扫描每个账号的任务，显示到通知区（可选未来扩展）
+}
+
+// ===== 初始化 =====
+(function initFromQuery() {
+  const qs = new URLSearchParams(location.search);
+  const plat = qs.get('platform');
+  const acc = qs.get('account_id');
+  const tid = qs.get('task_id');
+  if (plat && PLAT_ORDER.includes(plat)) currentPlatform = plat;
+  if (acc) pendingAccountId = acc;
+  if (tid) pendingTaskLogId = tid;
+})();
+loadAll();
+
+/** 自适应轮询：任务执行中 / 日志弹窗打开时 1s 增量刷新日志 */
+function showAccountLoadError(msg) {
+  const el = $('accountListContent');
+  if (!el) return;
+  if (!isAccountListLoading() && el.querySelector('.load-retry-btn')) return;
+  el.innerHTML = '<div class="empty" style="color:var(--danger);"><span class="empty-icon">⚠️</span>' + (msg || '账号数据加载失败') +
+    '<br><button type="button" class="empty-action load-retry-btn" onclick="loadAll()">重试</button></div>';
+  $('statsBar').innerHTML = '';
+  $('platformTabs').innerHTML = '';
+}
+
+async function pollLogsFast() {
+  try {
+    await refreshTaskRunning();
+    await refreshTaskLogs(false, { incremental: true });
+    if (isTaskLogModalOpen()) {
+      updateTaskLogLiveBadge();
+    } else if (hasRunningTasksOnAccount()) {
+      updateTaskCardsLightweight();
+      syncRunningUI();
+      Object.keys(taskRunningMap).forEach(updateTaskCardLogPreview);
+    }
+  } catch (e) {
+    console.warn('pollLogsFast', e);
+  }
+}
+
+async function pollAccountSlow() {
+  try {
+    const accOk = await loadAccountData();
+    if (!accOk) {
+      if (isAccountListLoading()) {
+        showAccountLoadError('无法连接账号服务（8898），请确认看板已启动后点重试');
+      }
+      return false;
+    }
+    if (isAccountListLoading()) {
+      renderDashboardPanelsAfterAccountLoad();
+    }
+    await refreshTaskRunning();
+    updateTaskCardsLightweight();
+    updateTaskTabCountsOnly();
+    syncRunningUI();
+    if (!isTaskLogModalOpen()) {
+      await refreshTaskLogs(false, { incremental: true });
+      Object.keys(taskRunningMap).forEach(updateTaskCardLogPreview);
+    }
+    renderDashboardPanels({ includeTasks: !isTaskLogModalOpen() });
+    $('lastUpdate').textContent = '已同步 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return true;
+  } catch (e) {
+    console.warn('pollAccountSlow', e);
+    if (isAccountListLoading()) {
+      showAccountLoadError('轮询异常：' + (e.message || '请刷新重试'));
+    }
+    return false;
+  }
+}
+
+async function pollDashboard() {
+  const now = Date.now();
+  const fast = shouldFastLogPoll();
+  const logInterval = getTaskLogPollInterval() || 1200;
+  const accountInterval = 3000;
+
+  if (fast && logInterval > 0 && now - lastLogPollAt >= logInterval) {
+    lastLogPollAt = now;
+    await pollLogsFast();
+  }
+
+  if (now - lastAccountPollAt >= accountInterval) {
+    lastAccountPollAt = now;
+    const ok = await pollAccountSlow();
+    if (!ok) {
+      setTimeout(pollDashboard, 3000);
+      return;
+    }
+  }
+
+  const nextDelay = fast
+    ? Math.max(200, logInterval - (Date.now() - lastLogPollAt))
+    : Math.max(800, accountInterval - (Date.now() - lastAccountPollAt));
+  setTimeout(pollDashboard, nextDelay);
+}
+pollDashboard();
+</script>
+</body>
+</html>

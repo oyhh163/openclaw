@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔍 搜索任务中心 · 龙虾看板</title>
+<style>
+:root {
+  --bg: #eef1f6;
+  --bg-accent: linear-gradient(165deg, #eef2f8 0%, #f5f6fa 42%, #e8ecf4 100%);
+  --surface: #fff;
+  --surface-2: #f8f9fb;
+  --border: #e4e7ed;
+  --border-light: #f0f2f5;
+  --text: #1a1a2e;
+  --text-secondary: #5f6368;
+  --muted: #888;
+  --primary: #1a73e8;
+  --primary-soft: #e8f0fe;
+  --primary-hover: #1557b0;
+  --success: #2e7d32;
+  --warning: #e65100;
+  --danger: #c62828;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, .06);
+  --shadow-panel: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg); background-image: var(--bg-accent);
+  color: var(--text); font-size: 13px; line-height: 1.5;
+  min-height: 100vh; padding: 18px 22px 28px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-shell { max-width: 1200px; margin: 0 auto; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.top-bar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
+}
+.top-bar-brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.25; }
+.top-bar-desc { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-link {
+  font-size: 12px; color: var(--primary); text-decoration: none;
+  padding: 6px 12px; border: 1px solid #d2e3fc; border-radius: var(--radius-sm);
+  background: var(--surface); transition: background .15s, border-color .15s;
+}
+.btn-link:hover { background: var(--primary-soft); border-color: #b8d4fb; }
+.btn-link.muted { color: var(--text-secondary); border-color: var(--border); }
+.btn-link.muted:hover { background: var(--surface-2); }
+.btn-ghost {
+  padding: 6px 14px; background: var(--surface); border: 1px solid #d2e3fc;
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 12px;
+  color: var(--primary); font-weight: 500; transition: background .15s;
+}
+.btn-ghost:hover { background: var(--primary-soft); }
+
+/* 平台 Tab */
+.platform-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  padding: 4px; background: rgba(255,255,255,.65); border-radius: var(--radius-lg);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.platform-tab {
+  padding: 8px 16px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid transparent; background: transparent;
+  transition: all .18s ease; user-select: none; color: var(--text-secondary);
+}
+.platform-tab:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+.platform-tab.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(26, 115, 232, .28);
+}
+.platform-tab .count {
+  display: inline-block; min-width: 18px; padding: 0 6px; text-align: center;
+  background: rgba(0,0,0,.06); border-radius: var(--radius-pill); font-size: 10px;
+  margin-left: 6px; font-variant-numeric: tabular-nums;
+}
+.platform-tab.active .count { background: rgba(255,255,255,.22); }
+
+/* 统计卡片 */
+.stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--radius-md); padding: 14px 16px;
+  box-shadow: var(--shadow-panel); border: 1px solid var(--border);
+  position: relative; overflow: hidden; transition: transform .15s, box-shadow .15s;
+}
+.stat-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--stat-accent, var(--primary)); border-radius: 4px 0 0 4px;
+}
+.stat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.stat-card.accent-blue { --stat-accent: #1a73e8; }
+.stat-card.accent-green { --stat-accent: #43a047; }
+.stat-card.accent-purple { --stat-accent: #7b1fa2; }
+.stat-card.accent-orange { --stat-accent: #e65100; }
+.stat-card .label { font-size: 11px; color: var(--muted); font-weight: 500; padding-left: 6px; }
+.stat-card .value {
+  font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px;
+  padding-left: 6px; font-variant-numeric: tabular-nums;
+}
+.stat-card .sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; padding-left: 6px; }
+
+/* 两列布局 */
+.row2 { display: flex; gap: 14px; align-items: flex-start; }
+.col-main { flex: 1; min-width: 0; }
+.col-side { width: 340px; flex-shrink: 0; }
+@media (max-width: 900px) { .row2 { flex-direction: column; } .col-side { width: 100%; } }
+
+/* 面板 */
+.panel {
+  background: var(--surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel); border: 1px solid var(--border);
+  margin-bottom: 14px; overflow: hidden;
+}
+.panel-header {
+  padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #fafbfc 0%, var(--surface) 100%);
+}
+.panel-header .title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.panel-content { padding: 12px 16px; }
+.panel-toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.panel-toolbar button {
+  padding: 5px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 11px; cursor: pointer; color: var(--text-secondary);
+  font-weight: 500; transition: background .12s, border-color .12s, color .12s;
+}
+.panel-toolbar button:hover { background: var(--surface-2); border-color: #c5c9d2; color: var(--text); }
+.panel-toolbar button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.panel-toolbar button.primary:hover { background: var(--primary-hover); }
+.panel-toolbar button.green { background: #43a047; color: #fff; border-color: #43a047; }
+.panel-toolbar button.green:hover { background: #388e3c; }
+.panel-toolbar button.red { background: #e53935; color: #fff; border-color: #e53935; }
+.panel-toolbar button.red:hover { background: #c62828; }
+
+/* 任务卡片 */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task-card {
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 0; transition: box-shadow .15s, border-color .15s;
+  background: var(--surface); overflow: hidden;
+}
+.task-card:hover { border-color: #c5d0e0; box-shadow: var(--shadow-sm); }
+.task-card.running { border-color: #ffe082; box-shadow: 0 0 0 1px rgba(255, 193, 7, .25); }
+.task-card.discarded { border-color: #e0e0e0; background: #fafafa; opacity: .88; }
+.task-card-header {
+  padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border-light); background: #fafbfc;
+}
+.task-card-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.task-card-title-row .task-name-text {
+  flex: 1; min-width: 0; font-size: 14px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.task-card-meta-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px;
+}
+.task-chip {
+  display: inline-flex; align-items: center; max-width: 100%;
+  padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task-chip.state.on { background: #e8f5e9; color: #2e7d32; }
+.task-chip.state.off { background: #f0f2f5; color: #757575; }
+.task-chip.state.run { background: #fff3e0; color: #e65100; }
+.task-chip.state.pause { background: #e3f2fd; color: #1565c0; }
+.task-chip.state.discard { background: #fce4ec; color: #c62828; }
+.type-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.type-search { background: #f3e5f5; color: #6a1b9a; }
+.task-card .actions {
+  display: flex; gap: 6px; align-items: center; flex-shrink: 0;
+}
+.task-card .actions button {
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 11px; cursor: pointer; white-space: nowrap;
+  font-weight: 500; color: var(--text-secondary);
+}
+.task-card .actions button.on { background: #4caf50; color: #fff; border-color: #4caf50; }
+.task-card .actions button.on:hover { background: #388e3c; }
+.task-card .actions button.off { background: #e0e0e0; color: #555; border-color: #bbb; }
+.task-card .actions button.off:hover { background: #bdbdbd; }
+.task-card .actions button.btn-danger { border-color: #ffcdd2; color: var(--danger); }
+.task-card .actions button.btn-danger:hover { background: #ffebee; }
+.task-card .actions button.btn-discard { border-color: #ef9a9a; color: #c62828; }
+.task-card .actions button.btn-discard:hover { background: #ffebee; }
+.task-card .actions button:hover { background: #f0f2f5; }
+.task-archived-hint { font-size: 11px; color: #999; font-style: italic; padding: 4px 0; }
+
+/* 实时采集进度 */
+.live-progress {
+  margin: 10px 12px; padding: 10px 14px;
+  background: #fafbfd; border: 1px solid #e8ebf0; border-radius: 8px;
+  font-size: 12px;
+}
+.live-progress-run { background: #f1f8e9; border-color: #c5e1a5; }
+.live-progress-idle { color: #999; background: #fafafa; }
+.live-progress .lp-icon { margin-right: 6px; }
+.live-progress .lp-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px; font-size: 11px; color: #666;
+}
+.live-progress-run .lp-head { color: #2e7d32; font-weight: 600; }
+.live-progress .lp-status::before {
+  content: ''; display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: #999; margin-right: 5px; vertical-align: middle;
+}
+.live-progress-run .lp-status::before { background: #2e7d32; animation: pulse-dot 1.4s infinite; }
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.6); }
+  50% { box-shadow: 0 0 0 5px rgba(46, 125, 50, 0); }
+}
+.live-progress .lp-ago { color: #999; font-weight: 400; }
+.live-progress .lp-bar {
+  height: 6px; background: rgba(0, 0, 0, 0.06); border-radius: 999px;
+  overflow: hidden; margin-bottom: 8px;
+}
+.live-progress .lp-fill {
+  height: 100%; background: linear-gradient(90deg, #2e7d32, #66bb6a);
+  transition: width .5s ease;
+}
+.live-progress .lp-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.live-progress .lp-stat { color: #555; font-size: 11px; }
+.live-progress .lp-stat b { color: #2e7d32; font-size: 12px; }
+.live-progress .lp-stat.lp-high { font-weight: 500; }
+.live-progress .lp-current {
+  margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e0e0e0;
+  font-size: 11px; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 采集日志面板 */
+.lp-logs {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e0e0e0;
+}
+.lp-logs-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: #666; margin-bottom: 4px; cursor: pointer;
+  user-select: none;
+}
+.lp-logs-header:hover { color: #2e7d32; }
+.lp-logs-toggle::before {
+  content: '▸'; display: inline-block; width: 12px; transition: transform .2s;
+}
+.lp-logs.open .lp-logs-toggle::before { transform: rotate(90deg); }
+.lp-logs-body {
+  max-height: 0; overflow: hidden; transition: max-height .25s ease;
+}
+.lp-logs.open .lp-logs-body { max-height: 280px; overflow-y: auto; }
+.lp-log-line {
+  display: flex; gap: 8px; padding: 2px 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px; line-height: 1.55;
+  color: #777; word-break: break-all;
+  border-bottom: 1px dotted #f0f0f0;
+}
+.lp-log-line:last-child { border-bottom: none; }
+.lp-log-line.current {
+  background: linear-gradient(90deg, #fff8e1 0%, transparent 60%);
+  color: #333; font-weight: 500;
+  border-left: 2px solid #f9a825; padding-left: 6px; margin-left: -6px;
+}
+.lp-log-ts { color: #999; flex-shrink: 0; min-width: 60px; }
+.lp-log-line.current .lp-log-ts { color: #f57f17; }
+.lp-log-tag {
+  flex-shrink: 0; font-size: 9px; padding: 1px 5px;
+  border-radius: 8px; background: #eee; color: #999; align-self: center;
+}
+.lp-log-line.current .lp-log-tag { background: #fff3c4; color: #f57f17; }
+.lp-log-msg { flex: 1; }
+
+/* 关联信息 */
+.assoc-info {
+  padding: 8px 12px; font-size: 11px; color: var(--text-secondary);
+  background: #f8f9fb; border-top: 1px solid var(--border-light);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.assoc-info .assoc-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  background: #e8f0fe; color: #1565c0;
+}
+.assoc-info .assoc-tag.skill { background: #fce4ec; color: #c2185b; }
+.assoc-info .assoc-tag.browser { background: #e8f5e9; color: #2e7d32; }
+
+/* 技能关联面板 */
+.skill-link-panel {
+  margin-bottom: 14px; padding: 12px 16px; border-radius: var(--radius-md);
+  border: 1px solid #e1bee7; background: linear-gradient(135deg, #f8f0fc 0%, #fff 100%);
+}
+.skill-link-panel .title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.skill-link-panel .skill-list { display: flex; flex-direction: column; gap: 6px; }
+.skill-link-panel .skill-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: #fff; border: 1px solid #f0e6f6; border-radius: 6px; font-size: 11px;
+}
+.skill-link-panel .skill-item .skill-platform {
+  font-weight: 600; color: #6a1b9a; min-width: 60px;
+}
+.skill-link-panel .skill-item .skill-desc { color: var(--text-secondary); flex: 1; }
+
+.empty {
+  color: var(--muted); font-size: 12px; text-align: center; padding: 28px 16px; line-height: 1.6;
+}
+.empty-icon { font-size: 28px; display: block; margin-bottom: 8px; opacity: .85; }
+.loading { text-align: center; padding: 24px; color: #bbb; }
+.loading::after {
+  content: ''; display: inline-block; width: 18px; height: 18px; margin-left: 8px;
+  border: 2px solid #e0e0e0; border-top-color: var(--primary); border-radius: 50%;
+  animation: spin .7s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: #2d2d2d; color: #fff; padding: 10px 22px; border-radius: var(--radius-pill);
+  font-size: 12px; z-index: 1000; opacity: 0; transition: opacity .25s, transform .25s;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 弹窗 */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 999; justify-content: center; align-items: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #fff; border-radius: 12px; padding: 20px; width: 500px; max-width: 92vw;
+  box-shadow: 0 8px 30px rgba(0,0,0,.15); max-height: 90vh; overflow-y: auto;
+}
+.modal-box h2 { font-size: 15px; margin-bottom: 14px; }
+.modal-box .field { margin-bottom: 10px; }
+.modal-box .field label { display: block; font-size: 11px; color: #888; margin-bottom: 3px; }
+.modal-box .field select, .modal-box .field input {
+  width: 100%; padding: 6px 10px; border: 1px solid #d0d4dd; border-radius: 6px; font-size: 12px;
+}
+.modal-box .field select:focus, .modal-box .field input:focus { border-color: #1a73e8; outline: none; }
+.modal-box .btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.modal-box .btn-row button {
+  padding: 6px 18px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.modal-box .btn-row .cancel { background: #f0f2f5; border: 1px solid #ddd; color: #555; }
+.modal-box .btn-row .cancel:hover { background: #e4e7ed; }
+.modal-box .btn-row .confirm { background: #1a73e8; border: none; color: #fff; }
+.modal-box .btn-row .confirm:hover { background: #1557b0; }
+.modal-box .runtime-hint {
+  font-size: 10px; color: #888; margin-top: 4px; line-height: 1.4;
+}
+.field-keyword-tags {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
+}
+.field-keyword-tags .kw-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  background: #e8f0fe; color: #1565c0; cursor: default;
+}
+.field-keyword-tags .kw-tag .remove-kw {
+  cursor: pointer; font-size: 12px; color: #999; margin-left: 2px;
+}
+.field-keyword-tags .kw-tag .remove-kw:hover { color: #c62828; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  var p = location.pathname || '';
+  if (p.indexOf('search-task-center') === -1 && p.indexOf('搜索任务中心') !== -1) {
+    location.replace('/search-task-center.html' + location.search + location.hash);
+  }
+})();
+</script>
+
+<div class="page-shell">
+<header class="top-bar">
+  <div class="top-bar-brand">
+    <h1>搜索任务中心</h1>
+    <p class="top-bar-desc">各平台搜索采集任务管理 · 实时显示任务采集状态</p>
+  </div>
+  <div class="top-actions">
+    <a class="btn-link" href="/account-center.html">账号中心</a>
+    <a class="btn-link muted" href="/dashboard.html">返回看板</a>
+    <button type="button" class="btn-ghost" onclick="loadAll()">刷新</button>
+  </div>
+</header>
+
+<!-- 平台标签页 -->
+<div class="platform-tabs" id="platformTabs"></div>
+
+<!-- 总览 -->
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="row2">
+  <!-- 左：任务列表 -->
+  <div class="col-main">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="title">🔍 搜索任务列表</span>
+        <div class="panel-toolbar">
+          <button onclick="showAddSearchTask()" class="primary">＋ 创建搜索任务</button>
+        </div>
+      </div>
+      <div class="panel-content" id="taskListContent">
+        <div class="loading">加载中</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右：技能关联 + 说明 -->
+  <div class="col-side">
+    <div class="skill-link-panel">
+      <div class="title">🔗 爬虫 Skill 关联</div>
+      <div class="skill-list">
+        <div class="skill-item">
+          <span class="skill-platform">小红书</span>
+          <span class="skill-desc">search → 采集意向用户 / 关键词搜索</span>
+        </div>
+        <div class="skill-item">
+          <span class="skill-platform">抖音</span>
+          <span class="skill-desc">search → 评论 API 采集 / DOM 采集</span>
+        </div>
+        <div class="skill-item">
+          <span class="skill-platform">朋友圈</span>
+          <span class="skill-desc">search → 关键词搜索采集</span>
+        </div>
+        <div class="skill-item">
+          <span class="skill-platform">公众号</span>
+          <span class="skill-desc">search → 微信搜一搜采集</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><span class="title">📖 使用说明</span></div>
+      <div class="panel-content" style="font-size:11px;color:var(--text-secondary);line-height:1.7;">
+        <p><strong>1. 创建搜索任务</strong><br>选择平台和账号，配置搜索关键词和调度方式。</p>
+        <p style="margin-top:8px;"><strong>2. Skill 关联</strong><br>任务自动关联平台的 <code style="background:#f5f5f5;padding:1px 4px;border-radius:3px;">search</code> Skill，通过 CDP 操控 Chrome 完成搜索。</p>
+        <p style="margin-top:8px;"><strong>3. 数据流向</strong><br>采集数据实时同步到服务器，意向数据每 6 秒入库一次。</p>
+        <p style="margin-top:8px;"><strong>4. 实时进度</strong><br>列表中的进度条/数字每 5 秒自动刷新，无需手动点击。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /.page-shell -->
+
+<!-- 弹窗：创建搜索任务 -->
+<div class="modal-overlay" id="modalAddSearchTask" onclick="if(event.target===this)hideModal('modalAddSearchTask')">
+  <div class="modal-box">
+    <h2>🔍 创建搜索任务</h2>
+    <div class="field">
+      <label>平台 *</label>
+      <select id="addSearchPlatform" onchange="onSearchPlatformChange()">
+        <option value="xiaohongshu">📱 小红书</option>
+        <option value="douyin">🎬 抖音</option>
+        <option value="pengyouquan">📸 朋友圈</option>
+        <option value="gongzhonghao">📢 公众号</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>账号 *</label>
+      <select id="addSearchAccount"><option value="">加载中…</option></select>
+    </div>
+    <div class="field">
+      <label>搜索关键词 *</label>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="addSearchKeywordInput" placeholder="输入关键词后回车添加" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();addSearchKeyword();}">
+        <button type="button" onclick="addSearchKeyword()" style="padding:6px 12px;border:1px solid #d0d4dd;border-radius:6px;background:#fff;font-size:12px;cursor:pointer;white-space:nowrap;">添加</button>
+      </div>
+      <div class="field-keyword-tags" id="searchKeywordTags"></div>
+      <div class="runtime-hint">关键词将从词库或搜索配置中读取，也可在此手动添加。</div>
+    </div>
+    <div class="field">
+      <label>运行方式</label>
+      <select id="addSearchRunMode">
+        <option value="manual">▶️ 手动执行</option>
+        <option value="cron">⏰ 定时执行</option>
+      </select>
+    </div>
+    <div class="field" id="addSearchCronField" style="display:none;">
+      <label>Cron 表达式</label>
+      <input type="text" id="addSearchCron" value="0 9 * * *" placeholder="分 时 日 月 周">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+        <button type="button" onclick="document.getElementById('addSearchCron').value='0 9 * * *'" style="padding:2px 7px;font-size:10px;border:1px solid #d2e3fc;border-radius:999px;background:#fff;color:#1a73e8;cursor:pointer;">9:00/天</button>
+        <button type="button" onclick="document.getElementById('addSearchCron').value='0 */2 * * *'" style="padding:2px 7px;font-size:10px;border:1px solid #d2e3fc;border-radius:999px;background:#fff;color:#1a73e8;cursor:pointer;">每2h</button>
+        <button type="button" onclick="document.getElementById('addSearchCron').value='30 8 * * 1-5'" style="padding:2px 7px;font-size:10px;border:1px solid #d2e3fc;border-radius:999px;background:#fff;color:#1a73e8;cursor:pointer;">工作日8:30</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>执行间隔（分钟）</label>
+      <input type="number" id="addSearchInterval" value="60" min="1" max="10080">
+      <div class="runtime-hint">手动模式下的重复执行间隔；定时模式使用 Cron 表达式。</div>
+    </div>
+    <div class="field">
+      <label>备注说明</label>
+      <input type="text" id="addSearchDesc" placeholder="选填">
+    </div>
+    <div style="font-size:11px;color:#2e7d32;background:#e8f5e9;padding:8px 10px;border-radius:6px;margin-top:8px;">
+      🔒 搜索任务强制使用本地浏览器（runtime=local），不会在服务器上执行。
+    </div>
+    <div class="btn-row">
+      <button class="cancel" onclick="hideModal('modalAddSearchTask')">取消</button>
+      <button class="confirm" onclick="doAddSearchTask()">确认创建</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLATFORMS = [
+  { id: 'xiaohongshu', name: '小红书', icon: '📱' },
+  { id: 'douyin', name: '抖音', icon: '🎬' },
+  { id: 'pengyouquan', name: '朋友圈', icon: '📸' },
+  { id: 'gongzhonghao', name: '公众号', icon: '📢' },
+];
+
+let _allData = {};
+let _selectedPlatform = 'xiaohongshu';
+let _searchKeywords = [];
+
+// ===== Fetch helpers =====
+async function fetchJSON(url, body) {
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+// ===== Load data =====
+let _runsCache = [];   // 最新一次从 /api/centers/intent/runs 拉到的实时数据
+
+async function loadAll() {
+  try {
+    const accountData = await fetchJSON('/api/centers/account');
+    _allData = accountData || {};
+    renderPlatformTabs();
+    renderStats();
+    await loadRuns();
+  } catch (e) {
+    console.error('loadAll failed:', e);
+    document.getElementById('taskListContent').innerHTML = '<div class="empty">加载失败，请刷新重试</div>';
+  }
+}
+
+// ===== Pull live run progress (every 5s) =====
+async function loadRuns() {
+  // 收集当前可见任务中所有 campaign_id
+  const ids = new Set();
+  for (const p of PLATFORMS) {
+    for (const t of getSearchTasks(p.id)) {
+      const cid = (t.task.config || {}).intent_campaign_id || (t.task.config || {}).campaign_id;
+      if (cid) ids.add(cid);
+    }
+  }
+  if (!ids.size) {
+    _runsCache = [];
+    renderTaskList();
+    return;
+  }
+  try {
+    const j = await fetchJSON('/api/centers/intent/runs?campaign_id=' + encodeURIComponent(Array.from(ids).join(',')));
+    if (j && j.success) {
+      _runsCache = j.runs || [];
+    }
+  } catch (e) {
+    console.warn('loadRuns failed:', e);
+  }
+  renderTaskList();
+}
+
+// ===== Platform tabs =====
+function renderPlatformTabs() {
+  const el = document.getElementById('platformTabs');
+  el.innerHTML = PLATFORMS.map(p => {
+    const tasks = getSearchTasks(p.id);
+    const active = p.id === _selectedPlatform ? ' active' : '';
+    return `<button class="platform-tab${active}" onclick="selectPlatform('${p.id}')">${p.icon} ${p.name}<span class="count">${tasks.length}</span></button>`;
+  }).join('');
+}
+
+function selectPlatform(pid) {
+  _selectedPlatform = pid;
+  renderPlatformTabs();
+  renderStats();
+  renderTaskList();
+}
+
+// ===== Get search tasks for a platform =====
+function getSearchTasks(platform) {
+  const block = _allData[platform];
+  if (!block) return [];
+  const accounts = block.accounts || {};
+  const result = [];
+  for (const [accId, acc] of Object.entries(accounts)) {
+    const tasks = acc.tasks || {};
+    for (const [tid, task] of Object.entries(tasks)) {
+      if (task.type === 'search' || task.type === 'acquisition') {
+        result.push({ platform, account_id: accId, task_id: tid, task, account: acc });
+      }
+    }
+  }
+  return result;
+}
+
+// ===== Stats =====
+function renderStats() {
+  const el = document.getElementById('statsBar');
+  let total = 0, running = 0;
+  for (const p of PLATFORMS) {
+    const tasks = getSearchTasks(p.id);
+    total += tasks.length;
+    running += tasks.filter(t => t.task.run_state === 'running').length;
+  }
+  el.innerHTML = `
+    <div class="stat-card accent-blue"><div class="label">搜索任务总数</div><div class="value">${total}</div><div class="sub">全平台</div></div>
+    <div class="stat-card accent-green"><div class="label">运行中</div><div class="value">${running}</div><div class="sub">正在执行</div></div>
+    <div class="stat-card accent-orange"><div class="label">当前平台</div><div class="value">${getSearchTasks(_selectedPlatform).length}</div><div class="sub">${PLATFORMS.find(p=>p.id===_selectedPlatform)?.name||''}</div></div>
+  `;
+}
+
+// ===== Task list =====
+function renderTaskList() {
+  const el = document.getElementById('taskListContent');
+  const tasks = getSearchTasks(_selectedPlatform);
+  if (!tasks.length) {
+    el.innerHTML = `<div class="empty"><span class="empty-icon">🔍</span>当前平台暂无搜索任务<br><button class="empty-action" onclick="showAddSearchTask()">＋ 创建搜索任务</button></div>`;
+    return;
+  }
+  el.innerHTML = '<div class="task-list">' + tasks.map(renderTaskCard).join('') + '</div>';
+}
+
+function taskStateLabel(state) {
+  return ({
+    running: '● 运行中',
+    paused: '已暂停',
+    discarded: '已废弃',
+    scheduled: '定时待命',
+    idle: '已停止',
+  })[state] || '已停止';
+}
+
+function taskStateClass(state) {
+  if (state === 'running') return 'run';
+  if (state === 'paused') return 'pause';
+  if (state === 'discarded') return 'discard';
+  return 'off';
+}
+
+function renderTaskActions(platform, account_id, task_id, state) {
+  if (state === 'discarded') {
+    return '<span class="task-archived-hint">任务已废弃，记录永久保留</span>';
+  }
+  const startBtn = state === 'running'
+    ? `<button class="off" onclick="toggleTask('${platform}','${account_id}','${task_id}',false)">暂停</button>`
+    : `<button class="on" onclick="toggleTask('${platform}','${account_id}','${task_id}',true)">启动</button>`;
+  const discardBtn = `<button class="btn-discard" onclick="discardTask('${platform}','${account_id}','${task_id}')">废弃</button>`;
+  return startBtn + discardBtn;
+}
+
+function renderTaskCard({ platform, account_id, task_id, task, account }) {
+  const cfg = task.config || {};
+  const state = task.run_state || 'idle';
+  const stateClass = taskStateClass(state);
+  const stateLabel = taskStateLabel(state);
+  const kw = cfg.keyword || cfg.search_keywords || '';
+  const nickname = account?.nickname || account_id;
+  const scheduleStr = task.schedule?.cron || (task.schedule?.every ? `每${task.schedule.every}秒` : '手动');
+  const lastRun = task.last_run ? new Date(task.last_run).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '未执行';
+
+  const cid = cfg.intent_campaign_id || cfg.campaign_id;
+  const source = cfg.source_id || 'main';
+  const run = _runsCache.find(r => r.campaign_id === cid && r.source_id === source);
+  const liveHtml = renderLiveProgress(run, state === 'running');
+
+  const cardCls = ['task-card', state === 'running' ? 'running' : '', state === 'discarded' ? 'discarded' : ''].filter(Boolean).join(' ');
+
+  return `
+    <div class="${cardCls}">
+      <div class="task-card-header">
+        <div class="task-card-title-row">
+          <span class="type-badge type-search">${escHtml(task.type || 'search')}</span>
+          <span class="task-name-text">${escHtml(nickname)} · 搜索任务</span>
+        </div>
+        <div class="actions">
+          ${renderTaskActions(platform, account_id, task_id, state)}
+        </div>
+      </div>
+      <div class="task-card-meta-row">
+        <span class="task-chip state ${stateClass}">${stateLabel}</span>
+        <span class="task-chip">⏰ ${escHtml(scheduleStr)}</span>
+        <span class="task-chip">上次: ${lastRun}</span>
+      </div>
+      ${liveHtml}
+      <div class="assoc-info">
+        <span class="assoc-tag">📱 ${escHtml(platform)}</span>
+        <span class="assoc-tag skill">🔗 search Skill</span>
+        ${kw ? `<span class="assoc-tag">🔑 ${escHtml(typeof kw === 'string' ? kw : Array.isArray(kw) ? kw.join(', ') : '')}</span>` : ''}
+        <span style="flex:1;"></span>
+        <span style="font-size:10px;color:#888;">ID: ${escHtml(task_id)}</span>
+      </div>
+    </div>
+  `;
+}
+
+// ===== Live collection progress =====
+function fmtAgo(ut) {
+  if (!ut) return '';
+  const t = String(ut).replace(' ', 'T');
+  const d = new Date(t);
+  if (isNaN(d.getTime())) return ut;
+  const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (diff < 5) return '刚刚';
+  if (diff < 60) return diff + '秒前';
+  if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+  if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+  return Math.floor(diff / 86400) + '天前';
+}
+
+function renderLiveProgress(run, isRunning) {
+  if (!run) {
+    return `<div class="live-progress live-progress-idle">
+      <span class="lp-icon">⏳</span>
+      <span class="lp-text">${isRunning ? '正在启动采集，暂无进度数据…' : '未启动 / 无关联意向活动'}</span>
+    </div>`;
+  }
+  const ht = run.high_target || 100;
+  const hc = run.high_count || 0;
+  const mc = run.medium_count || 0;
+  const lc = run.low_count || 0;
+  const fs = run.feeds_scanned || 0;
+  const tc = run.total_comments || 0;
+  const rd = run.round || 0;
+  const cp = run.current_post || '';
+  const pct = run.progress_pct || 0;
+  const ago = fmtAgo(run.update_time);
+  const statusZh = ({running: '采集中', paused: '已暂停', idle: '空闲'})[run.status] || run.status || '未知';
+  const logs = run.logs || [];
+  const currentRunId = run.current_run_id || '';
+  const logsHtml = renderLogsPanel(logs, currentRunId);
+
+  return `<div class="live-progress${isRunning ? ' live-progress-run' : ''}">
+    <div class="lp-head">
+      <span class="lp-status">${statusZh}</span>
+      <span class="lp-ago">更新于 ${ago || '—'}</span>
+    </div>
+    <div class="lp-bar"><div class="lp-fill" style="width:${pct}%"></div></div>
+    <div class="lp-stats">
+      <span class="lp-stat lp-high">高意向 <b>${hc}</b> / ${ht} (${pct}%)</span>
+      <span class="lp-stat">中意向 ${mc}</span>
+      <span class="lp-stat">低意向 ${lc}</span>
+      <span class="lp-stat">扫描 ${fs} 篇</span>
+      <span class="lp-stat">评论 ${tc}</span>
+      <span class="lp-stat">轮次 ${rd}</span>
+    </div>
+    ${cp ? `<div class="lp-current">📄 当前抓取: ${escHtml(cp)}</div>` : ''}
+    ${logsHtml}
+  </div>`;
+}
+
+function renderLogsPanel(logs, currentRunId) {
+  if (!logs.length) {
+    return `<div class="lp-logs" data-run-id="${escHtml(currentRunId)}">
+      <div class="lp-logs-header" onclick="this.parentElement.classList.toggle('open')">
+        <span><span class="lp-logs-toggle"></span>📋 采集日志 <span style="color:#999;">(暂无)</span></span>
+        <span style="color:#bbb;">—</span>
+      </div>
+    </div>`;
+  }
+  // 本次/历史分组统计
+  const curCount = logs.filter(l => l.current).length;
+  const hisCount = logs.length - curCount;
+  // 降序 (最新的在最上面)
+  const sorted = [...logs].reverse();
+  const lines = sorted.map(l => {
+    const isCurrent = l.current;
+    const ts = l.ts || '';
+    // 把长 ts 截短: "2026-06-12 12:00:01" -> "12:00:01" (带日期的也可以 hover)
+    const shortTs = ts.length >= 19 ? ts.substring(11) : ts;
+    const tag = isCurrent ? '本次' : '历史';
+    return `<div class="lp-log-line ${isCurrent ? 'current' : ''}" title="${escHtml(ts)} · run=${escHtml(l.run_id || '')}">
+      <span class="lp-log-ts">${escHtml(shortTs)}</span>
+      <span class="lp-log-tag">${tag}</span>
+      <span class="lp-log-msg">${escHtml(l.msg || '')}</span>
+    </div>`;
+  }).join('');
+  return `<div class="lp-logs" data-run-id="${escHtml(currentRunId)}">
+    <div class="lp-logs-header" onclick="this.parentElement.classList.toggle('open')">
+      <span><span class="lp-logs-toggle"></span>📋 采集日志 (本次 ${curCount} · 历史 ${hisCount})</span>
+      <span style="color:#2e7d32;">展开 ▾</span>
+    </div>
+    <div class="lp-logs-body">${lines}</div>
+  </div>`;
+}
+
+// ===== Toggle task (启动 / 暂停) =====
+async function toggleTask(platform, account_id, task_id, enable) {
+  try {
+    await fetchJSON('/api/centers/account/task/toggle', {
+      platform, account_id, task_id, enabled: enable,
+    });
+    if (enable) {
+      await fetchJSON('/api/centers/account/task/run-state', {
+        platform, account_id, task_id, run_state: 'running',
+      });
+    } else {
+      await fetchJSON('/api/centers/account/task/run-state', {
+        platform, account_id, task_id, run_state: 'paused',
+      });
+    }
+    toast(enable ? '任务已启动' : '任务已暂停');
+    await loadAll();
+  } catch (e) {
+    toast('操作失败: ' + e.message);
+  }
+}
+
+// ===== Discard task (废弃，记录永久保留) =====
+async function discardTask(platform, account_id, task_id) {
+  if (!confirm('确定废弃此任务？\n\n废弃后不可再启动，但任务记录与采集数据将永久保留。')) return;
+  try {
+    await fetchJSON('/api/centers/account/task/toggle', {
+      platform, account_id, task_id, enabled: false,
+    });
+    await fetchJSON('/api/centers/account/task/run-state', {
+      platform, account_id, task_id, run_state: 'discarded',
+    });
+    toast('任务已废弃');
+    await loadAll();
+  } catch (e) {
+    toast('操作失败: ' + e.message);
+  }
+}
+
+// ===== Add search task =====
+function showAddSearchTask() {
+  _searchKeywords = [];
+  document.getElementById('searchKeywordTags').innerHTML = '';
+  document.getElementById('addSearchKeywordInput').value = '';
+  document.getElementById('addSearchDesc').value = '';
+  document.getElementById('addSearchInterval').value = '60';
+  document.getElementById('addSearchRunMode').value = 'manual';
+  document.getElementById('addSearchCronField').style.display = 'none';
+  onSearchPlatformChange();
+  showModal('modalAddSearchTask');
+}
+
+function onSearchPlatformChange() {
+  const platform = document.getElementById('addSearchPlatform').value;
+  const select = document.getElementById('addSearchAccount');
+  const block = _allData[platform] || {};
+  const accounts = block.accounts || {};
+  const entries = Object.entries(accounts);
+  if (!entries.length) {
+    select.innerHTML = '<option value="">暂无账号，请先在账号中心添加</option>';
+    return;
+  }
+  select.innerHTML = entries.map(([id, acc]) => `<option value="${id}">${escHtml(acc.nickname || id)}</option>`).join('');
+}
+
+document.getElementById('addSearchRunMode').addEventListener('change', function() {
+  document.getElementById('addSearchCronField').style.display = this.value === 'cron' ? '' : 'none';
+});
+
+function addSearchKeyword() {
+  const input = document.getElementById('addSearchKeywordInput');
+  const kw = input.value.trim();
+  if (!kw) return;
+  if (_searchKeywords.includes(kw)) { input.value = ''; return; }
+  _searchKeywords.push(kw);
+  renderKeywordTags();
+  input.value = '';
+  input.focus();
+}
+
+function removeSearchKeyword(idx) {
+  _searchKeywords.splice(idx, 1);
+  renderKeywordTags();
+}
+
+function renderKeywordTags() {
+  const el = document.getElementById('searchKeywordTags');
+  el.innerHTML = _searchKeywords.map((kw, i) =>
+    `<span class="kw-tag">${escHtml(kw)} <span class="remove-kw" onclick="removeSearchKeyword(${i})">×</span></span>`
+  ).join('');
+}
+
+async function doAddSearchTask() {
+  const platform = document.getElementById('addSearchPlatform').value;
+  const account_id = document.getElementById('addSearchAccount').value;
+  const runMode = document.getElementById('addSearchRunMode').value;
+  const interval = parseInt(document.getElementById('addSearchInterval').value) || 60;
+  const cron = document.getElementById('addSearchCron').value;
+  const desc = document.getElementById('addSearchDesc').value;
+
+  if (!account_id) { toast('请选择账号'); return; }
+  if (!platform) { toast('请选择平台'); return; }
+
+  const schedule = runMode === 'cron' ? { cron: cron || '0 9 * * *' } : { every: interval * 60 };
+  const config = {
+    runtime: 'local',
+    keyword: _searchKeywords.length === 1 ? _searchKeywords[0] : (_searchKeywords.join(',')),
+    search_keywords: _searchKeywords.length ? _searchKeywords : undefined,
+  };
+
+  try {
+    const r = await fetchJSON('/api/centers/account/task/add', {
+      platform,
+      account_id,
+      type: 'search',
+      enabled: true,
+      run_state: runMode === 'cron' ? 'scheduled' : 'idle',
+      run_mode: runMode,
+      schedule,
+      config,
+    });
+    if (r.success) {
+      toast('搜索任务创建成功！请确保本地执行器已运行。');
+      hideModal('modalAddSearchTask');
+      await loadAll();
+    } else {
+      toast('创建失败: ' + (r.error || '未知错误'));
+    }
+  } catch (e) {
+    toast('创建失败: ' + e.message);
+  }
+}
+
+// ===== Local runner status (已移除：只显示服务器侧任务) =====
+
+// ===== Utilities =====
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+function escHtml(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+let _toastTimer;
+function toast(msg) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ===== Init =====
+loadAll();
+// 每 30s 拉一次任务列表（创建/启停/废弃）
+setInterval(loadAll, 30000);
+// 每 5s 拉一次实时采集进度（高意向、轮次、扫描数等）
+setInterval(loadRuns, 5000);
+</script>
+</body>
+</html>
